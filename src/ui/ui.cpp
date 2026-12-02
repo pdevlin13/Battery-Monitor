@@ -56,9 +56,9 @@ void draw(const UiModel& m) {
     default: break;
   }
   if (confirm_)
-    widgets::messageBox(frame, 40, 80, col::BAD, "Reset session?", "A = reset     B = cancel");
+    widgets::confirmReset(frame);
   else if (toast_[0])
-    widgets::messageBox(frame, 60, 50, col::LABEL, toast_, nullptr);
+    widgets::toast(frame, toast_);
   frame.pushSprite(0, 0);
 }
 

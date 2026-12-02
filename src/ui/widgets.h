@@ -36,6 +36,11 @@ void cellIcon(TFT_eSprite& s, int x, int y, float cellV);
 void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1,
                 const char* line2);
 
+// The two overlays: the reset confirm (centre) and a short message (lower
+// half, so the big V and A stay visible).
+void confirmReset(TFT_eSprite& s);
+void toast(TFT_eSprite& s, const char* msg);
+
 // Value formatting to the brief's precision. "-" placeholders when !ok.
 void fmtVolts(char* b, size_t n, float v, bool ok);
 void fmtAmps(char* b, size_t n, float a, bool ok);

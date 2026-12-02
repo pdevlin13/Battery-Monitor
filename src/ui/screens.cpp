@@ -89,26 +89,27 @@ void drawStats(TFT_eSprite& s, const UiModel& m) {
   s.setTextColor(col::LABEL, col::BG);
   s.drawString("SESSION STATS", 4, 1, 2);
 
-  const int L = 6, R = 166, W = 148;
+  // Left values are short numbers; the right column needs room for hh:mm:ss.
+  const int L = 4, LW = 132, R = 150, RW = 166;
   snprintf(b, sizeof b, "%.0f", t.mAh);
-  labelValue(s, L, 20, W, "Used mAh", b);
+  labelValue(s, L, 20, LW, "Used mAh", b);
   snprintf(b, sizeof b, "%.2f", t.Wh);
-  labelValue(s, L, 52, W, "Energy Wh", b);
+  labelValue(s, L, 52, LW, "Energy Wh", b);
   fmtAmps(b, sizeof b, m.avgA, have);
-  labelValue(s, L, 84, W, "Average A", b, col::AMPS);
+  labelValue(s, L, 84, LW, "Average A", b, col::AMPS);
   fmtAmps(b, sizeof b, t.peakA, have);
-  labelValue(s, L, 116, W, "Peak A", b, col::AMPS);
+  labelValue(s, L, 116, LW, "Peak A", b, col::AMPS);
 
   fmtVolts(b, sizeof b, t.minV, have);
-  labelValue(s, R, 20, W, "Min V", b, col::VOLTS);
+  labelValue(s, R, 20, RW, "Min V", b, col::VOLTS);
   fmtVolts(b, sizeof b, t.maxV, have);
-  labelValue(s, R, 52, W, "Max V", b, col::VOLTS);
+  labelValue(s, R, 52, RW, "Max V", b, col::VOLTS);
   formatHms((uint32_t)t.elapsedS, b, sizeof b);
-  labelValue(s, R, 84, W, "Session", b);
+  labelValue(s, R, 84, RW, "Session", b);
   formatHms(m.uptimeS, b, sizeof b);
-  labelValue(s, R, 116, W, "Uptime", b);
+  labelValue(s, R, 116, RW, "Uptime", b);
 
-  s.drawFastVLine(158, 22, 120, col::LABEL);
+  s.drawFastVLine(143, 22, 120, col::LABEL);
 
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::LABEL, col::BG);

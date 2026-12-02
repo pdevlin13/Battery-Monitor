@@ -69,6 +69,14 @@ void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1
   }
 }
 
+void confirmReset(TFT_eSprite& s) {
+  messageBox(s, 40, 80, col::BAD, "Reset session?", "A = reset     B = cancel");
+}
+
+void toast(TFT_eSprite& s, const char* msg) {
+  messageBox(s, 106, 52, col::LABEL, msg, nullptr);
+}
+
 void fmtVolts(char* b, size_t n, float v, bool ok) {
   if (!ok) { snprintf(b, n, "--.--"); return; }
   snprintf(b, n, "%.2f", v);
