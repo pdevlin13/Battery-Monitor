@@ -24,6 +24,8 @@ const char* wakeReason() {
   }
 }
 
+bool wokeFromSleep() { return esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0; }
+
 float readCellVolts(float gain) {
   uint32_t sum = 0;
   for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(PIN_CELL_SENSE);

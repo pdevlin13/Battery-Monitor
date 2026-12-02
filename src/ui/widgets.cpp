@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "config.h"
+#include "stats.h"
 
 namespace widgets {
 
@@ -83,6 +84,27 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn) 
 
 void confirmReset(TFT_eSprite& s) {
   messageBox(s, 40, 80, col::BAD, "Reset session?", "A = reset     B = cancel");
+}
+
+void resumePrompt(TFT_eSprite& s, double mAh, double elapsedS, uint32_t secondsLeft,
+                  bool defaultResume) {
+  const int x = 30, y = 24, w = s.width() - 60, h = 122, cx = x + w / 2;
+  s.fillRect(x, y, w, h, col::BG);
+  s.drawRect(x, y, w, h, col::AMPS);
+  s.drawRect(x + 1, y + 1, w - 2, h - 2, col::AMPS);
+  char b[40], t[16];
+  s.setTextDatum(TC_DATUM);
+  s.setTextColor(col::TEXT, col::BG);
+  s.drawString("Resume session?", cx, y + 10, 4);
+  formatHms((uint32_t)elapsedS, t, sizeof t);
+  snprintf(b, sizeof b, "Saved: %.0f mAh in %s", mAh, t);
+  s.drawString(b, cx, y + 44, 2);
+  s.setTextColor(col::LABEL, col::BG);
+  s.drawString("A = resume       B = new", cx, y + 68, 2);
+  snprintf(b, sizeof b, "%s in %lu s", defaultResume ? "Resuming" : "New session",
+           (unsigned long)secondsLeft);
+  s.setTextColor(col::WARN, col::BG);
+  s.drawString(b, cx, y + 94, 2);
 }
 
 void toast(TFT_eSprite& s, const char* msg) {

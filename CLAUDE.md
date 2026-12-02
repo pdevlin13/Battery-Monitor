@@ -143,13 +143,13 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 **Session persistence**
 
 - Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving Settings and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
-- At power-up, offer "Resume session / New session" for 5 s, defaulting to New.
+- At power-up, offer "Resume session / New session" for 5 s, defaulting to New (A = resume, B = new). After waking from a low-cell sleep the default is Resume, so pressing A to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
 
 **Logging**
 
-- One CSV row every 10 s to LittleFS: seconds since start, V, A, W, mAh, alarm level.
+- One CSV row every 10 s to LittleFS: seconds since start, V, A, W, mAh, alarm level. V, A and W are averages over the 10 s (empty when there were no readings). Rows are buffered and written with the 60 s save.
 - One file per session, oldest deleted when flash is 80 % full.
-- Serial commands at 115200 baud: `list`, `dump <n>` (prints the CSV), `clear`.
+- Serial commands at 115200 baud: `list`, `dump <n>` (prints the CSV; no `n` = current session), `clear` (deletes every session except the current one), `save` (save now). A dump is sent a line at a time from the main loop, so measurement carries on.
 - All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). A host script (`tools/download.py`) saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board.
 
 ## Constraints

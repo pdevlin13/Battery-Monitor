@@ -19,6 +19,35 @@ void Stats::restore(const SessionTotals& t) {
   // The average restarts from the first new reading; the old one is stale.
 }
 
+void Stats::merge(const SessionTotals& e) {
+  if (e.readings == 0) return;
+  if (t_.readings == 0) {
+    t_.peakA = e.peakA;
+    t_.minV = e.minV;
+    t_.maxV = e.maxV;
+  } else {
+    if (e.peakA > t_.peakA) t_.peakA = e.peakA;
+    if (e.minV < t_.minV) t_.minV = e.minV;
+    if (e.maxV > t_.maxV) t_.maxV = e.maxV;
+  }
+  t_.mAh += e.mAh;
+  t_.Wh += e.Wh;
+  t_.elapsedS += e.elapsedS;
+  t_.gapS += e.gapS;
+  t_.readings += e.readings;
+  // The running average and last reading carry on from the current session.
+}
+
+bool validTotals(const SessionTotals& t) {
+  const double d[] = {t.mAh, t.Wh, t.elapsedS, t.gapS};
+  for (double x : d)
+    if (!isfinite(x) || x < 0) return false;
+  if (t.gapS > t.elapsedS + 1.0) return false;
+  if (t.readings == 0) return t.mAh == 0 && t.Wh == 0;
+  if (!isfinite(t.peakA) || !isfinite(t.minV) || !isfinite(t.maxV)) return false;
+  return t.minV <= t.maxV;
+}
+
 void Stats::add(float v, float a, uint32_t tUs) {
   if (t_.readings == 0) {
     t_.peakA = a;

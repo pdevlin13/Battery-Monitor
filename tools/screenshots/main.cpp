@@ -187,6 +187,18 @@ int main(int argc, char** argv) {
     widgets::messageBox(frame, 40, 80, col::BAD, "Monitor cell flat", "Saved. Sleeping: charge cell");
   });
 
+  // Power-up: offer the saved session (drawn over Main, as ui::draw does).
+  shot("resume_prompt", [] {
+    UiModel m = baseModel();
+    m.totals = {};
+    m.uptimeS = 2;
+    m.socPct = 100;
+    m.hoursLeft = -1;
+    screens::drawMain(frame, m);
+    SessionTotals saved = baseModel().totals;
+    widgets::resumePrompt(frame, saved.mAh, saved.elapsedS, 4, false);
+  });
+
   // Settings menu at a few positions.
   shot("settings_capacity", [] { screens::drawSettings(frame, defaultSettings(), 0, baseModel()); });
   shot("settings_shunt", [] {

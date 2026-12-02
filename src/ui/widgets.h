@@ -46,6 +46,9 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn);
 // The two overlays: the reset confirm (centre) and a short message (lower
 // half, so the big V and A stay visible).
 void confirmReset(TFT_eSprite& s);
+// Power-up choice: the saved session's totals and a countdown to the default.
+void resumePrompt(TFT_eSprite& s, double mAh, double elapsedS, uint32_t secondsLeft,
+                  bool defaultResume);
 void toast(TFT_eSprite& s, const char* msg);
 
 // Value formatting to the brief's precision. "-" placeholders when !ok.

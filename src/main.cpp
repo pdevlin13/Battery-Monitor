@@ -7,6 +7,9 @@
 //   B short = backlight 25/50/100  B long = Settings (Milestone 7)
 // Settings live in NVS and are applied at boot. Calibration from the menu
 // or serial (calA, calV, zero, ...) is saved straight away.
+// Session (Milestone 9): totals saved to NVS every 60 s, on reset, on
+// leaving Settings and before sleep; "Resume / New" offered at power-up.
+// A CSV row every 10 s to LittleFS; serial list, dump <n>, clear.
 // Bring-up toggles (backlight polarity, rotation, inversion, test pattern)
 // are serial commands; type 'help'.
 
@@ -22,6 +25,7 @@
 #include "config.h"
 #include "graph_data.h"
 #include "ina226_math.h"
+#include "logger.h"
 #include "sensor.h"
 #include "settings.h"
 #include "settings_nvs.h"
@@ -53,20 +57,46 @@ static struct {
   uint32_t rate = 0;                     // readings in that second
 } avg1s;
 
+// ---------------- Session ----------------
+// The session counts from power-up. While the Resume prompt is up nothing
+// is saved, so the stored session stays intact until the choice is made.
+static SessionRecord saved = {};   // from NVS at power-up
+static bool     sessionLive = false;
+static uint32_t sessionId = 0;
+
+static void saveSession() {
+  if (!sessionLive) return;
+  SessionRecord r = {sessionId, (float)settings.startPct, session.totals()};
+  if (!settings_nvs::saveSession(r)) Serial.println("session: NVS save FAILED");
+  logger::flush();
+}
+
+// Resume adds the saved totals to what was counted during the prompt; New
+// keeps counting from power-up (startMs 0) or from now (a reset).
+static void beginSession(bool resume, uint32_t startMs) {
+  if (resume) {
+    session.merge(saved.totals);
+    sessionId = saved.id;
+    settings.startPct = (uint8_t)lroundf(saved.startPct);   // as the session began
+    logger::startSession(sessionId, (uint32_t)saved.totals.elapsedS, startMs);
+  } else {
+    uint32_t last = max(max(saved.id, sessionId), logger::lastFileId());
+    sessionId = last + 1;
+    logger::startSession(sessionId, 0, startMs);
+  }
+  sessionLive = true;
+  saveSession();
+  Serial.printf("session %lu %s\n", (unsigned long)sessionId, resume ? "resumed" : "started");
+}
+
 // ---------------- Monitor cell ----------------
 static CellMonitor cellMon({CELL_PRESENT_V, CELL_WARN_V, CELL_WARN_CLEAR_V, CELL_SLEEP_V,
                             CELL_SLEEP_HOLD_MS, CELL_TAU_S});
 static uint32_t sleepAt = 0;   // non-zero: deep sleep at this millis()
 
-// Everything that must survive a power-down. Settings are already saved as
-// they change; the session totals are saved here from Milestone 9.
-static void beforeSleep() {
-  Serial.println("before sleep: session save comes in Milestone 9");
-}
-
 static void startSleep(uint32_t now, const char* why) {
   if (sleepAt) return;
-  beforeSleep();
+  saveSession();   // again just before sleeping, in loop()
   ui::showMessage("Monitor cell flat", why);   // shown by the next 4 Hz redraw
   sleepAt = now + CELL_SLEEP_MSG_MS;
   if (!sleepAt) sleepAt = 1;
@@ -135,9 +165,10 @@ static void alarmUpdate() {
 }
 
 static void resetSession() {
+  if (!sessionLive) { Serial.println("answer the Resume prompt first"); return; }
   session.reset();
+  beginSession(false, millis());   // new log file too
   ui::toast("Session reset");
-  Serial.println("session reset");
 }
 
 // ---------------- Settings ----------------
@@ -183,9 +214,18 @@ static void doAction(ui::Action a) {
       validate(settings);
       applySettings();
       saveSettings();
+      saveSession();
       ui::toast("Settings saved");
       Serial.println("settings saved:");
       printSettings();
+      break;
+    case ui::Action::ResumeSession:
+      beginSession(true, 0);
+      ui::toast("Session resumed");
+      break;
+    case ui::Action::NewSession:
+      beginSession(false, 0);
+      ui::toast("New session");
       break;
     case ui::Action::ZeroCurrent:
       sensor::startZero();
@@ -262,7 +302,8 @@ static void printStats() {
 static void printHelp() {
   Serial.println(
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
-    "Session:     stats, reset\n"
+    "Session:     stats, reset, save (to NVS and flash now)\n"
+    "Logs:        list, dump <n> (CSV; current if no n), clear (all but current)\n"
     "Settings:    settings (show), defaults (restore and save)\n"
     "Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
@@ -300,6 +341,17 @@ static void handleCommand(String cmd) {
     printStats();
   } else if (cmd == "reset") {
     resetSession();
+  } else if (cmd == "save") {
+    if (sessionLive) { saveSession(); Serial.println("session saved"); }
+    else Serial.println("answer the Resume prompt first");
+  } else if (cmd == "list") {
+    logger::list(Serial);
+  } else if (cmd == "dump" || cmd.startsWith("dump ")) {
+    long n = cmd.length() > 5 ? cmd.substring(5).toInt() : (long)logger::sessionId();
+    if (n > 0) logger::dump((uint32_t)n, Serial);
+    else Serial.println("# usage: dump <n> (see list)");
+  } else if (cmd == "clear") {
+    logger::clearOld(Serial);
   } else if (cmd == "ina") {
     sensor::dumpRegisters(Serial);
   } else if (cmd == "zero") {
@@ -417,7 +469,7 @@ static void rollAverage() {
   avg1s.i = avg1s.n ? avg1s.sumI / avg1s.n : NAN;
   avg1s.sumV = avg1s.sumI = 0;
   avg1s.n = 0;
-  if (watch) {
+  if (watch && !logger::dumping()) {   // keep the CSV clean
     if (isnan(avg1s.v)) Serial.println("no readings");
     else Serial.printf("%.4f V  %.4f A  %.3f W  (%lu readings)\n",
                        avg1s.v, avg1s.i, avg1s.v * avg1s.i, (unsigned long)avg1s.rate);
@@ -431,12 +483,14 @@ void setup() {
   // stack (~580 KB of flash) just to turn off something that was never on.
 
   power::releaseSleepHolds();   // before touching the LED or backlight pins
+  Serial.setTxBufferSize(2048);   // room for log dumps without blocking
   Serial.begin(115200);
   pinMode(PIN_ALARM_LED, OUTPUT);
   digitalWrite(PIN_ALARM_LED, LOW);
   analogSetPinAttenuation(PIN_CELL_SENSE, ADC_11db);
 
   ui::begin();
+  logger::begin();   // first boot formats the partition: a few seconds
 
   bool loaded = settings_nvs::load(settings);
   bool found = sensor::begin({settings.shuntOhm, settings.currentGain, settings.zeroA, settings.voltGain});
@@ -448,6 +502,16 @@ void setup() {
   btnA.attachLongPressStart([] { doAction(ui::buttonA(true)); });
   btnB.attachClick([] { doAction(ui::buttonB(false)); });
   btnB.attachLongPressStart([] { doAction(ui::buttonB(true)); });
+
+  // Offer the saved session if it has anything in it. After a low-cell
+  // sleep the default is Resume: a press of A to look at a still-flat cell
+  // mustn't replace the saved session with an empty one.
+  bool haveSaved = settings_nvs::loadSession(saved);
+  if (!haveSaved) saved = {};
+  if (haveSaved && saved.totals.readings > 0)
+    ui::resumePrompt(saved.totals, RESUME_PROMPT_MS, power::wokeFromSleep());
+  else
+    beginSession(false, 0);
 
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
   esp_task_wdt_add(nullptr);
@@ -480,7 +544,7 @@ void loop() {
   btnB.tick();
   pollSerial();
   ledUpdate(now);
-  ui::tick(now);
+  doAction(ui::tick(now));   // the Resume prompt's default when it times out
 
   Reading r;
   if (sensor::poll(&r)) {
@@ -489,11 +553,22 @@ void loop() {
     session.add(r.busV, r.currentA, r.tUs);
     graph.add(r.busV, r.currentA, now);
     battAlarm.add(r.busV, now);
+    logger::add(r.busV, r.currentA);
   }
   alarmUpdate();
   zeroUpdate();
   cellUpdate(now);
-  if (sleepAt && (int32_t)(now - sleepAt) >= 0) power::deepSleep();
+  if (sleepAt && (int32_t)(now - sleepAt) >= 0) {
+    saveSession();
+    power::deepSleep();
+  }
+  logger::tick(now, session.totals().mAh, (int)alarmLevel());
+
+  static uint32_t lastSave = 0;
+  if (now - lastSave >= NVS_SAVE_MS) {
+    lastSave = now;
+    saveSession();
+  }
   graph.tick(now);   // records gaps while the sensor is silent
 
   static uint32_t lastSecond = 0;

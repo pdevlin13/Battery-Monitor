@@ -44,11 +44,14 @@ namespace ui {
 // Count ends the A-button cycle; Settings is reached with long B.
 enum class Screen : uint8_t { Main, Graph, Stats, Diag, Count, Settings };
 enum class Action : uint8_t {
-  None, ResetSession, OpenSettings, SaveSettings, ZeroCurrent, NextGraphWindow, NextBacklight
+  None, ResetSession, OpenSettings, SaveSettings, ZeroCurrent, NextGraphWindow, NextBacklight,
+  ResumeSession, NewSession
 };
 
 void begin();
-void tick(uint32_t now);           // confirm and toast timeouts, auto-dim
+// Confirm and toast timeouts, auto-dim. Returns the resume prompt's
+// default action when its countdown ends.
+Action tick(uint32_t now);
 void draw(const UiModel& m);
 
 Action buttonA(bool longPress);
@@ -56,6 +59,11 @@ Action buttonB(bool longPress);
 
 void toast(const char* msg);
 Screen screen();
+
+// Power-up "Resume / New session": A resumes, B starts new, and after
+// timeoutMs the default is taken. Shown over every screen until answered.
+void resumePrompt(const SessionTotals& saved, uint32_t timeoutMs, bool defaultResume);
+bool prompting();
 
 // A message that stays over every screen (e.g. before deep sleep).
 void showMessage(const char* line1, const char* line2);

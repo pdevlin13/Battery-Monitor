@@ -9,6 +9,7 @@ namespace power {
 void releaseSleepHolds();
 // "power-on", "button A", ... for the boot log.
 const char* wakeReason();
+bool wokeFromSleep();   // true after a low-cell (or 'sleep' test) deep sleep
 
 // Cell volts: 16 averaged samples through the calibrated ADC, scaled for the
 // 100k/100k divider and the cell calibration gain.

@@ -25,6 +25,11 @@ uint32_t toastUntil_   = 0;
 
 char     msg1_[32] = "", msg2_[48] = "";   // persistent message, if any
 
+bool          prompt_ = false;   // power-up resume prompt
+bool          promptResume_ = false;
+uint32_t      promptUntil_ = 0;
+SessionTotals promptSaved_ = {};
+
 Settings draft_;               // edited copy while in Settings
 int      item_ = 0;
 
@@ -63,10 +68,15 @@ void begin() {
   applyPanel();
 }
 
-void tick(uint32_t now) {
+Action tick(uint32_t now) {
+  backlight::tick(now);
+  if (prompt_ && (int32_t)(now - promptUntil_) >= 0) {
+    prompt_ = false;
+    return promptResume_ ? Action::ResumeSession : Action::NewSession;
+  }
   if (confirm_ && (int32_t)(now - confirmUntil_) >= 0) confirm_ = false;
   if (toast_[0] && (int32_t)(now - toastUntil_) >= 0) toast_[0] = 0;
-  backlight::tick(now);
+  return Action::None;
 }
 
 void draw(const UiModel& m) {
@@ -82,7 +92,11 @@ void draw(const UiModel& m) {
   }
   if (m.alarm != AlarmLevel::None)
     widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn);
-  if (msg1_[0])
+  if (prompt_) {
+    int32_t ms = (int32_t)(promptUntil_ - millis());
+    uint32_t left = ms > 0 ? (ms + 999) / 1000 : 0;
+    widgets::resumePrompt(frame, promptSaved_.mAh, promptSaved_.elapsedS, left, promptResume_);
+  } else if (msg1_[0])
     widgets::messageBox(frame, 40, 80, col::BAD, msg1_, msg2_[0] ? msg2_ : nullptr);
   else if (confirm_)
     widgets::confirmReset(frame);
@@ -93,6 +107,10 @@ void draw(const UiModel& m) {
 
 Action buttonA(bool longPress) {
   uint32_t now = millis();
+  if (prompt_) {
+    prompt_ = false;
+    return Action::ResumeSession;
+  }
   if (backlight::wake(now)) return Action::None;
   if (pattern_) { togglePattern(); return Action::None; }
   if (screen_ == Screen::Settings) return settingsButton(true, longPress);
@@ -114,6 +132,10 @@ Action buttonA(bool longPress) {
 
 Action buttonB(bool longPress) {
   uint32_t now = millis();
+  if (prompt_) {
+    prompt_ = false;
+    return Action::NewSession;
+  }
   if (backlight::wake(now)) return Action::None;
   if (pattern_) { togglePattern(); return Action::None; }
   if (screen_ == Screen::Settings) return settingsButton(false, longPress);
@@ -144,6 +166,15 @@ void toast(const char* msg) {
 }
 
 Screen screen() { return screen_; }
+
+void resumePrompt(const SessionTotals& saved, uint32_t timeoutMs, bool defaultResume) {
+  promptSaved_ = saved;
+  promptResume_ = defaultResume;
+  promptUntil_ = millis() + timeoutMs;
+  prompt_ = true;
+}
+
+bool prompting() { return prompt_; }
 
 void showMessage(const char* line1, const char* line2) {
   snprintf(msg1_, sizeof msg1_, "%s", line1);

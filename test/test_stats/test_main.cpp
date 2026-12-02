@@ -120,6 +120,63 @@ static void test_restore_continues_without_jump() {
   TEST_ASSERT_FLOAT_WITHIN(0.05f, (float)saved.mAh + 60.0f / 3.6f, (float)r.totals().mAh);
 }
 
+static void test_merge_adds_saved_session() {
+  // 10 min at 1 A saved; after power-up, 5 s at 2 A while the prompt was up.
+  Stats old;
+  run(old, 0, 600.0, 13.0f, [](double) { return 1.0f; });
+  old.add(12.5f, 7.0f, 600100000);   // a TX peak in the saved session
+  SessionTotals saved = old.totals();
+
+  Stats s;
+  uint32_t t = run(s, 0, 5.0, 13.2f, [](double) { return 2.0f; });
+  SessionTotals fresh = s.totals();
+  s.merge(saved);
+  const SessionTotals& x = s.totals();
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, (float)(saved.mAh + fresh.mAh), (float)x.mAh);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, (float)(saved.elapsedS + fresh.elapsedS), (float)x.elapsedS);
+  TEST_ASSERT_EQUAL_UINT32(saved.readings + fresh.readings, x.readings);
+  TEST_ASSERT_EQUAL_FLOAT(7.0f, x.peakA);    // peak from the saved part
+  TEST_ASSERT_EQUAL_FLOAT(12.5f, x.minV);
+  TEST_ASSERT_EQUAL_FLOAT(13.2f, x.maxV);    // max from the new part
+
+  // Counting carries on from the last new reading, with no jump.
+  double before = x.mAh;
+  s.add(13.2f, 2.0f, t + 35000);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, (float)(before + 2.0 * 0.035 / 3.6), (float)s.totals().mAh);
+}
+
+static void test_merge_into_empty_and_of_empty() {
+  Stats old;
+  run(old, 0, 60.0, 13.0f, [](double) { return 1.0f; });
+  Stats s;   // no readings yet since power-up
+  s.merge(old.totals());
+  TEST_ASSERT_EQUAL_FLOAT((float)old.totals().mAh, (float)s.totals().mAh);
+  TEST_ASSERT_EQUAL_FLOAT(old.totals().peakA, s.totals().peakA);
+  TEST_ASSERT_EQUAL_FLOAT(old.totals().minV, s.totals().minV);
+
+  SessionTotals none = {};
+  Stats u;
+  u.add(13.0f, 0.5f, 0);
+  u.merge(none);   // an empty saved session changes nothing
+  TEST_ASSERT_EQUAL_FLOAT(13.0f, u.totals().minV);
+  TEST_ASSERT_EQUAL_UINT32(1, u.totals().readings);
+}
+
+static void test_valid_totals() {
+  Stats s;
+  run(s, 0, 60.0, 13.0f, [](double) { return 1.0f; });
+  SessionTotals ok = s.totals();
+  TEST_ASSERT_TRUE(validTotals(ok));
+  TEST_ASSERT_TRUE(validTotals(SessionTotals{}));
+
+  SessionTotals bad = ok;  bad.mAh = -1;          TEST_ASSERT_FALSE(validTotals(bad));
+  bad = ok;  bad.Wh = NAN;                        TEST_ASSERT_FALSE(validTotals(bad));
+  bad = ok;  bad.minV = 14.0f;                    TEST_ASSERT_FALSE(validTotals(bad));  // min > max
+  bad = ok;  bad.gapS = bad.elapsedS + 10;        TEST_ASSERT_FALSE(validTotals(bad));
+  bad = ok;  bad.peakA = INFINITY;                TEST_ASSERT_FALSE(validTotals(bad));
+  bad = {};  bad.mAh = 5;                         TEST_ASSERT_FALSE(validTotals(bad));  // charge, no readings
+}
+
 // ---------------- Moving average ----------------
 static void test_ema_time_constant_about_3_min() {
   Stats s;
@@ -183,6 +240,9 @@ int main() {
   RUN_TEST(test_peak_min_max);
   RUN_TEST(test_reset_clears_everything);
   RUN_TEST(test_restore_continues_without_jump);
+  RUN_TEST(test_merge_adds_saved_session);
+  RUN_TEST(test_merge_into_empty_and_of_empty);
+  RUN_TEST(test_valid_totals);
   RUN_TEST(test_ema_time_constant_about_3_min);
   RUN_TEST(test_time_remaining_stable_under_bursty_ssb);
   RUN_TEST(test_soc);

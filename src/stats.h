@@ -25,7 +25,10 @@ class Stats {
   explicit Stats(float emaTauS = 180.0f, float maxGapS = 1.0f);
 
   void reset();
-  void restore(const SessionTotals& t);   // e.g. after power-up "Resume"
+  void restore(const SessionTotals& t);   // replace the totals outright
+  // Power-up "Resume": add an earlier saved session to what has been counted
+  // since power-up, so readings taken while the prompt was up still count.
+  void merge(const SessionTotals& earlier);
 
   // Call with every sensor reading. tUs is micros(); wrap-around is handled.
   void add(float volts, float amps, uint32_t tUs);
@@ -42,6 +45,10 @@ class Stats {
   uint32_t lastUs_;
   float    lastA_, lastV_;
 };
+
+// Saved totals look sane (finite, not negative, min <= max). Used to reject
+// a damaged record before offering to resume it.
+bool validTotals(const SessionTotals& t);
 
 // SoC % = (capacity x start % - used) / capacity, clamped to 0-100.
 float socPct(float capacityMah, float startPct, double usedMah);

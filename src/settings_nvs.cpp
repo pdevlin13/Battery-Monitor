@@ -10,6 +10,15 @@ constexpr const char* KEY = "settings";
 // v2: cellGain added (before any unit had saved settings).
 constexpr uint16_t VERSION = 2;
 
+constexpr const char* SESSION_KEY = "session";
+constexpr uint16_t SESSION_VERSION = 1;
+
+struct SessionBlob {
+  uint16_t version;
+  uint16_t size;
+  SessionRecord r;
+};
+
 struct Record {
   uint16_t version;
   uint16_t size;
@@ -47,6 +56,27 @@ void erase() {
     p.remove(KEY);
     p.end();
   }
+}
+
+bool loadSession(SessionRecord& out) {
+  Preferences p;
+  if (!p.begin(NS, true)) return false;
+  SessionBlob b;
+  size_t n = p.getBytesLength(SESSION_KEY) == sizeof b ? p.getBytes(SESSION_KEY, &b, sizeof b) : 0;
+  p.end();
+  if (n != sizeof b || b.version != SESSION_VERSION || b.size != sizeof(SessionRecord)) return false;
+  if (!validTotals(b.r.totals) || !(b.r.startPct >= 0 && b.r.startPct <= 100)) return false;
+  out = b.r;
+  return true;
+}
+
+bool saveSession(const SessionRecord& r) {
+  SessionBlob b = {SESSION_VERSION, (uint16_t)sizeof(SessionRecord), r};
+  Preferences p;
+  if (!p.begin(NS, false)) return false;
+  bool ok = p.putBytes(SESSION_KEY, &b, sizeof b) == sizeof b;
+  p.end();
+  return ok;
 }
 
 }  // namespace settings_nvs
