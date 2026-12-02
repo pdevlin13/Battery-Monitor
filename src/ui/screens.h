@@ -1,0 +1,13 @@
+#pragma once
+// Internal to ui/: one function per screen, each drawing the whole frame.
+
+#include <TFT_eSPI.h>
+
+#include "ui.h"
+
+namespace screens {
+void drawMain(TFT_eSprite& s, const UiModel& m);
+void drawStats(TFT_eSprite& s, const UiModel& m);
+void drawDiag(TFT_eSprite& s, const UiModel& m);
+void drawTestPattern(TFT_eSPI& tft);
+}  // namespace screens

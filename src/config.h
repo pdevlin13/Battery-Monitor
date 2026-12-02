@@ -21,7 +21,15 @@ constexpr int      BL_PWM_CHANNEL  = 0;
 constexpr uint32_t BL_PWM_FREQ_HZ  = 5000;
 constexpr uint8_t  BL_PWM_BITS     = 8;
 constexpr uint8_t  BL_LEVELS_PCT[] = {25, 50, 100};
+constexpr uint8_t  BL_DEFAULT_INDEX = 1;   // 50 %: visible whichever polarity
+constexpr uint8_t  BL_DIM_PCT      = 10;   // auto-dim level
 constexpr uint32_t BL_AUTODIM_MS   = 60000;
+
+// ---------------- Display ----------------
+// OPEN QUESTION: USB end left or right. 1 or 3 (landscape); 'rot' toggles.
+constexpr uint8_t  SCREEN_ROTATION = 1;
+constexpr uint32_t CONFIRM_TIMEOUT_MS = 5000;  // reset-session confirm
+constexpr uint32_t TOAST_MS        = 1500;
 
 // ---------------- I2C / INA226 ----------------
 constexpr uint32_t I2C_FREQ_HZ      = 100000;
@@ -43,6 +51,7 @@ constexpr int      ZERO_SAMPLES      = 64;       // ~2.3 s of results
 constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k
 constexpr float CELL_WARN_V        = 3.5f;
 constexpr float CELL_SLEEP_V       = 3.3f;
+constexpr float CELL_PRESENT_V     = 2.5f;  // below this: no cell, on USB power
 
 // ---------------- Timing ----------------
 constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz

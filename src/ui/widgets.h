@@ -1,0 +1,44 @@
+#pragma once
+// Reusable drawing pieces. All draw into a sprite; nothing touches the panel.
+
+#include <TFT_eSPI.h>
+
+namespace col {
+constexpr uint16_t BG      = TFT_BLACK;
+constexpr uint16_t VOLTS   = TFT_WHITE;
+constexpr uint16_t AMPS    = TFT_CYAN;
+constexpr uint16_t WATTS   = TFT_YELLOW;
+constexpr uint16_t TEXT    = TFT_WHITE;
+constexpr uint16_t LABEL   = 0x8410;      // mid grey: readable in 8-bit colour
+constexpr uint16_t OK      = TFT_GREEN;
+constexpr uint16_t WARN    = TFT_ORANGE;  // amber
+constexpr uint16_t BAD     = TFT_RED;
+}  // namespace col
+
+namespace widgets {
+
+// Large 7-segment digits (font 7, 48 px) right-aligned so their right edge
+// is at rightX, then the unit in font 4.
+void bigValue(TFT_eSprite& s, const char* text, const char* unit, int rightX, int y,
+              uint16_t colour);
+
+// Small grey label on the left, value in font 4 right-aligned, in a w-wide cell.
+void labelValue(TFT_eSprite& s, int x, int y, int w, const char* label, const char* value,
+                uint16_t colour = col::TEXT);
+
+// Horizontal bar; green above 25 %, amber above 10 %, red below.
+void socBar(TFT_eSprite& s, int x, int y, int w, int h, float pct);
+
+// 26 x 12 battery icon for the monitor's own cell; "USB" when no cell.
+void cellIcon(TFT_eSprite& s, int x, int y, float cellV);
+
+// Centred box with a coloured border, for confirms and messages.
+void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1,
+                const char* line2);
+
+// Value formatting to the brief's precision. "-" placeholders when !ok.
+void fmtVolts(char* b, size_t n, float v, bool ok);
+void fmtAmps(char* b, size_t n, float a, bool ok);
+void fmtWatts(char* b, size_t n, float w, bool ok);
+
+}  // namespace widgets

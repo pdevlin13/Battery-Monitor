@@ -1,0 +1,50 @@
+#pragma once
+// Screens, navigation and overlays. main.cpp fills a UiModel and calls
+// ui::draw() at 4 Hz; button events come in through ui::buttonA/B and
+// return an Action for main.cpp to carry out. No measurement logic here.
+
+#include <stdint.h>
+
+#include "sensor.h"
+#include "stats.h"
+
+struct UiModel {
+  Reading       reading;
+  bool          sensorOk;
+  bool          zeroing;
+  uint32_t      readingsPerS;
+  SensorStats   sensorStats;
+
+  SessionTotals totals;
+  float         avgA;          // session average
+  float         socPct;
+  float         hoursLeft;     // < 0 = unknown, shown as --:--
+  float         capacityMah;
+
+  uint32_t      uptimeS;
+  float         cellV;         // < CELL_PRESENT_V = no cell (USB power)
+};
+
+namespace ui {
+
+enum class Screen : uint8_t { Main, Stats, Diag, Count };
+enum class Action : uint8_t { None, ResetSession, OpenSettings };
+
+void begin();
+void tick(uint32_t now);           // confirm and toast timeouts, auto-dim
+void draw(const UiModel& m);
+
+Action buttonA(bool longPress);
+Action buttonB(bool longPress);
+
+void toast(const char* msg);
+Screen screen();
+
+// Bring-up
+void toggleRotation();
+void toggleInversion();
+void togglePattern();
+uint8_t rotation();
+bool inverted();
+
+}  // namespace ui
