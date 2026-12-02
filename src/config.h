@@ -1,0 +1,53 @@
+#pragma once
+// Pins, defaults and timing constants. See CLAUDE.md "Pin map and wiring".
+
+#include <stdint.h>
+
+// ---------------- Pins ----------------
+// Display pins (23/18/15/2/4) are set in platformio.ini for TFT_eSPI.
+constexpr int PIN_BACKLIGHT   = 32;  // LEDK, PWM. Polarity: see BL_ACTIVE_LOW
+constexpr int PIN_I2C_SDA     = 21;
+constexpr int PIN_I2C_SCL     = 22;
+constexpr int PIN_BUTTON_A    = 33;  // panel button, internal pull-up, active low
+constexpr int PIN_BUTTON_B    = 0;   // BOOT button, active low. Never drive.
+constexpr int PIN_ALARM_LED   = 25;  // 1k to GND, active high
+constexpr int PIN_CELL_SENSE  = 34;  // ADC1, 100k/100k divider from cell +
+
+// ---------------- Backlight ----------------
+// OPEN QUESTION: LEDK suggests low = on. Confirm in bring-up (B long-press
+// toggles polarity at runtime) and set this to match.
+constexpr bool     BL_ACTIVE_LOW   = false;
+constexpr int      BL_PWM_CHANNEL  = 0;
+constexpr uint32_t BL_PWM_FREQ_HZ  = 5000;
+constexpr uint8_t  BL_PWM_BITS     = 8;
+constexpr uint8_t  BL_LEVELS_PCT[] = {25, 50, 100};
+constexpr uint32_t BL_AUTODIM_MS   = 60000;
+
+// ---------------- I2C / INA226 ----------------
+constexpr uint32_t I2C_FREQ_HZ      = 100000;
+constexpr uint8_t  INA226_ADDR      = 0x40;
+constexpr float    DEFAULT_SHUNT_OHM = 0.005f;   // 2 x 10 mOhm in parallel
+constexpr float    CURRENT_LSB_A     = 0.0005f;  // 0.5 mA -> CAL = 2048
+constexpr float    DEFAULT_GAIN      = 1.000f;
+
+// ---------------- Monitor cell ----------------
+constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k
+constexpr float CELL_WARN_V        = 3.5f;
+constexpr float CELL_SLEEP_V       = 3.3f;
+
+// ---------------- Timing ----------------
+constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz
+constexpr uint32_t NVS_SAVE_MS        = 60000;
+constexpr uint32_t LOG_INTERVAL_MS    = 10000;
+constexpr uint32_t BUTTON_LONG_MS     = 1000;
+constexpr uint32_t WDT_TIMEOUT_S      = 5;
+
+// ---------------- Alarm defaults (LiFePO4 4S) ----------------
+constexpr float DEFAULT_WARN_V      = 12.4f;
+constexpr float DEFAULT_CRIT_V      = 12.0f;
+constexpr float ALARM_HYSTERESIS_V  = 0.1f;
+constexpr uint32_t ALARM_HOLD_MS    = 5000;
+
+// ---------------- Session defaults ----------------
+constexpr float DEFAULT_CAPACITY_MAH = 2500.0f;
+constexpr float DEFAULT_START_PCT    = 100.0f;

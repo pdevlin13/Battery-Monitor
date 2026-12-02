@@ -1,0 +1,232 @@
+# Inline Battery Monitor – Firmware Brief
+
+Dec 2, 2026 · @Paul
+
+## Purpose
+
+Build firmware for a small inline battery monitor that sits between a 12 V battery and a portable HF transceiver (30 W maximum) on SOTA activations. It shows live voltage, current and power, counts charge used, graphs voltage and current, estimates time remaining and gives a visual low-voltage alarm.
+
+The hardware is ordered. This brief is for Claude Code: it defines the hardware, pin map, behaviour and milestones so development can start once the parts arrive.
+
+## Hardware
+
+All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 6–8 A peak) and 16 V maximum.
+
+| Part | Detail | Notes for firmware |
+| --- | --- | --- |
+| MCU + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C USB), 1.9" 170×320 ST7789 IPS | Classic ESP32 with DevKit V1 pinout, not S3. Use PlatformIO board `esp32dev` |
+| Current/voltage sensor | INA226 breakout (I²C, 36 V bus) | Onboard 0.1 Ω R100 shunt removed; IN+/IN− wired to the external shunt |
+| Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ, 1 W) in parallel = 5 mΩ, 2 W | High-side, in the positive lead. Full scale about 16 A |
+| Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative |
+| Alarm LED | 5 mm high-brightness red LED + 1 kΩ | Visual alarm only, no buzzer |
+| Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
+| Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path |
+| Enclosure | Diecast aluminium, approx. 112×60×31 mm | RF screening; display window |
+| Connectors | Anderson Powerpole 30 A in (battery) and out (radio) | 2.5 mm² main wiring, ferrites on both lead pairs |
+
+## Pin map and wiring
+
+Display pins are fixed by the board (from its silkscreen); the rest are proposed and should be confirmed during bring-up.
+
+| Function | GPIO | Notes |
+| --- | --- | --- |
+| TFT MOSI (SDA) | 23 | Fixed by board |
+| TFT SCLK (SCL) | 18 | Fixed by board |
+| TFT CS | 15 | Fixed by board (strapping pin, already handled by board design) |
+| TFT DC (RS) | 2 | Fixed by board (strapping pin) |
+| TFT RST | 4 | Fixed by board |
+| TFT backlight (LEDK) | 32 | PWM dimming. Polarity to confirm: LEDK suggests low = on |
+| INA226 SDA | 21 | Default I²C, 100 kHz |
+| INA226 SCL | 22 | Default I²C |
+| Button A (panel) | 33 | Internal pull-up, active low |
+| Button B | 0 | BOOT button. Must not be held at power-up |
+| Alarm LED | 25 | Through 1 kΩ to GND, active high |
+| Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
+
+Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
+
+Wiring essentials:
+
+1. Battery + → Powerpole in → shunt → Powerpole out → radio +. Negative passes straight through unbroken.
+2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
+3. INA226 VCC from the board's 3.3 V; INA226 GND, ESP32 GND and main battery negative all joined.
+4. RC filter (10 Ω + 100 nF) on IN+/IN− per the INA226 datasheet.
+
+## Functional requirements
+
+The device must provide the following, all from power-up with no setup needed beyond battery capacity.
+
+1. **Live readings:** voltage (V, 2 decimals), current (A, 2 decimals below 10 A), power (W, 1 decimal).
+2. **Session statistics:** mAh and Wh used, peak current, minimum and maximum voltage, average current, all resettable.
+3. **Uptime:** time since power-up as hh:mm:ss.
+4. **Graphs:** scrolling voltage and current traces on one screen, with a selectable time window.
+5. **State of charge:** percentage from coulomb counting against a user-set capacity and starting charge. Not from voltage: LiFePO4 is too flat.
+6. **Time remaining:** estimated from remaining capacity and a rolling average current.
+7. **Low-voltage alarm (visual only):** two levels, amber warning and red critical, shown on screen and on the red LED.
+8. **Monitor cell status:** small battery icon for the ESP32's own Li-ion cell, with deep sleep before it runs flat.
+9. **Logging:** session data stored to flash and exportable as CSV, so activation power use can be graphed for blog write-ups.
+
+## Measurement and calculations
+
+Use a 0.5 mA current LSB with the 5 mΩ shunt, giving a calibration register of 2048 and a full scale of about 16.4 A.
+
+```latex
+CAL = \frac{0.00512}{I_{LSB} \cdot R_{shunt}} = \frac{0.00512}{0.0005 \cdot 0.005} = 2048
+```
+
+**INA226 configuration**
+
+- Shunt and bus conversion time 1.1 ms, averaging 16: a new reading about every 35 ms (about 28 Hz), continuous shunt + bus mode.
+- Bus voltage LSB 1.25 mV; power LSB 12.5 mW (25 × current LSB).
+- Store shunt resistance and a gain correction factor in settings so calibration against a multimeter is a menu edit, not a recompile.
+- On any I²C error, retry, then re-initialise the INA226. RF from the transmitter can upset the bus.
+
+**Charge and energy**
+
+- Integrate on every reading using measured elapsed time (`micros()`), not an assumed interval: mAh += I × dt, Wh += V × I × dt.
+- Count discharge only; ignore small negative readings (offset noise) below 5 mA.
+- Peak current is taken from the 35 ms readings, so it reflects short TX peaks but not sub-millisecond spikes.
+
+**State of charge and time remaining**
+
+- SoC % = (capacity × start % − mAh used) ÷ capacity.
+- Time remaining = remaining mAh ÷ average current, using an exponential moving average with about a 3-minute time constant, because SSB and CW current is bursty.
+- Show "--:--" when average current is below 50 mA or the estimate exceeds 99 h.
+
+**Alarm logic**
+
+- Judge voltage on a filtered value (about 10 s average), not the instantaneous reading, so TX sag does not trigger it.
+- Raise a level only after the filtered voltage stays below threshold for 5 s; clear only above threshold + 0.1 V (hysteresis).
+- Default thresholds for 4S LiFePO4: warning 12.4 V, critical 12.0 V. Both adjustable.
+
+## Display and controls
+
+Four screens in landscape (320×170), high-contrast large digits on black, drawn with sprites to avoid flicker.
+
+| Screen | Content |
+| --- | --- |
+| Main | Large V and A, W, SoC bar with %, time remaining, uptime, cell icon, alarm banner |
+| Graph | Scrolling V (top) and A (bottom) traces with min/max labels; window 2, 10 or 30 min |
+| Stats | mAh, Wh, peak A, min V, max V, average A, uptime |
+| Settings | Capacity, start %, chemistry preset, warning/critical V, shunt value, gain factor, backlight, graph window |
+
+**Buttons**
+
+- Button A (GPIO33): short press = next screen; long press (1 s) on Stats = reset session, with confirm.
+- Button B (GPIO0 / BOOT): short press = cycle backlight level; long press = open Settings.
+- In Settings: A = next item, B = change value, long B = save and exit.
+
+**Alarm display**
+
+- Warning: amber banner on every screen, LED slow flash (1 Hz).
+- Critical: whole screen border and voltage figure flash red, LED fast flash (4 Hz), backlight forced to full and auto-dim suspended.
+
+**Refresh and backlight**
+
+- Numbers update at 4 Hz; graph adds a point every 1 s for the 2 min window (scaled for longer windows).
+- Backlight via PWM on GPIO32, levels 25/50/100 %, with optional auto-dim after 60 s of no button press.
+
+## Settings, persistence and logging
+
+Settings live in NVS (`Preferences`); session logs live in LittleFS and are exported over USB serial.
+
+**Settings (NVS), with defaults**
+
+- Battery capacity: 2500 mAh; start charge: 100 %
+- Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S and SLA presets
+- Warning / critical voltage: 12.4 V / 12.0 V
+- Shunt resistance: 0.005 Ω; gain correction: 1.000
+- Backlight level, auto-dim on/off, graph window
+
+**Session persistence**
+
+- Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving Settings and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
+- At power-up, offer "Resume session / New session" for 5 s, defaulting to New.
+
+**Logging**
+
+- One CSV row every 10 s to LittleFS: seconds since start, V, A, W, mAh, alarm level.
+- One file per session, oldest deleted when flash is 80 % full.
+- Serial commands at 115200 baud: `list`, `dump <n>` (prints the CSV), `clear`.
+- All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). A host script (`tools/download.py`) saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board.
+
+## Constraints
+
+The monitor must not interfere with the receiver and must run all day on its own cell.
+
+- **Radios off:** Wi-Fi and Bluetooth are never initialised, so they stay off. Do not include `WiFi.h`, call `WiFi.mode()` or `btStop()`, or use any BT library: each links a full radio stack (about 580 KB of flash between them) to switch off something that was never on.
+- **Low power:** CPU at 80 MHz; target under 100 mA average from the cell at 50 % backlight.
+- **Monitor cell:** read through the GPIO34 divider using calibrated ADC; warn at 3.5 V, save session and enter deep sleep at 3.3 V.
+- **Robustness against RF:** I²C at 100 kHz, error retry and re-init, task watchdog enabled, no blocking delays in the main loop.
+- **Safety of the radio path:** firmware never switches or interrupts the main current; a firmware crash must not affect the radio.
+- **Strapping pins:** do not drive GPIO0 at boot; leave GPIO12 unused.
+
+## Toolchain and structure
+
+PlatformIO with the Arduino framework, board `esp32dev`, kept in a git repo with this brief as `CLAUDE.md`.
+
+**Libraries (suggested)**
+
+- Display: TFT\_eSPI with a custom setup for ST7789 170×320 and the pins above (LovyanGFX is an acceptable alternative)
+- INA226: RobTillaart INA226, or a small register-level driver if it gets in the way of calibration
+- Buttons: OneButton
+- Storage: Preferences (NVS) and LittleFS
+
+**Source layout**
+
+```
+src/
+  main.cpp        setup, main loop, scheduler
+  config.h        pins, defaults, timing constants
+  sensor.*        INA226 init, calibration, reads, error recovery
+  stats.*         coulomb counting, peaks, averages, SoC, time remaining
+  alarm.*         filtered voltage, thresholds, hysteresis, LED
+  cell.*          monitor cell ADC, low-cell sleep
+  settings.*      NVS load/save, presets
+  logger.*        LittleFS CSV, serial commands
+  ui/             screens (main, graph, stats, settings), widgets, backlight
+```
+
+Keep measurement and statistics free of display code so they can be unit-tested on the host (`pio test -e native`).
+
+## Milestones
+
+Build in this order, each milestone working on the hardware before the next starts.
+
+1. **Bring-up:** display test pattern with the board's pins, backlight PWM and its polarity confirmed, both buttons and LED tested.
+2. **Sensor:** INA226 configured and calibrated; raw V, A, W on screen; I²C error recovery.
+3. **Statistics:** mAh, Wh, peak, min/max V, average, uptime; host unit tests for the maths.
+4. **Main and Stats screens** with button navigation and session reset.
+5. **Graph screen** with scrolling V and A traces and selectable window.
+6. **Alarm:** filtered voltage, two levels, hysteresis, LED and on-screen indication.
+7. **Settings:** menu, NVS storage, presets; SoC and time remaining.
+8. **Monitor cell:** voltage icon, low-cell save and deep sleep.
+9. **Logging:** LittleFS CSV, session resume, serial export.
+10. **Field test** on a real activation and tune averaging and thresholds.
+
+## Testing and acceptance
+
+The firmware is done when every check below passes on the built unit.
+
+| Check | Method | Pass |
+| --- | --- | --- |
+| Current accuracy | Bench PSU + load, compare with a multimeter at 0.1 A, 1 A and 5 A | Within ±2 mA at 0.1 A; within ±1 % at 1 A and 5 A after calibration |
+| Voltage accuracy | Compare at 11, 13 and 14.6 V | Within ±20 mV |
+| Charge counting | Known constant load for 1 hour | mAh within ±2 % of current × time |
+| Alarm | Lower PSU through thresholds; pulse load to mimic TX | Triggers after 5 s below threshold; no trigger from 6 A TX pulses; clears with hysteresis |
+| Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
+| RF quiet | Monitor on and off while listening on 80–10 m | No new birdies or raised noise floor |
+| RF immunity | Transmit 30 W SSB and CW for 10 min next to the unit | No resets, I²C lock-ups or display corruption |
+| Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
+| Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
+
+## Open questions
+
+Resolve these during bring-up; none blocks starting.
+
+- [ ] Backlight polarity on GPIO32 (LEDK): is low = on?
+- [ ] Does the board's JST socket include a USB charger, and is its polarity marked correctly against the cell's leads?
+- [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
+- [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
+- [ ] Final GPIO for the panel button and LED once the enclosure layout is known.
+- [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
