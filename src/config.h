@@ -29,6 +29,15 @@ constexpr uint8_t  INA226_ADDR      = 0x40;
 constexpr float    DEFAULT_SHUNT_OHM = 0.005f;   // 2 x 10 mOhm in parallel
 constexpr float    CURRENT_LSB_A     = 0.0005f;  // 0.5 mA -> CAL = 2048
 constexpr float    DEFAULT_GAIN      = 1.000f;
+constexpr float    DEFAULT_ZERO_A    = 0.0f;     // no-load offset, set with 'zero'
+constexpr float    DEFAULT_VOLT_GAIN = 1.000f;
+constexpr uint16_t I2C_TIMEOUT_MS    = 10;       // bounds any one transfer
+constexpr int      I2C_TRIES         = 3;        // attempts before re-init
+constexpr uint32_t SENSOR_POLL_MS    = 5;        // check for a new result
+constexpr uint32_t SENSOR_VERIFY_MS  = 1000;     // re-read CONFIG and CAL
+constexpr uint32_t SENSOR_STALE_MS   = 250;      // ~7 missed results = fault
+constexpr uint32_t SENSOR_REINIT_BACKOFF_MS = 1000;
+constexpr int      ZERO_SAMPLES      = 64;       // ~2.3 s of results
 
 // ---------------- Monitor cell ----------------
 constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k
