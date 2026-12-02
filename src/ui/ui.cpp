@@ -23,6 +23,8 @@ uint32_t confirmUntil_ = 0;
 char     toast_[32]    = "";
 uint32_t toastUntil_   = 0;
 
+char     msg1_[32] = "", msg2_[48] = "";   // persistent message, if any
+
 Settings draft_;               // edited copy while in Settings
 int      item_ = 0;
 
@@ -80,7 +82,9 @@ void draw(const UiModel& m) {
   }
   if (m.alarm != AlarmLevel::None)
     widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn);
-  if (confirm_)
+  if (msg1_[0])
+    widgets::messageBox(frame, 40, 80, col::BAD, msg1_, msg2_[0] ? msg2_ : nullptr);
+  else if (confirm_)
     widgets::confirmReset(frame);
   else if (toast_[0])
     widgets::toast(frame, toast_);
@@ -140,6 +144,16 @@ void toast(const char* msg) {
 }
 
 Screen screen() { return screen_; }
+
+void showMessage(const char* line1, const char* line2) {
+  snprintf(msg1_, sizeof msg1_, "%s", line1);
+  snprintf(msg2_, sizeof msg2_, "%s", line2 ? line2 : "");
+}
+
+void sleepDisplay() {
+  backlight::off();
+  tft.writecommand(0x10);   // ST7789 SLPIN: panel draws a few uA
+}
 
 void toggleRotation() {
   rotation_ = rotation_ == 1 ? 3 : 1;

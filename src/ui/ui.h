@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "alarm.h"
+#include "cell.h"
 #include "graph_data.h"
 #include "sensor.h"
 #include "settings.h"
@@ -25,7 +26,9 @@ struct UiModel {
   float         capacityMah;
 
   uint32_t      uptimeS;
-  float         cellV;         // < CELL_PRESENT_V = no cell (USB power)
+  float         cellV;         // monitor cell, smoothed
+  float         cellPct;
+  CellState     cellState;
 
   const Trace*  graph;         // history for the selected window
   uint8_t       graphMinutes;
@@ -53,6 +56,11 @@ Action buttonB(bool longPress);
 
 void toast(const char* msg);
 Screen screen();
+
+// A message that stays over every screen (e.g. before deep sleep).
+void showMessage(const char* line1, const char* line2);
+// Backlight off and the panel into sleep mode, for deep sleep.
+void sleepDisplay();
 
 // Settings menu: works on a copy; SaveSettings means read settingsDraft().
 void openSettings(const Settings& current);

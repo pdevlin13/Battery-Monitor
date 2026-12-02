@@ -59,6 +59,7 @@ Settings defaultSettings() {
   s.backlightIndex = BL_DEFAULT_INDEX;
   s.autoDim        = false;
   s.graphWindow    = DEFAULT_GRAPH_WINDOW;
+  s.cellGain       = 1.0f;
   return s;
 }
 
@@ -88,6 +89,7 @@ bool validate(Settings& s) {
   fixf(s.currentGain, MIN_GAIN, MAX_GAIN, DEFAULT_GAIN);
   fixf(s.voltGain, MIN_GAIN, MAX_GAIN, DEFAULT_VOLT_GAIN);
   fixf(s.zeroA, -MAX_ZERO_A, MAX_ZERO_A, DEFAULT_ZERO_A);
+  fixf(s.cellGain, MIN_GAIN, MAX_GAIN, 1.0f);
   if (s.backlightIndex >= sizeof BL_LEVELS_PCT) { s.backlightIndex = BL_DEFAULT_INDEX; ok = false; }
   if (s.graphWindow >= 3) { s.graphWindow = DEFAULT_GRAPH_WINDOW; ok = false; }
   return ok;

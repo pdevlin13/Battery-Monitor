@@ -27,4 +27,7 @@ bool wake(uint32_t now);
 // Critical alarm: full brightness, auto-dim suspended.
 void forceFull(bool on);
 
+// Before deep sleep: stop PWM and drive the pin to its "off" level.
+void off();
+
 }  // namespace backlight

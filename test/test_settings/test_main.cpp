@@ -16,6 +16,7 @@ static void test_defaults_match_brief() {
   TEST_ASSERT_EQUAL_FLOAT(12.0f, s.critV);
   TEST_ASSERT_EQUAL_FLOAT(0.005f, s.shuntOhm);
   TEST_ASSERT_EQUAL_FLOAT(1.0f, s.currentGain);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, s.cellGain);
   TEST_ASSERT_TRUE(validate(s));
 }
 

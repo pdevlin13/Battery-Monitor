@@ -53,6 +53,11 @@ constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k
 constexpr float CELL_WARN_V        = 3.5f;
 constexpr float CELL_SLEEP_V       = 3.3f;
 constexpr float CELL_PRESENT_V     = 2.5f;  // below this: no cell, on USB power
+constexpr float CELL_WARN_CLEAR_V  = 3.6f;  // low warning clears above this
+constexpr uint32_t CELL_SLEEP_HOLD_MS = 10000;  // at/below CELL_SLEEP_V this long
+constexpr float CELL_TAU_S         = 10.0f; // smoothing of the cell reading
+constexpr uint32_t CELL_SAMPLE_MS  = 1000;
+constexpr uint32_t CELL_SLEEP_MSG_MS = 3000; // "sleeping" message before sleep
 
 // ---------------- Timing ----------------
 constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz

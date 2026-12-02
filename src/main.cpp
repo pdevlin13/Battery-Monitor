@@ -17,6 +17,8 @@
 #include <math.h>
 
 #include "alarm.h"
+#include "cell.h"
+#include "power.h"
 #include "config.h"
 #include "graph_data.h"
 #include "ina226_math.h"
@@ -51,9 +53,39 @@ static struct {
   uint32_t rate = 0;                     // readings in that second
 } avg1s;
 
-// ---------------- Helpers ----------------
-static float cellVolts() {
-  return analogReadMilliVolts(PIN_CELL_SENSE) * CELL_DIVIDER_RATIO / 1000.0f;
+// ---------------- Monitor cell ----------------
+static CellMonitor cellMon({CELL_PRESENT_V, CELL_WARN_V, CELL_WARN_CLEAR_V, CELL_SLEEP_V,
+                            CELL_SLEEP_HOLD_MS, CELL_TAU_S});
+static uint32_t sleepAt = 0;   // non-zero: deep sleep at this millis()
+
+// Everything that must survive a power-down. Settings are already saved as
+// they change; the session totals are saved here from Milestone 9.
+static void beforeSleep() {
+  Serial.println("before sleep: session save comes in Milestone 9");
+}
+
+static void startSleep(uint32_t now, const char* why) {
+  if (sleepAt) return;
+  beforeSleep();
+  ui::showMessage("Monitor cell flat", why);   // shown by the next 4 Hz redraw
+  sleepAt = now + CELL_SLEEP_MSG_MS;
+  if (!sleepAt) sleepAt = 1;
+}
+
+static void cellUpdate(uint32_t now) {
+  static uint32_t last = 0;
+  if (now - last < CELL_SAMPLE_MS && last) return;
+  last = now;
+  CellState before = cellMon.state();
+  cellMon.add(power::readCellVolts(settings.cellGain), now);
+  CellState after = cellMon.state();
+  if (after == before) return;
+
+  Serial.printf("monitor cell %s (%.2f V)\n",
+                after == CellState::Usb ? "absent (USB)" : after == CellState::Ok ? "ok"
+                : after == CellState::Low ? "LOW" : "FLAT", cellMon.volts());
+  if (after == CellState::Low) ui::toast("Monitor cell low");
+  if (after == CellState::Flat) startSleep(now, "Saved. Sleeping: charge cell");
 }
 
 static void i2cScan() {
@@ -190,7 +222,9 @@ static UiModel buildModel() {
   m.socPct       = socPct(settings.capacityMah, settings.startPct, t.mAh);
   m.hoursLeft    = hoursRemaining(settings.capacityMah, settings.startPct, t.mAh, session.emaA());
   m.uptimeS      = millis() / 1000;
-  m.cellV        = cellVolts();
+  m.cellV        = cellMon.volts();
+  m.cellPct      = cellMon.percent();
+  m.cellState    = cellMon.state();
   m.graph        = &graph.trace(settings.graphWindow);
   m.graphMinutes = GraphHistory::WINDOW_MIN[settings.graphWindow];
   m.warnV        = settings.warnV;
@@ -230,6 +264,7 @@ static void printHelp() {
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
     "Session:     stats, reset\n"
     "Settings:    settings (show), defaults (restore and save)\n"
+    "Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Buttons:     a, along, b, blong (same as pressing them)\n"
@@ -285,6 +320,20 @@ static void handleCommand(String cmd) {
     trial.shuntOhm = c.shuntOhm; trial.currentGain = c.currentGain; trial.voltGain = c.voltGain;
     if (!validate(trial)) { Serial.println("out of range: shunt 0.001-0.02 ohm, gains 0.8-1.2"); return; }
     sensor::setCalibration(c); syncCalibration(); printCal();
+  } else if (cmd == "cell") {
+    Serial.printf("monitor cell %.3f V smoothed, %.0f %%, state %d (0 USB, 1 ok, 2 low, 3 flat), "
+                  "raw %.3f V, gain %.4f\n", cellMon.volts(), cellMon.percent(), (int)cellMon.state(),
+                  power::readCellVolts(settings.cellGain), settings.cellGain);
+  } else if (cmd.startsWith("calCell ")) {
+    float meter = cmd.substring(8).toFloat();
+    float raw = power::readCellVolts(1.0f);
+    float g = raw > 2.5f ? meter / raw : 0;
+    if (g < 0.8f || g > 1.2f) { Serial.println("needs a cell fitted and a meter reading within 20 %"); return; }
+    settings.cellGain = g;
+    saveSettings();
+    Serial.printf("cell gain %.4f saved\n", g);
+  } else if (cmd == "sleep") {
+    startSleep(millis(), "Sleep test: press A to wake");
   } else if (cmd == "settings") {
     printSettings();
   } else if (cmd == "defaults") {
@@ -381,6 +430,7 @@ void setup() {
   // Don't include WiFi.h or call btStop(): either links a full radio
   // stack (~580 KB of flash) just to turn off something that was never on.
 
+  power::releaseSleepHolds();   // before touching the LED or backlight pins
   Serial.begin(115200);
   pinMode(PIN_ALARM_LED, OUTPUT);
   digitalWrite(PIN_ALARM_LED, LOW);
@@ -402,9 +452,9 @@ void setup() {
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
   esp_task_wdt_add(nullptr);
 
-  Serial.printf("Battery monitor. CPU %u MHz. INA226 %s. Settings %s. Type 'help'.\n",
+  Serial.printf("Battery monitor. CPU %u MHz. INA226 %s. Settings %s. Woken by %s. Type 'help'.\n",
                 getCpuFrequencyMhz(), found ? "found" : "NOT found",
-                loaded ? "loaded" : "not saved yet: using defaults");
+                loaded ? "loaded" : "not saved yet: using defaults", power::wakeReason());
 }
 
 // A zero started from the menu or serial finishes ~2 s later: save it.
@@ -442,6 +492,8 @@ void loop() {
   }
   alarmUpdate();
   zeroUpdate();
+  cellUpdate(now);
+  if (sleepAt && (int32_t)(now - sleepAt) >= 0) power::deepSleep();
   graph.tick(now);   // records gaps while the sensor is silent
 
   static uint32_t lastSecond = 0;

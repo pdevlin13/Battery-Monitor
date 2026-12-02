@@ -49,6 +49,8 @@ static UiModel baseModel() {
   m.hoursLeft = hoursRemaining(2500, 100, m.totals.mAh, 0.66f);
   m.uptimeS = 47 * 60 + 12;
   m.cellV = 3.92f;
+  m.cellPct = liionPercent(3.92f);
+  m.cellState = CellState::Ok;
   return m;
 }
 
@@ -144,6 +146,8 @@ int main(int argc, char** argv) {
     m.hoursLeft = hoursRemaining(2500, 100, m.totals.mAh, 0.61f);
     m.uptimeS = 3 * 3600 + 41 * 60 + 9;
     m.cellV = 3.48f;
+    m.cellPct = liionPercent(3.48f);
+    m.cellState = CellState::Low;
     screens::drawMain(frame, m);
   });
 
@@ -151,6 +155,7 @@ int main(int argc, char** argv) {
     UiModel m = baseModel();
     m.sensorOk = false;
     m.cellV = 0.0f;   // on USB, no cell
+    m.cellState = CellState::Usb;
     m.totals = {};
     m.socPct = 100;
     m.hoursLeft = -1;
@@ -171,6 +176,16 @@ int main(int argc, char** argv) {
   });
 
   shot("diagnostics", [] { screens::drawDiag(frame, baseModel()); });
+
+  // Monitor cell: flat, about to sleep (as ui::draw shows the message).
+  shot("cell_flat_sleeping", [] {
+    UiModel m = baseModel();
+    m.cellV = 3.29f;
+    m.cellPct = 0;
+    m.cellState = CellState::Flat;
+    screens::drawMain(frame, m);
+    widgets::messageBox(frame, 40, 80, col::BAD, "Monitor cell flat", "Saved. Sleeping: charge cell");
+  });
 
   // Settings menu at a few positions.
   shot("settings_capacity", [] { screens::drawSettings(frame, defaultSettings(), 0, baseModel()); });

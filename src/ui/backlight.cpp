@@ -74,6 +74,12 @@ bool wake(uint32_t now) {
   return true;
 }
 
+void off() {
+  ledcDetachPin(PIN_BACKLIGHT);
+  pinMode(PIN_BACKLIGHT, OUTPUT);
+  digitalWrite(PIN_BACKLIGHT, activeLow_ ? HIGH : LOW);
+}
+
 void forceFull(bool on) {
   if (on == forced_) return;
   forced_ = on;

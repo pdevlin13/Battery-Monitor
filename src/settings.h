@@ -17,6 +17,7 @@ struct Settings {
   uint8_t   backlightIndex;   // into BL_LEVELS_PCT
   bool      autoDim;
   uint8_t   graphWindow;      // into GraphHistory::WINDOW_MIN
+  float     cellGain;         // monitor cell divider correction (serial calCell)
 };
 
 Settings defaultSettings();

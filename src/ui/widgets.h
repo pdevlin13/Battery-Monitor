@@ -3,6 +3,8 @@
 
 #include <TFT_eSPI.h>
 
+#include "cell.h"
+
 namespace col {
 constexpr uint16_t BG      = TFT_BLACK;
 constexpr uint16_t VOLTS   = TFT_WHITE;
@@ -30,7 +32,8 @@ void labelValue(TFT_eSprite& s, int x, int y, int w, const char* label, const ch
 void socBar(TFT_eSprite& s, int x, int y, int w, int h, float pct);
 
 // 26 x 12 battery icon for the monitor's own cell; "USB" when no cell.
-void cellIcon(TFT_eSprite& s, int x, int y, float cellV);
+// Green when OK, amber when low.
+void cellIcon(TFT_eSprite& s, int x, int y, float pct, CellState state);
 
 // Centred box with a coloured border, for confirms and messages.
 void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1,

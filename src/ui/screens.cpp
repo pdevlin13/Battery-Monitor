@@ -38,13 +38,14 @@ void drawMain(TFT_eSprite& s, const UiModel& m) {
     s.drawString(m.zeroing ? "ZEROING" : "NO SENSOR", 170, 1, 2);
   }
 
-  if (m.cellV >= CELL_PRESENT_V) {
+  if (m.cellState != CellState::Usb) {
     snprintf(b, sizeof b, "%.2fV", m.cellV);
     s.setTextDatum(TR_DATUM);
-    s.setTextColor(col::LABEL, col::BG);
+    s.setTextColor(m.cellState == CellState::Ok    ? col::LABEL
+                   : m.cellState == CellState::Low ? col::WARN : col::BAD, col::BG);
     s.drawString(b, 284, 1, 2);
   }
-  cellIcon(s, 290, 3, m.cellV);
+  cellIcon(s, 290, 3, m.cellPct, m.cellState);
 
   // Big V and A
   fmtVolts(b, sizeof b, m.reading.busV, ok);
@@ -312,8 +313,9 @@ void drawDiag(TFT_eSprite& s, const UiModel& m) {
            m.reading.powerW);
   line(col::TEXT);
   static const char* const kLevel[] = {"none", "WARNING", "CRITICAL"};
-  snprintf(b, sizeof b, "Filtered %.3f V  alarm %s   Cell %.2f V%s", m.filteredV,
-           kLevel[(int)m.alarm], m.cellV, m.cellV < CELL_PRESENT_V ? " USB" : "");
+  static const char* const kCell[] = {"USB", "ok", "LOW", "FLAT"};
+  snprintf(b, sizeof b, "Filtered %.3f V  alarm %s   Cell %.2f V %s", m.filteredV,
+           kLevel[(int)m.alarm], m.cellV, kCell[(int)m.cellState]);
   line(m.alarm == AlarmLevel::None ? col::TEXT : m.alarm == AlarmLevel::Warn ? col::WARN : col::BAD);
   snprintf(b, sizeof b, "BL %u%% %s  dim %s  rot %u  inv %s", backlight::levelPct(),
            backlight::activeLow() ? "act-LOW" : "act-HIGH", backlight::autoDim() ? "on" : "off",

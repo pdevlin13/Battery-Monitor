@@ -5,7 +5,10 @@
 namespace {
 constexpr const char* NS  = "batmon";
 constexpr const char* KEY = "settings";
-constexpr uint16_t VERSION = 1;   // bump when Settings changes layout
+// Bump when Settings changes layout. A mismatch loads defaults, which
+// loses calibration: once units are in use, migrate old records instead.
+// v2: cellGain added (before any unit had saved settings).
+constexpr uint16_t VERSION = 2;
 
 struct Record {
   uint16_t version;
