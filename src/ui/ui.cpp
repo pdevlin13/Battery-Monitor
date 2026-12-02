@@ -51,6 +51,7 @@ void draw(const UiModel& m) {
   frame.fillSprite(col::BG);
   switch (screen_) {
     case Screen::Main:  screens::drawMain(frame, m); break;
+    case Screen::Graph: screens::drawGraph(frame, m); break;
     case Screen::Stats: screens::drawStats(frame, m); break;
     case Screen::Diag:  screens::drawDiag(frame, m); break;
     default: break;
@@ -75,6 +76,7 @@ Action buttonA(bool longPress) {
       confirm_ = true;
       confirmUntil_ = now + CONFIRM_TIMEOUT_MS;
     }
+    if (screen_ == Screen::Graph) return Action::NextGraphWindow;
     return Action::None;
   }
   screen_ = (Screen)(((uint8_t)screen_ + 1) % (uint8_t)Screen::Count);

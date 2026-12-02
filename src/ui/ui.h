@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include "graph_data.h"
 #include "sensor.h"
 #include "stats.h"
 
@@ -23,12 +24,16 @@ struct UiModel {
 
   uint32_t      uptimeS;
   float         cellV;         // < CELL_PRESENT_V = no cell (USB power)
+
+  const Trace*  graph;         // history for the selected window
+  uint8_t       graphMinutes;
+  float         warnV, critV;  // alarm thresholds, drawn on the V graph
 };
 
 namespace ui {
 
-enum class Screen : uint8_t { Main, Stats, Diag, Count };
-enum class Action : uint8_t { None, ResetSession, OpenSettings };
+enum class Screen : uint8_t { Main, Graph, Stats, Diag, Count };
+enum class Action : uint8_t { None, ResetSession, OpenSettings, NextGraphWindow };
 
 void begin();
 void tick(uint32_t now);           // confirm and toast timeouts, auto-dim

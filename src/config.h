@@ -30,6 +30,7 @@ constexpr uint32_t BL_AUTODIM_MS   = 60000;
 constexpr uint8_t  SCREEN_ROTATION = 1;
 constexpr uint32_t CONFIRM_TIMEOUT_MS = 5000;  // reset-session confirm
 constexpr uint32_t TOAST_MS        = 1500;
+constexpr uint8_t  DEFAULT_GRAPH_WINDOW = 0;   // 0 = 2 min, 1 = 10 min, 2 = 30 min
 
 // ---------------- I2C / INA226 ----------------
 constexpr uint32_t I2C_FREQ_HZ      = 100000;

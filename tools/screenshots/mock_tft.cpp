@@ -58,6 +58,19 @@ void TFT_eSPI::drawRect(int x, int y, int w, int h, uint16_t c) {
   drawFastVLine(x + w - 1, y, h, c);
 }
 
+void TFT_eSPI::drawLine(int x0, int y0, int x1, int y1, uint16_t c) {
+  int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
+  int dy = -(y1 > y0 ? y1 - y0 : y0 - y1), sy = y0 < y1 ? 1 : -1;
+  int err = dx + dy;
+  for (;;) {
+    drawPixel(x0, y0, c);
+    if (x0 == x1 && y0 == y1) break;
+    int e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
 int TFT_eSPI::fontHeight(int f) const {
   const FontInfo* fi = font(f);
   return fi ? fi->height : 8;

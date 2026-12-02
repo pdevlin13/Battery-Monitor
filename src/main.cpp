@@ -1,7 +1,8 @@
 // Inline battery monitor: setup, main loop and serial commands.
 //
-// Milestone 4: Main, Stats and Diagnostics screens with button navigation.
+// Screens: Main, Graph, Stats, Diagnostics (Milestones 4-5).
 //   A short = next screen          A long on Stats = reset session (confirm)
+//                                  A long on Graph = window 2/10/30 min
 //   B short = backlight 25/50/100  B long = Settings (Milestone 7)
 // Bring-up toggles (backlight polarity, rotation, inversion, test pattern)
 // are serial commands; type 'help'. Calibration is not saved yet (Milestone
@@ -14,6 +15,7 @@
 #include <math.h>
 
 #include "config.h"
+#include "graph_data.h"
 #include "ina226_math.h"
 #include "sensor.h"
 #include "stats.h"
@@ -25,6 +27,8 @@ static OneButton btnB(PIN_BUTTON_B, true, true);
 
 static Reading latest = {};
 static Stats   session(STATS_EMA_TAU_S, STATS_MAX_GAP_S);
+static GraphHistory graph;
+static uint8_t graphWindow = DEFAULT_GRAPH_WINDOW;   // index into WINDOW_MIN
 static bool    watch  = false;           // print 1 s averages to serial
 
 enum class LedMode { Off, On, Blink };
@@ -72,6 +76,13 @@ static void doAction(ui::Action a) {
   switch (a) {
     case ui::Action::ResetSession: resetSession(); break;
     case ui::Action::OpenSettings: ui::toast("Settings: Milestone 7"); break;
+    case ui::Action::NextGraphWindow: {
+      graphWindow = (graphWindow + 1) % GraphHistory::WINDOWS;
+      char b[24];
+      snprintf(b, sizeof b, "Graph %u min", GraphHistory::WINDOW_MIN[graphWindow]);
+      ui::toast(b);
+      break;
+    }
     default: break;
   }
 }
@@ -91,6 +102,10 @@ static UiModel buildModel() {
   m.hoursLeft    = hoursRemaining(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh, session.emaA());
   m.uptimeS      = millis() / 1000;
   m.cellV        = cellVolts();
+  m.graph        = &graph.trace(graphWindow);
+  m.graphMinutes = GraphHistory::WINDOW_MIN[graphWindow];
+  m.warnV        = DEFAULT_WARN_V;   // from Settings in Milestone 7
+  m.critV        = DEFAULT_CRIT_V;
   return m;
 }
 
@@ -284,7 +299,9 @@ void loop() {
     latest = r;
     addReading(r);
     session.add(r.busV, r.currentA, r.tUs);
+    graph.add(r.busV, r.currentA, now);
   }
+  graph.tick(now);   // records gaps while the sensor is silent
 
   static uint32_t lastSecond = 0;
   if (now - lastSecond >= 1000) {

@@ -52,6 +52,64 @@ static UiModel baseModel() {
   return m;
 }
 
+static void save(const char* name);
+
+// ---- Simulated activations for the Graph screen ----
+// LiFePO4 sagging slowly from 13.35 V, 60 mOhm internal resistance.
+// Readings every 35 ms, as from the INA226.
+static uint32_t rng = 12345;
+static float rnd() {   // 0..1
+  rng = rng * 1664525u + 1013904223u;
+  return (rng >> 8) / 16777216.0f;
+}
+
+enum class Mode { Ssb, Cw };
+
+static void simulate(GraphHistory& g, Mode mode, uint32_t minutes, uint32_t gapAtS = 0,
+                     float voc0 = 13.35f) {
+  rng = 12345;
+  bool tx = false;
+  uint32_t phaseEnd = 30000, element = 0;
+  float amps = 0.42f;
+  for (uint32_t ms = 0; ms < minutes * 60000u; ms += 35) {
+    if (ms >= phaseEnd) {   // swap between listening and an over
+      tx = !tx;
+      phaseEnd = ms + (uint32_t)(tx ? 20000 + rnd() * 40000 : 40000 + rnd() * 80000);
+    }
+    if (ms >= element) {    // new syllable / CW element
+      if (!tx) {
+        amps = 0.42f + (rnd() - 0.5f) * 0.04f;
+        element = ms + 500;
+      } else if (mode == Mode::Ssb) {
+        float r = rnd();
+        amps = r < 0.3f ? 1.2f : 1.2f + 6.6f * r * r;   // pauses and speech peaks
+        element = ms + 120;
+      } else {
+        bool down = rnd() < 0.55f;
+        amps = down ? 7.5f : 0.9f;
+        element = ms + (rnd() < 0.3f ? 180 : 60);   // dah or dit at 20 wpm
+      }
+    }
+    if (gapAtS && ms >= gapAtS * 1000 && ms < gapAtS * 1000 + 12000) continue;  // sensor dropout
+    float voc = voc0 - 0.15f * ms / (minutes * 60000.0f);
+    g.add(voc - 0.06f * amps, amps, ms);
+  }
+}
+
+static void graphShot(const char* name, const GraphHistory& g, int window) {
+  UiModel m = baseModel();
+  const Trace& t = g.trace(window);
+  const TracePoint& p = t.partial().n ? t.partial() : t.at(t.count() - 1);
+  m.reading = {p.vMean, p.aMean, p.vMean * p.aMean, 0};
+  m.graph = &t;
+  m.graphMinutes = GraphHistory::WINDOW_MIN[window];
+  m.warnV = 12.4f;
+  m.critV = 12.0f;
+  frame.fillSprite(col::BG);
+  screens::drawGraph(frame, m);
+  save(name);
+}
+
 static void save(const char* name) {
   std::string path = outDir + "/" + name + ".png";
   if (frame.savePng(path.c_str(), 3)) printf("wrote %s\n", path.c_str());
@@ -113,6 +171,24 @@ int main(int argc, char** argv) {
   });
 
   shot("diagnostics", [] { screens::drawDiag(frame, baseModel()); });
+
+  static GraphHistory ssb, cw, low, empty;
+  simulate(ssb, Mode::Ssb, 31, 27 * 60);   // 12 s sensor dropout at 27 min
+  simulate(cw, Mode::Cw, 31);
+  graphShot("graph_ssb_2min", ssb, 0);
+  graphShot("graph_ssb_10min", ssb, 1);
+  graphShot("graph_ssb_30min", ssb, 2);
+  graphShot("graph_cw_2min", cw, 0);
+  graphShot("graph_cw_30min", cw, 2);
+  simulate(low, Mode::Ssb, 31, 0, 12.55f);   // nearly flat: thresholds in range
+  graphShot("graph_low_10min", low, 1);
+  shot("graph_empty", [] {
+    UiModel m = baseModel();
+    m.graph = &empty.trace(0);
+    m.graphMinutes = 2;
+    m.sensorOk = false;
+    screens::drawGraph(frame, m);
+  });
 
   return 0;
 }

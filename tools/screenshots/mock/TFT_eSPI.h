@@ -42,6 +42,7 @@ class TFT_eSPI {
   void drawRect(int x, int y, int w, int h, uint16_t c);
   void drawFastVLine(int x, int y, int h, uint16_t c) { fillRect(x, y, 1, h, c); }
   void drawFastHLine(int x, int y, int w, uint16_t c) { fillRect(x, y, w, 1, c); }
+  void drawLine(int x0, int y0, int x1, int y1, uint16_t c);
 
   void setTextColor(uint16_t fg, uint16_t bg) { fg_ = fg; bg_ = bg; }
   void setTextDatum(uint8_t d) { datum_ = d; }

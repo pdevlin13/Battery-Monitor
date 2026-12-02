@@ -79,6 +79,116 @@ void drawMain(TFT_eSprite& s, const UiModel& m) {
   s.drawString(b, 316, 148, 2);
 }
 
+// ---------------- Graph ----------------
+// y   0-15  window | live V and A
+// y  18-89  V trace (alarm thresholds dashed)      max / V / min labels
+// y  96-167 A trace (always includes 0 A)          max / A / min labels
+// Each point is 2 px wide: a dim min-max band with the mean as a bright line.
+namespace {
+constexpr int PX = 2;                              // pixels per point
+constexpr int PLOT_X = 2;
+constexpr int PLOT_W = Trace::CAPACITY * PX;       // 240
+constexpr int PLOT_H = 72;
+constexpr int V_Y = 18, A_Y = 96;
+constexpr uint16_t FRAME_COL = 0x2945;             // dark grey
+constexpr uint16_t DIM_V = 0x630C;                 // grey band behind V
+constexpr uint16_t DIM_A = 0x0310;                 // dark cyan band behind A
+
+int yFor(float val, const AxisRange& r, int top) {
+  float f = (r.hi - val) / (r.hi - r.lo);
+  int y = top + (int)(f * (PLOT_H - 1) + 0.5f);
+  return y < top ? top : y > top + PLOT_H - 1 ? top + PLOT_H - 1 : y;
+}
+
+void dashedLine(TFT_eSprite& s, int y, uint16_t c) {
+  for (int x = PLOT_X; x < PLOT_X + PLOT_W; x += 6) s.drawFastHLine(x, y, 3, c);
+}
+
+void plot(TFT_eSprite& s, const Trace& t, bool amps, const AxisRange& r, int top,
+          uint16_t bright, uint16_t dim) {
+  s.drawRect(PLOT_X - 1, top - 1, PLOT_W + 2, PLOT_H + 2, FRAME_COL);
+  if (!r.valid) return;
+  if (amps && r.lo < 0) dashedLine(s, yFor(0.0f, r, top), FRAME_COL);
+
+  // Newest (the interval in progress) at the right edge.
+  int prevX = -1, prevY = 0;
+  for (int age = Trace::CAPACITY - 1; age >= 0; age--) {
+    const TracePoint* p;
+    if (age == 0) p = &t.partial();
+    else if (age <= t.count()) p = &t.at(t.count() - age);
+    else continue;
+    if (!p->n) { prevX = -1; continue; }   // gap: break the line
+
+    int x = PLOT_X + (Trace::CAPACITY - 1 - age) * PX;
+    int yHi = yFor(amps ? p->aMax : p->vMax, r, top);
+    int yLo = yFor(amps ? p->aMin : p->vMin, r, top);
+    int yMean = yFor(amps ? p->aMean : p->vMean, r, top);
+    s.fillRect(x, yHi, PX, yLo - yHi + 1, dim);
+    if (prevX >= 0) s.drawLine(prevX, prevY, x, yMean, bright);
+    s.drawFastHLine(x, yMean, PX, bright);
+    prevX = x + PX - 1;
+    prevY = yMean;
+  }
+}
+
+void sideLabels(TFT_eSprite& s, const AxisRange& r, bool amps, int top, uint16_t c) {
+  const int x = 318;
+  char b[12];
+  s.setTextDatum(TR_DATUM);
+  s.setTextColor(c, col::BG);
+  s.drawString(amps ? "A" : "V", x, top + PLOT_H / 2 - 13, 4);
+  if (!r.valid) return;
+  s.setTextColor(col::TEXT, col::BG);
+  if (amps) fmtAmps(b, sizeof b, r.dataMax, true);
+  else      fmtVolts(b, sizeof b, r.dataMax, true);
+  s.drawString(b, x, top - 1, 2);
+  if (amps) fmtAmps(b, sizeof b, r.dataMin, true);
+  else      fmtVolts(b, sizeof b, r.dataMin, true);
+  s.setTextDatum(BR_DATUM);
+  s.drawString(b, x, top + PLOT_H + 1, 2);
+}
+}  // namespace
+
+void drawGraph(TFT_eSprite& s, const UiModel& m) {
+  char b[32], v[12], a[12];
+
+  snprintf(b, sizeof b, "GRAPH  %u min", m.graphMinutes);
+  s.setTextDatum(TL_DATUM);
+  s.setTextColor(col::LABEL, col::BG);
+  s.drawString(b, 4, 0, 2);
+
+  fmtVolts(v, sizeof v, m.reading.busV, m.sensorOk);
+  fmtAmps(a, sizeof a, m.reading.currentA, m.sensorOk);
+  snprintf(b, sizeof b, "%s V", v);
+  s.setTextDatum(TR_DATUM);
+  s.setTextColor(col::VOLTS, col::BG);
+  s.drawString(b, 236, 0, 2);
+  snprintf(b, sizeof b, "%s A", a);
+  s.setTextColor(col::AMPS, col::BG);
+  s.drawString(b, 318, 0, 2);
+
+  if (!m.graph) return;
+  const Trace& t = *m.graph;
+  AxisRange vr = voltRange(t);
+  AxisRange ar = ampRange(t);
+
+  if (vr.valid) {   // thresholds first so the trace draws over them
+    if (m.warnV > vr.lo && m.warnV < vr.hi) dashedLine(s, yFor(m.warnV, vr, V_Y), col::WARN);
+    if (m.critV > vr.lo && m.critV < vr.hi) dashedLine(s, yFor(m.critV, vr, V_Y), col::BAD);
+  }
+  plot(s, t, false, vr, V_Y, col::VOLTS, DIM_V);
+  plot(s, t, true, ar, A_Y, col::AMPS, DIM_A);
+
+  sideLabels(s, vr, false, V_Y, col::VOLTS);
+  sideLabels(s, ar, true, A_Y, col::AMPS);
+
+  if (!vr.valid) {
+    s.setTextDatum(MC_DATUM);
+    s.setTextColor(col::LABEL, col::BG);
+    s.drawString("No readings yet", PLOT_X + PLOT_W / 2, 92, 2);
+  }
+}
+
 // ---------------- Stats ----------------
 void drawStats(TFT_eSprite& s, const UiModel& m) {
   const SessionTotals& t = m.totals;
