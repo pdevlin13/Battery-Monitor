@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include "alarm.h"
 #include "graph_data.h"
 #include "sensor.h"
 #include "stats.h"
@@ -28,6 +29,10 @@ struct UiModel {
   const Trace*  graph;         // history for the selected window
   uint8_t       graphMinutes;
   float         warnV, critV;  // alarm thresholds, drawn on the V graph
+
+  AlarmLevel    alarm;
+  float         filteredV;     // what the alarm judges (~10 s average)
+  bool          flashOn;       // critical: border and V figure flash red
 };
 
 namespace ui {

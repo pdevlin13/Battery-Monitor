@@ -3,6 +3,7 @@
 // Screens: Main, Graph, Stats, Diagnostics (Milestones 4-5).
 //   A short = next screen          A long on Stats = reset session (confirm)
 //                                  A long on Graph = window 2/10/30 min
+// Low-voltage alarm (Milestone 6): banner, red flash, LED, backlight.
 //   B short = backlight 25/50/100  B long = Settings (Milestone 7)
 // Bring-up toggles (backlight polarity, rotation, inversion, test pattern)
 // are serial commands; type 'help'. Calibration is not saved yet (Milestone
@@ -14,6 +15,7 @@
 #include <OneButton.h>
 #include <math.h>
 
+#include "alarm.h"
 #include "config.h"
 #include "graph_data.h"
 #include "ina226_math.h"
@@ -31,8 +33,12 @@ static GraphHistory graph;
 static uint8_t graphWindow = DEFAULT_GRAPH_WINDOW;   // index into WINDOW_MIN
 static bool    watch  = false;           // print 1 s averages to serial
 
-enum class LedMode { Off, On, Blink };
-static LedMode ledMode = LedMode::Off;   // alarm LED: driven by Milestone 6
+static Alarm battAlarm({DEFAULT_WARN_V, DEFAULT_CRIT_V, ALARM_HYSTERESIS_V, ALARM_HOLD_MS},
+                       ALARM_FILTER_S);
+static int8_t alarmOverride = -1;        // bring-up: force a level; -1 = real alarm
+
+enum class LedMode { Auto, Off, On };    // Auto = follows the alarm
+static LedMode ledMode = LedMode::Auto;
 
 // 1 s averages, for calibrating against a multimeter.
 static struct {
@@ -61,9 +67,36 @@ static void i2cScan() {
   if (!found) Serial.println("  none");
 }
 
+static AlarmLevel alarmLevel() {
+  return alarmOverride >= 0 ? (AlarmLevel)alarmOverride : battAlarm.level();
+}
+
+// Warning: 1 Hz slow flash. Critical: 4 Hz fast flash.
 static void ledUpdate(uint32_t now) {
-  bool on = ledMode == LedMode::On || (ledMode == LedMode::Blink && (now / 500) % 2);
+  bool on = false;
+  switch (ledMode) {
+    case LedMode::On:  on = true; break;
+    case LedMode::Off: on = false; break;
+    case LedMode::Auto:
+      switch (alarmLevel()) {
+        case AlarmLevel::Warn: on = (now / 500) % 2; break;
+        case AlarmLevel::Crit: on = (now / 125) % 2; break;
+        default:               on = false; break;
+      }
+  }
   digitalWrite(PIN_ALARM_LED, on);
+}
+
+// Critical forces the backlight to full and suspends auto-dim.
+static void alarmUpdate() {
+  static AlarmLevel last = AlarmLevel::None;
+  AlarmLevel lvl = alarmLevel();
+  backlight::forceFull(lvl == AlarmLevel::Crit);
+  if (lvl != last) {
+    static const char* const names[] = {"cleared", "WARNING", "CRITICAL"};
+    Serial.printf("alarm %s (filtered %.3f V)\n", names[(int)lvl], battAlarm.filteredV());
+    last = lvl;
+  }
 }
 
 static void resetSession() {
@@ -106,6 +139,9 @@ static UiModel buildModel() {
   m.graphMinutes = GraphHistory::WINDOW_MIN[graphWindow];
   m.warnV        = DEFAULT_WARN_V;   // from Settings in Milestone 7
   m.critV        = DEFAULT_CRIT_V;
+  m.alarm        = alarmLevel();
+  m.filteredV    = battAlarm.filteredV();
+  m.flashOn      = (millis() / 500) % 2;
   return m;
 }
 
@@ -139,7 +175,8 @@ static void printHelp() {
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Buttons:     a, along, b, blong (same as pressing them)\n"
-    "Bring-up:    pol, inv, rot, pattern, dim, led on|off|blink, i2c, reinit");
+    "Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)\n"
+    "Bring-up:    pol, inv, rot, pattern, dim, led on|off|auto, i2c, reinit");
 }
 
 // calA/calV scale the gain so the last 1 s average matches the meter.
@@ -215,8 +252,21 @@ static void handleCommand(String cmd) {
     ledMode = LedMode::On;
   } else if (cmd == "led off") {
     ledMode = LedMode::Off;
-  } else if (cmd == "led blink") {
-    ledMode = LedMode::Blink;
+  } else if (cmd == "led auto") {
+    ledMode = LedMode::Auto;
+  } else if (cmd == "alarm") {
+    const AlarmConfig& c = battAlarm.config();
+    Serial.printf("alarm level %d%s, filtered %.3f V, warn %.2f V, crit %.2f V, hyst %.2f V, hold %lu ms\n",
+                  (int)alarmLevel(), alarmOverride >= 0 ? " (forced)" : "", battAlarm.filteredV(),
+                  c.warnV, c.critV, c.hysteresisV, (unsigned long)c.holdMs);
+  } else if (cmd == "alarm warn") {
+    alarmOverride = (int8_t)AlarmLevel::Warn;
+  } else if (cmd == "alarm crit") {
+    alarmOverride = (int8_t)AlarmLevel::Crit;
+  } else if (cmd == "alarm off") {
+    alarmOverride = (int8_t)AlarmLevel::None;
+  } else if (cmd == "alarm auto") {
+    alarmOverride = -1;
   } else {
     Serial.printf("unknown: %s (try 'help')\n", cmd.c_str());
   }
@@ -300,7 +350,9 @@ void loop() {
     addReading(r);
     session.add(r.busV, r.currentA, r.tUs);
     graph.add(r.busV, r.currentA, now);
+    battAlarm.add(r.busV, now);
   }
+  alarmUpdate();
   graph.tick(now);   // records gaps while the sensor is silent
 
   static uint32_t lastSecond = 0;

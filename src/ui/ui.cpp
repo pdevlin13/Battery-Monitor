@@ -56,6 +56,8 @@ void draw(const UiModel& m) {
     case Screen::Diag:  screens::drawDiag(frame, m); break;
     default: break;
   }
+  if (m.alarm != AlarmLevel::None)
+    widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn);
   if (confirm_)
     widgets::confirmReset(frame);
   else if (toast_[0])

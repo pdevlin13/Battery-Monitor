@@ -68,6 +68,7 @@ constexpr float DEFAULT_WARN_V      = 12.4f;
 constexpr float DEFAULT_CRIT_V      = 12.0f;
 constexpr float ALARM_HYSTERESIS_V  = 0.1f;
 constexpr uint32_t ALARM_HOLD_MS    = 5000;
+constexpr int      ALARM_FILTER_S   = 10;    // moving-average window for the alarm
 
 // ---------------- Session defaults ----------------
 constexpr float DEFAULT_CAPACITY_MAH = 2500.0f;

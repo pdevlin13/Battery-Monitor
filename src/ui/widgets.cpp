@@ -69,6 +69,21 @@ void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1
   }
 }
 
+void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn) {
+  const int W = s.width(), H = s.height();
+  if (critical && flashOn)
+    for (int i = 0; i < 3; i++) s.drawRect(i, i, W - 2 * i, H - 2 * i, col::BAD);
+
+  uint16_t bg = critical ? col::BAD : col::WARN;
+  uint16_t fg = critical ? col::TEXT : col::BG;
+  s.fillRect(0, 0, W, 17, bg);
+  char b[40];
+  snprintf(b, sizeof b, critical ? "BATTERY CRITICAL  %.2f V" : "LOW BATTERY  %.2f V", filteredV);
+  s.setTextDatum(TC_DATUM);
+  s.setTextColor(fg, bg);
+  s.drawString(b, W / 2, 1, 2);
+}
+
 void confirmReset(TFT_eSprite& s) {
   messageBox(s, 40, 80, col::BAD, "Reset session?", "A = reset     B = cancel");
 }

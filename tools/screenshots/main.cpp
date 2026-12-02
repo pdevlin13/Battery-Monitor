@@ -172,6 +172,38 @@ int main(int argc, char** argv) {
 
   shot("diagnostics", [] { screens::drawDiag(frame, baseModel()); });
 
+  // Alarm overlays, drawn exactly as ui::draw does.
+  auto alarmed = [](AlarmLevel lvl, float v, bool flash) {
+    UiModel m = baseModel();
+    m.reading = {v, 0.45f, v * 0.45f, 0};
+    m.alarm = lvl;
+    m.filteredV = v + 0.02f;
+    m.flashOn = flash;
+    m.socPct = lvl == AlarmLevel::Crit ? 3 : 9;
+    m.hoursLeft = lvl == AlarmLevel::Crit ? 0.1f : 0.4f;
+    return m;
+  };
+  shot("alarm_warning_main", [&] {
+    UiModel m = alarmed(AlarmLevel::Warn, 12.35f, false);
+    screens::drawMain(frame, m);
+    widgets::alarmOverlay(frame, false, m.filteredV, m.flashOn);
+  });
+  shot("alarm_critical_main_flash_on", [&] {
+    UiModel m = alarmed(AlarmLevel::Crit, 11.92f, true);
+    screens::drawMain(frame, m);
+    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn);
+  });
+  shot("alarm_critical_main_flash_off", [&] {
+    UiModel m = alarmed(AlarmLevel::Crit, 11.92f, false);
+    screens::drawMain(frame, m);
+    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn);
+  });
+  shot("alarm_warning_stats", [&] {
+    UiModel m = alarmed(AlarmLevel::Warn, 12.35f, false);
+    screens::drawStats(frame, m);
+    widgets::alarmOverlay(frame, false, m.filteredV, m.flashOn);
+  });
+
   static GraphHistory ssb, cw, low, empty;
   simulate(ssb, Mode::Ssb, 31, 27 * 60);   // 12 s sensor dropout at 27 min
   simulate(cw, Mode::Cw, 31);

@@ -10,6 +10,11 @@ using namespace widgets;
 
 namespace screens {
 
+// Critical alarm: the voltage figure flashes red.
+static uint16_t voltsColour(const UiModel& m) {
+  return m.alarm == AlarmLevel::Crit && m.flashOn ? col::BAD : col::VOLTS;
+}
+
 // ---------------- Main ----------------
 // y   0-16  uptime | sensor state | cell icon   (alarm banner from M6)
 // y  24-72  big V            big A
@@ -43,7 +48,7 @@ void drawMain(TFT_eSprite& s, const UiModel& m) {
 
   // Big V and A
   fmtVolts(b, sizeof b, m.reading.busV, ok);
-  bigValue(s, b, "V", 136, 24, col::VOLTS);
+  bigValue(s, b, "V", 136, 24, voltsColour(m));
   fmtAmps(b, sizeof b, m.reading.currentA, ok);
   bigValue(s, b, "A", 296, 24, col::AMPS);
 
@@ -161,7 +166,7 @@ void drawGraph(TFT_eSprite& s, const UiModel& m) {
   fmtAmps(a, sizeof a, m.reading.currentA, m.sensorOk);
   snprintf(b, sizeof b, "%s V", v);
   s.setTextDatum(TR_DATUM);
-  s.setTextColor(col::VOLTS, col::BG);
+  s.setTextColor(voltsColour(m), col::BG);
   s.drawString(b, 236, 0, 2);
   snprintf(b, sizeof b, "%s A", a);
   s.setTextColor(col::AMPS, col::BG);
@@ -256,8 +261,10 @@ void drawDiag(TFT_eSprite& s, const UiModel& m) {
   snprintf(b, sizeof b, "Raw %.3f V  %.4f A  %.2f W", m.reading.busV, m.reading.currentA,
            m.reading.powerW);
   line(col::TEXT);
-  snprintf(b, sizeof b, "Cell %.2f V%s", m.cellV, m.cellV < CELL_PRESENT_V ? " (USB)" : "");
-  line(col::TEXT);
+  static const char* const kLevel[] = {"none", "WARNING", "CRITICAL"};
+  snprintf(b, sizeof b, "Filtered %.3f V  alarm %s   Cell %.2f V%s", m.filteredV,
+           kLevel[(int)m.alarm], m.cellV, m.cellV < CELL_PRESENT_V ? " USB" : "");
+  line(m.alarm == AlarmLevel::None ? col::TEXT : m.alarm == AlarmLevel::Warn ? col::WARN : col::BAD);
   snprintf(b, sizeof b, "BL %u%% %s  dim %s  rot %u  inv %s", backlight::levelPct(),
            backlight::activeLow() ? "act-LOW" : "act-HIGH", backlight::autoDim() ? "on" : "off",
            ui::rotation(), ui::inverted() ? "on" : "off");
