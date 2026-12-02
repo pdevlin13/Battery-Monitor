@@ -46,6 +46,8 @@ constexpr float CELL_SLEEP_V       = 3.3f;
 
 // ---------------- Timing ----------------
 constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz
+constexpr float    STATS_EMA_TAU_S    = 180.0f; // current average for time remaining
+constexpr float    STATS_MAX_GAP_S    = 1.0f;   // longer sensor gaps aren't integrated
 constexpr uint32_t NVS_SAVE_MS        = 60000;
 constexpr uint32_t LOG_INTERVAL_MS    = 10000;
 constexpr uint32_t BUTTON_LONG_MS     = 1000;

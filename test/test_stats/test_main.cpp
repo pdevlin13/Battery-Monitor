@@ -1,0 +1,192 @@
+// Host tests for session statistics: pio test -e native
+#include <unity.h>
+#include <math.h>
+#include <string.h>
+#include "stats.h"
+
+void setUp() {}
+void tearDown() {}
+
+// Deterministic jitter so runs are repeatable.
+static uint32_t rng = 1;
+static uint32_t jitterUs(uint32_t span) {
+  rng = rng * 1664525u + 1013904223u;
+  return (rng >> 8) % span;
+}
+
+// Feed readings every ~35 ms (+/-3 ms) for `seconds`, current from f(t).
+template <typename F>
+static uint32_t run(Stats& s, uint32_t tUs, double seconds, float volts, F amps) {
+  double t = 0;
+  while (t < seconds) {
+    uint32_t dt = 32000 + jitterUs(6000);
+    tUs += dt;
+    t += dt * 1e-6;
+    s.add(volts, amps(t), tUs);
+  }
+  return tUs;
+}
+
+// ---------------- Charge and energy ----------------
+static void test_one_hour_at_2A_is_2000mAh() {
+  Stats s;
+  run(s, 0, 3600.0, 13.2f, [](double) { return 2.0f; });
+  // Acceptance test is +/-2 %; the maths alone should be far tighter.
+  TEST_ASSERT_FLOAT_WITHIN(2.0f, 2000.0f, (float)s.totals().mAh);
+  TEST_ASSERT_FLOAT_WITHIN(0.03f, 26.4f, (float)s.totals().Wh);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, s.avgA());
+}
+
+static void test_uses_measured_dt_not_assumed() {
+  // Same 1 A for 10 s, once at 35 ms steps and once at uneven 10-90 ms steps.
+  Stats a, b;
+  uint32_t t = 0;
+  for (int i = 1; i <= 286; i++) a.add(13.0f, 1.0f, t += 35000);
+  t = 0;
+  b.add(13.0f, 1.0f, 0);
+  while (t < 10000000) b.add(13.0f, 1.0f, t += 10000 + jitterUs(80000));
+  double expectA = (286 - 1) * 0.035 / 3.6;   // first reading has no dt
+  double expectB = t * 1e-6 / 3.6;
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, (float)expectA, (float)a.totals().mAh);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, (float)expectB, (float)b.totals().mAh);
+}
+
+static void test_negative_current_not_counted() {
+  Stats s;
+  run(s, 0, 60.0, 13.0f, [](double) { return -0.004f; });   // offset noise
+  run(s, 0, 60.0, 13.0f, [](double) { return -1.5f; });     // charging
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, (float)s.totals().mAh);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, (float)s.totals().Wh);
+}
+
+static void test_survives_micros_wrap() {
+  Stats s;
+  uint32_t t = 0xFFFFFFFFu - 5 * 35000;    // wraps after 5 readings
+  for (int i = 0; i < 101; i++) s.add(13.0f, 3.6f, t += 35000);
+  // 100 intervals x 35 ms x 3.6 A = 3.5 mAh
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 3.5f, (float)s.totals().mAh);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 3.5f, (float)s.totals().elapsedS);
+}
+
+static void test_sensor_gap_timed_but_not_integrated() {
+  Stats s;
+  uint32_t t = 0;
+  s.add(13.0f, 1.0f, t);
+  s.add(13.0f, 1.0f, t += 1000000);   // 1 s: counted
+  s.add(13.0f, 1.0f, t += 5000000);   // 5 s gap: timed only
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.0f / 3.6f, (float)s.totals().mAh);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 6.0f, (float)s.totals().elapsedS);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, (float)s.totals().gapS);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 1.0f, s.avgA());   // gap left out of the average
+}
+
+// ---------------- Peaks and extremes ----------------
+static void test_peak_min_max() {
+  Stats s;
+  uint32_t t = 0;
+  s.add(13.3f, 0.4f, t += 35000);
+  s.add(12.6f, 7.8f, t += 35000);   // TX peak, voltage sags
+  s.add(13.4f, 0.5f, t += 35000);
+  const SessionTotals& x = s.totals();
+  TEST_ASSERT_EQUAL_FLOAT(7.8f, x.peakA);
+  TEST_ASSERT_EQUAL_FLOAT(12.6f, x.minV);
+  TEST_ASSERT_EQUAL_FLOAT(13.4f, x.maxV);
+  TEST_ASSERT_EQUAL_UINT32(3, x.readings);
+}
+
+static void test_reset_clears_everything() {
+  Stats s;
+  run(s, 0, 30.0, 13.0f, [](double) { return 3.0f; });
+  s.reset();
+  const SessionTotals& x = s.totals();
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, (float)x.mAh);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, (float)x.elapsedS);
+  TEST_ASSERT_EQUAL_UINT32(0, x.readings);
+  s.add(12.0f, 0.1f, 123);   // first reading after reset sets extremes
+  TEST_ASSERT_EQUAL_FLOAT(0.1f, s.totals().peakA);
+  TEST_ASSERT_EQUAL_FLOAT(12.0f, s.totals().minV);
+}
+
+static void test_restore_continues_without_jump() {
+  Stats s;
+  run(s, 0, 600.0, 13.0f, [](double) { return 1.0f; });
+  SessionTotals saved = s.totals();
+
+  Stats r;   // power cycle: micros() restarts from a different value
+  r.restore(saved);
+  r.add(13.0f, 1.0f, 5000000);
+  TEST_ASSERT_EQUAL_FLOAT((float)saved.mAh, (float)r.totals().mAh);  // no dt across restart
+  run(r, 5000000, 60.0, 13.0f, [](double) { return 1.0f; });
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, (float)saved.mAh + 60.0f / 3.6f, (float)r.totals().mAh);
+}
+
+// ---------------- Moving average ----------------
+static void test_ema_time_constant_about_3_min() {
+  Stats s;
+  uint32_t t = run(s, 0, 1.0, 13.0f, [](double) { return 0.0f; });
+  run(s, t, 180.0, 13.0f, [](double) { return 1.0f; });
+  // One time constant after a step: 1 - 1/e = 63 %
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.632f, s.emaA());
+}
+
+static void test_time_remaining_stable_under_bursty_ssb() {
+  // 0.4 A receive, 6 A transmit in 2 s overs with 3 s pauses, after 10 min.
+  Stats s;
+  auto ssb = [](double t) { return fmod(t, 5.0) < 2.0 ? 6.0f : 0.4f; };
+  uint32_t t = run(s, 0, 600.0, 13.0f, ssb);
+  // Then sample time remaining every 10 s for 5 min.
+  float lo = 1e9f, hi = 0;
+  for (int i = 0; i < 30; i++) {
+    t = run(s, t, 10.0, 13.0f, ssb);
+    float h = hoursRemaining(20000.0f, 100.0f, s.totals().mAh, s.emaA());
+    if (h < lo) lo = h;
+    if (h > hi) hi = h;
+  }
+  float mid = 0.5f * (lo + hi);
+  TEST_ASSERT_TRUE_MESSAGE((hi - lo) / 2 < 0.10f * mid, "time remaining varies > +/-10 %");
+}
+
+// ---------------- SoC and time remaining ----------------
+static void test_soc() {
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 100.0f, socPct(2500, 100, 0));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 60.0f, socPct(2500, 100, 1000));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 40.0f, socPct(2500, 80, 1000));   // started part-charged
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, socPct(2500, 50, 2000));    // clamped
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.0f, socPct(0, 100, 0));         // no capacity set
+}
+
+static void test_hours_remaining() {
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 1.25f, hoursRemaining(2500, 100, 0, 2.0f));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.75f, hoursRemaining(2500, 100, 1000, 2.0f));
+  TEST_ASSERT_TRUE(hoursRemaining(2500, 100, 0, 0.049f) < 0);   // below 50 mA
+  TEST_ASSERT_TRUE(hoursRemaining(100000, 100, 0, 1.0f) < 0);   // 100 h > 99 h
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, hoursRemaining(2500, 100, 3000, 1.0f));  // used up
+}
+
+static void test_formatting() {
+  char b[16];
+  formatHms(0, b, sizeof b);          TEST_ASSERT_EQUAL_STRING("00:00:00", b);
+  formatHms(3 * 3600 + 25 * 60 + 7, b, sizeof b); TEST_ASSERT_EQUAL_STRING("03:25:07", b);
+  formatHms(100 * 3600, b, sizeof b); TEST_ASSERT_EQUAL_STRING("100:00:00", b);
+  formatRemaining(-1, b, sizeof b);   TEST_ASSERT_EQUAL_STRING("--:--", b);
+  formatRemaining(1.25f, b, sizeof b); TEST_ASSERT_EQUAL_STRING("01:15", b);
+  formatRemaining(98.999f, b, sizeof b); TEST_ASSERT_EQUAL_STRING("99:00", b);
+}
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_one_hour_at_2A_is_2000mAh);
+  RUN_TEST(test_uses_measured_dt_not_assumed);
+  RUN_TEST(test_negative_current_not_counted);
+  RUN_TEST(test_survives_micros_wrap);
+  RUN_TEST(test_sensor_gap_timed_but_not_integrated);
+  RUN_TEST(test_peak_min_max);
+  RUN_TEST(test_reset_clears_everything);
+  RUN_TEST(test_restore_continues_without_jump);
+  RUN_TEST(test_ema_time_constant_about_3_min);
+  RUN_TEST(test_time_remaining_stable_under_bursty_ssb);
+  RUN_TEST(test_soc);
+  RUN_TEST(test_hours_remaining);
+  RUN_TEST(test_formatting);
+  return UNITY_END();
+}

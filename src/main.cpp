@@ -1,4 +1,5 @@
-// Milestone 2: INA226 readings on screen, calibration and I2C recovery.
+// Milestones 2-3: INA226 readings, calibration, I2C recovery and session
+// statistics (serial "stats" / "reset" until the Stats screen in Milestone 4).
 // Milestone 1 bring-up checks are still here until the hardware is confirmed.
 //
 // Screen: live V, A, W on top; diagnostics (buttons, backlight, cell,
@@ -23,6 +24,7 @@
 #include "config.h"
 #include "ina226_math.h"
 #include "sensor.h"
+#include "stats.h"
 
 static TFT_eSPI tft;
 static TFT_eSprite readout(&tft);
@@ -40,6 +42,7 @@ static LedMode ledMode     = LedMode::Blink;
 static uint32_t pressCountA = 0, pressCountB = 0;
 
 static Reading latest = {};
+static Stats   session(STATS_EMA_TAU_S, STATS_MAX_GAP_S);
 static bool    watch  = false;           // print 1 s averages to serial
 
 // 1 s averages, for calibrating against a multimeter.
@@ -155,6 +158,11 @@ static void drawReadout() {
   readout.setTextColor(TFT_YELLOW, TFT_BLACK);
   readout.drawString(w, 10, 66, 4);
 
+  char mah[16];
+  snprintf(mah, sizeof mah, "%.0f mAh", session.totals().mAh);
+  readout.setTextColor(TFT_WHITE, TFT_BLACK);
+  readout.drawString(mah, 120, 66, 4);
+
   readout.setTextDatum(TR_DATUM);
   char s[24];
   if (sensor::zeroing()) {
@@ -167,7 +175,7 @@ static void drawReadout() {
     readout.setTextColor(TFT_RED, TFT_BLACK);
     snprintf(s, sizeof s, "NO SENSOR");
   }
-  readout.drawString(s, 310, 72, 2);
+  readout.drawString(s, 310, 92, 2);
 
   readout.pushSprite(0, 0);
 }
@@ -223,9 +231,26 @@ static void printCal() {
                 c.shuntOhm, c.currentGain, c.zeroA, c.voltGain);
 }
 
+static void printStats() {
+  const SessionTotals& t = session.totals();
+  char el[16], up[16], rem[8];
+  formatHms((uint32_t)t.elapsedS, el, sizeof el);
+  formatHms(millis() / 1000, up, sizeof up);
+  formatRemaining(hoursRemaining(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh, session.emaA()),
+                  rem, sizeof rem);
+  Serial.printf("session %s (uptime %s, sensor gaps %.1f s)\n", el, up, t.gapS);
+  Serial.printf("  used    %.1f mAh  %.3f Wh\n", t.mAh, t.Wh);
+  if (t.readings)
+    Serial.printf("  peak    %.2f A   min %.2f V  max %.2f V\n", t.peakA, t.minV, t.maxV);
+  Serial.printf("  average %.3f A (session)  %.3f A (3 min)\n", session.avgA(), session.emaA());
+  Serial.printf("  SoC     %.1f %% of %.0f mAh, %s left\n",
+                socPct(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh), DEFAULT_CAPACITY_MAH, rem);
+}
+
 static void printHelp() {
   Serial.println(
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
+    "Session:     stats, reset\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Bring-up:    bl <25|50|100>, pol, inv, rot, pattern, led on|off|blink,\n"
@@ -255,6 +280,10 @@ static void handleCommand(String cmd) {
     printHelp(); return;
   } else if (cmd == "watch") {
     watch = !watch; return;
+  } else if (cmd == "stats") {
+    printStats(); return;
+  } else if (cmd == "reset") {
+    session.reset(); Serial.println("session reset"); return;
   } else if (cmd == "ina") {
     sensor::dumpRegisters(Serial); return;
   } else if (cmd == "zero") {
@@ -385,6 +414,7 @@ void loop() {
   if (sensor::poll(&r)) {
     latest = r;
     addReading(r);
+    session.add(r.busV, r.currentA, r.tUs);
   }
 
   static uint32_t lastSecond = 0;
