@@ -1,0 +1,101 @@
+# Bring-up, bench and field test
+
+Milestone 10 checklist. Work top to bottom: each section assumes the one
+before it passed. Serial commands are typed into the PlatformIO monitor at
+115200 baud (`pio device monitor`); `help` lists them all.
+
+Record results in the table at the end and fix confirmed values in
+`src/config.h` (or `platformio.ini` for the display) so they survive a
+`defaults`.
+
+## 1. Bring-up (USB only, no cell, no INA226 load)
+
+| Step | Command / action | Expect | Then |
+| --- | --- | --- | --- |
+| Boot log | reset | `Battery monitor. CPU 80 MHz. INA226 found. ...` | |
+| Display | `pattern` | White frame on all four edges, red square top-left, green top-right, text upright | `pattern` again to leave. A missing edge means a panel offset problem |
+| Colours | look at the bars | Each bar is the colour its label says, on a black background | If inverted (white background): `inv`, then set `TFT_INVERSION_ON` in platformio.ini |
+| Orientation | look at the box as it sits in use | Text reads the right way up | If not: `rot`, then set `SCREEN_ROTATION` |
+| Backlight polarity | B short, three presses | 25 / 50 / 100 % get brighter | If dimmer: `pol`, then set `BL_ACTIVE_LOW` |
+| Buttons | A short, A long, B short, B long | Screen changes, Graph window, backlight, Settings | |
+| LED | `led on`, `led off`, `led auto` | LED follows | |
+| I²C | `i2c` | `0x40 (INA226)` | |
+| Logging | `list` | `# logs: 0 sessions ...` (first boot formats: a few s) | |
+
+## 2. Calibration (bench PSU + electronic or resistor load + multimeter)
+
+Do these in order; each is saved straight away.
+
+1. **Zero**: load disconnected, `zero`. Expect `zero saved: ±x mA` (a few mA at most).
+2. **Voltage**: PSU at 13.0 V, `watch` to see 1 s averages, then `calV <meter V>` with the meter on the radio-side Powerpole.
+3. **Current**: 5 A load, meter in series, `calA <meter A>`. Then check 1 A without recalibrating.
+4. **Monitor cell**: cell fitted, meter across it, `calCell <meter V>`.
+5. `cal` and `settings` to note the values in the results table.
+
+## 3. Acceptance checks (from CLAUDE.md)
+
+| Check | How | Pass |
+| --- | --- | --- |
+| Current accuracy | `watch` at 0.1, 1 and 5 A against the meter | ±2 mA at 0.1 A; ±1 % at 1 and 5 A |
+| Voltage accuracy | `watch` at 11.0, 13.0 and 14.6 V | ±20 mV |
+| Charge counting | `reset`, constant load (e.g. 2.00 A) for 1 h, `stats` | mAh within ±2 % of A × h |
+| Alarm, slow | Lower PSU 12.6 → 12.3 V and hold | Warning 5 s after the 10 s average passes 12.4 V (~10–15 s); clears only above 12.5 V |
+| Alarm, TX | PSU 12.6 V, pulse 6 A (2 s on / 3 s off) for 2 min | No warning |
+| Alarm, critical | Down to 11.9 V | Red flash, LED 4 Hz, backlight full |
+| Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
+| Resume | Run 3 min, `stats`, power off, on, press A | Totals back to within 60 s |
+| Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V |
+| Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA) |
+| Log export | `python tools/download.py COMx` | One CSV per session; `python tools/plot.py logs/*.csv` graphs them |
+
+Monitor cell run: also note whether the board browns out before 3.3 V
+(open question about the regulator). If the screen goes wrong or the board
+resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
+
+## 4. RF checks (at home, radio into a dummy load or antenna)
+
+| Check | How | Pass |
+| --- | --- | --- |
+| RF quiet | Listen on 80–10 m, monitor switched on and off, at each band's quiet spot | No new birdies, no raised noise floor. If there are: note the frequencies; the SPI clock (40 MHz) and backlight PWM (5 kHz) are the first suspects |
+| RF immunity | 30 W SSB then CW, 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
+
+## 5. On a real activation
+
+Before leaving: charge the monitor cell, set capacity and start % in
+Settings, `reset` (or New at power-up).
+
+During: just operate. Note roughly when you change mode or band.
+
+After: `python tools/download.py COMx`, then `python tools/plot.py logs/session_NNNN.csv`.
+
+Look for:
+
+- **Did a warning come on during overs but clear between them?** The
+  alarm judges a 10 s average, so long CW overs (high duty) pull it down
+  even when the resting voltage is fine. If this happens well before the
+  battery is really low, options are a longer `ALARM_FILTER_S` (e.g. 30 s),
+  a longer `ALARM_HOLD_MS`, or judging the alarm only on receive-current
+  readings. Send me the CSV and I'll compare them by replaying it.
+- **Was time remaining steady enough to trust?** If it swings with each
+  over, lengthen `STATS_EMA_TAU_S` (180 s now).
+- **Did the 10 s rows show the activation well enough for the blog?** If
+  a shorter interval would help, `LOG_INTERVAL_MS` can drop to 5 s
+  (halves how many hours fit in the log storage).
+- **Battery used vs SoC shown at the end**: if the pack ran out at a
+  different % than the screen said, the capacity setting is off: real
+  usable capacity ≈ mAh used when it hit the critical alarm.
+
+## Results
+
+| Item | Value |
+| --- | --- |
+| Inversion / rotation / backlight polarity | |
+| Zero offset (mA) | |
+| Current gain / voltage gain / cell gain | |
+| Accuracy at 0.1 / 1 / 5 A | |
+| Accuracy at 11 / 13 / 14.6 V | |
+| 1 h charge count error | |
+| Monitor cell run time; voltage at sleep; any brown-out | |
+| Sleep current | |
+| RF quiet / immunity notes | |
+| Field: alarm behaviour, time-remaining stability | |
