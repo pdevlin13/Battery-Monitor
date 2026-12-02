@@ -108,13 +108,14 @@ Four screens in landscape (320×170), high-contrast large digits on black, drawn
 | Main | Large V and A, W, SoC bar with %, time remaining, uptime, cell icon, alarm banner |
 | Graph | Scrolling V (top) and A (bottom) traces with min/max labels; window 2, 10 or 30 min |
 | Stats | mAh, Wh, peak A, min V, max V, average A, uptime |
-| Settings | Capacity, start %, chemistry preset, warning/critical V, shunt value, gain factor, backlight, graph window |
+| Settings | Capacity, start %, chemistry preset, warning/critical V, shunt value, current and voltage gain, zero current, backlight, auto-dim, graph window |
 
 **Buttons**
 
 - Button A (GPIO33): short press = next screen; long press (1 s) on Stats = reset session, with confirm.
 - Button B (GPIO0 / BOOT): short press = cycle backlight level; long press = open Settings.
-- In Settings: A = next item, B = change value, long B = save and exit.
+- In Settings: A = next item, B = change value (step up), long A = step down, long B = save and exit.
+- Long A on Graph cycles the window (2/10/30 min).
 
 **Alarm display**
 
@@ -135,7 +136,8 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 - Battery capacity: 2500 mAh; start charge: 100 %
 - Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S and SLA presets
 - Warning / critical voltage: 12.4 V / 12.0 V
-- Shunt resistance: 0.005 Ω; gain correction: 1.000
+- Shunt resistance: 0.005 Ω; current gain: 1.000; voltage gain: 1.000; zero offset: 0 mA (measured with no load)
+- Calibration changed over serial (`calA`, `calV`, `zero`, `shunt`, `gain`, `vgain`) is saved straight away
 - Backlight level, auto-dim on/off, graph window
 
 **Session persistence**

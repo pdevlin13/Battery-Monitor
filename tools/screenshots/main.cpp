@@ -172,6 +172,23 @@ int main(int argc, char** argv) {
 
   shot("diagnostics", [] { screens::drawDiag(frame, baseModel()); });
 
+  // Settings menu at a few positions.
+  shot("settings_capacity", [] { screens::drawSettings(frame, defaultSettings(), 0, baseModel()); });
+  shot("settings_shunt", [] {
+    Settings s = defaultSettings();
+    s.shuntOhm = 0.00497f;
+    s.currentGain = 1.004f;
+    screens::drawSettings(frame, s, menu::Shunt, baseModel());
+  });
+  shot("settings_zero_measuring", [] {
+    UiModel m = baseModel();
+    m.zeroing = true;
+    screens::drawSettings(frame, defaultSettings(), menu::Zero, m);
+  });
+  shot("settings_last", [] {
+    screens::drawSettings(frame, defaultSettings(), menu::GraphWin, baseModel());
+  });
+
   // Alarm overlays, drawn exactly as ui::draw does.
   auto alarmed = [](AlarmLevel lvl, float v, bool flash) {
     UiModel m = baseModel();

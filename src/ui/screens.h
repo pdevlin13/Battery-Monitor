@@ -10,5 +10,6 @@ void drawMain(TFT_eSprite& s, const UiModel& m);
 void drawGraph(TFT_eSprite& s, const UiModel& m);
 void drawStats(TFT_eSprite& s, const UiModel& m);
 void drawDiag(TFT_eSprite& s, const UiModel& m);
+void drawSettings(TFT_eSprite& s, const Settings& draft, int item, const UiModel& m);
 void drawTestPattern(TFT_eSPI& tft);
 }  // namespace screens

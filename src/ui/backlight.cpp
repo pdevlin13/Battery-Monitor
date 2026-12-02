@@ -43,6 +43,7 @@ void cycleLevel() {
 }
 
 uint8_t levelPct() { return BL_LEVELS_PCT[index_]; }
+uint8_t levelIndex() { return index_; }
 
 void setLevelIndex(uint8_t i) {
   if (i < sizeof BL_LEVELS_PCT) index_ = i;

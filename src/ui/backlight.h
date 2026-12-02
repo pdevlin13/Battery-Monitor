@@ -10,6 +10,7 @@ void tick(uint32_t now);
 
 void cycleLevel();
 uint8_t levelPct();          // the chosen level, not the dimmed one
+uint8_t levelIndex();
 void setLevelIndex(uint8_t i);
 
 void togglePolarity();

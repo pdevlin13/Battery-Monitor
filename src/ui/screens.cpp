@@ -95,7 +95,7 @@ constexpr int PLOT_X = 2;
 constexpr int PLOT_W = Trace::CAPACITY * PX;       // 240
 constexpr int PLOT_H = 72;
 constexpr int V_Y = 18, A_Y = 96;
-constexpr uint16_t FRAME_COL = 0x2945;             // dark grey
+constexpr uint16_t FRAME_COL = 0x4208;             // grey (0x2945 turns olive in 8-bit)
 constexpr uint16_t DIM_V = 0x630C;                 // grey band behind V
 constexpr uint16_t DIM_A = 0x0310;                 // dark cyan band behind A
 
@@ -235,6 +235,56 @@ void drawStats(TFT_eSprite& s, const UiModel& m) {
     s.setTextColor(col::WARN, col::BG);
     s.drawString(b, 316, 152, 2);
   }
+}
+
+// ---------------- Settings ----------------
+// y   0-15  title | item n/12
+// y  20-149 five rows: label (font 2) and value (font 4); selected row lit
+// y 153-169 button hints
+void drawSettings(TFT_eSprite& s, const Settings& d, int item, const UiModel& m) {
+  constexpr int ROWS = 5, ROW_H = 26, TOP = 20;
+  constexpr uint16_t SEL_BG = 0x4208;   // neutral grey after 8-bit reduction
+  char b[24];
+
+  s.setTextDatum(TL_DATUM);
+  s.setTextColor(col::LABEL, col::BG);
+  s.drawString("SETTINGS", 4, 0, 2);
+  snprintf(b, sizeof b, "%d / %d", item + 1, (int)menu::COUNT);
+  s.setTextDatum(TR_DATUM);
+  s.drawString(b, 316, 0, 2);
+
+  int first = item - ROWS / 2;
+  if (first > menu::COUNT - ROWS) first = menu::COUNT - ROWS;
+  if (first < 0) first = 0;
+
+  for (int r = 0; r < ROWS && first + r < menu::COUNT; r++) {
+    int i = first + r, y = TOP + r * ROW_H;
+    bool sel = i == item;
+    uint16_t bg = sel ? SEL_BG : col::BG;
+    if (sel) s.fillRect(0, y, 320, ROW_H, bg);
+
+    s.setTextDatum(ML_DATUM);
+    s.setTextColor(sel ? col::TEXT : col::LABEL, bg);
+    s.drawString(menu::label(i), 6, y + ROW_H / 2, 2);
+
+    if (i == menu::Zero && m.zeroing) snprintf(b, sizeof b, "measuring");
+    else menu::format(d, i, b, sizeof b);
+    s.setTextDatum(MR_DATUM);
+    s.setTextColor(sel ? col::WATTS : col::TEXT, bg);
+    s.drawString(b, 314, y + ROW_H / 2, 4);   // font 4 is 26 px: fills the row exactly
+  }
+
+  // Scroll position
+  int barH = 130 * ROWS / menu::COUNT;
+  int barY = TOP + (130 - barH) * first / (menu::COUNT - ROWS);
+  s.fillRect(318, barY, 2, barH, col::LABEL);
+
+  s.setTextDatum(TL_DATUM);
+  s.setTextColor(col::LABEL, col::BG);
+  if (menu::isAction(item))
+    s.drawString("B: measure (no load!)   hold B: save", 4, 153, 2);
+  else
+    s.drawString("A: next  B: +  hold A: -  hold B: save", 4, 153, 2);
 }
 
 // ---------------- Diagnostics (bring-up and field test) ----------------

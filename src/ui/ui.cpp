@@ -13,6 +13,7 @@ TFT_eSPI    tft;
 TFT_eSprite frame(&tft);   // whole screen, 8-bit colour (54 KB)
 
 ui::Screen screen_   = ui::Screen::Main;
+ui::Screen before_   = ui::Screen::Main;   // where Settings returns to
 uint8_t    rotation_ = SCREEN_ROTATION;
 bool       inverted_ = true;   // matches TFT_INVERSION_ON
 bool       pattern_  = false;
@@ -22,10 +23,30 @@ uint32_t confirmUntil_ = 0;
 char     toast_[32]    = "";
 uint32_t toastUntil_   = 0;
 
+Settings draft_;               // edited copy while in Settings
+int      item_ = 0;
+
 void applyPanel() {
   tft.setRotation(rotation_);
   tft.invertDisplay(inverted_);
   if (pattern_) screens::drawTestPattern(tft);
+}
+
+// Settings: A = next item, long A = step back, B = change (or run the
+// action), long B = save and exit.
+ui::Action settingsButton(bool isA, bool longPress) {
+  if (isA && !longPress) {
+    item_ = (item_ + 1) % menu::COUNT;
+  } else if (isA) {
+    if (!menu::isAction(item_)) menu::step(draft_, item_, -1);
+  } else if (!longPress) {
+    if (menu::isAction(item_)) return ui::Action::ZeroCurrent;
+    menu::step(draft_, item_, +1);
+  } else {
+    screen_ = before_;
+    return ui::Action::SaveSettings;
+  }
+  return ui::Action::None;
 }
 }  // namespace
 
@@ -50,10 +71,11 @@ void draw(const UiModel& m) {
   if (pattern_) return;   // test pattern is drawn straight to the panel
   frame.fillSprite(col::BG);
   switch (screen_) {
-    case Screen::Main:  screens::drawMain(frame, m); break;
-    case Screen::Graph: screens::drawGraph(frame, m); break;
-    case Screen::Stats: screens::drawStats(frame, m); break;
-    case Screen::Diag:  screens::drawDiag(frame, m); break;
+    case Screen::Main:     screens::drawMain(frame, m); break;
+    case Screen::Graph:    screens::drawGraph(frame, m); break;
+    case Screen::Stats:    screens::drawStats(frame, m); break;
+    case Screen::Diag:     screens::drawDiag(frame, m); break;
+    case Screen::Settings: screens::drawSettings(frame, draft_, item_, m); break;
     default: break;
   }
   if (m.alarm != AlarmLevel::None)
@@ -69,6 +91,7 @@ Action buttonA(bool longPress) {
   uint32_t now = millis();
   if (backlight::wake(now)) return Action::None;
   if (pattern_) { togglePattern(); return Action::None; }
+  if (screen_ == Screen::Settings) return settingsButton(true, longPress);
   if (confirm_) {
     confirm_ = false;
     return Action::ResetSession;
@@ -89,18 +112,26 @@ Action buttonB(bool longPress) {
   uint32_t now = millis();
   if (backlight::wake(now)) return Action::None;
   if (pattern_) { togglePattern(); return Action::None; }
+  if (screen_ == Screen::Settings) return settingsButton(false, longPress);
   if (confirm_) {
     confirm_ = false;
     toast("Cancelled");
     return Action::None;
   }
   if (longPress) return Action::OpenSettings;
-  backlight::cycleLevel();
-  char b[24];
-  snprintf(b, sizeof b, "Backlight %u%%", backlight::levelPct());
-  toast(b);
-  return Action::None;
+  return Action::NextBacklight;
 }
+
+void openSettings(const Settings& current) {
+  confirm_ = false;
+  draft_ = current;
+  item_ = 0;
+  if (screen_ != Screen::Settings) before_ = screen_;
+  screen_ = Screen::Settings;
+}
+
+const Settings& settingsDraft() { return draft_; }
+void setDraftZero(float zeroA) { draft_.zeroA = zeroA; }
 
 void toast(const char* msg) {
   strncpy(toast_, msg, sizeof toast_ - 1);

@@ -5,9 +5,10 @@
 //                                  A long on Graph = window 2/10/30 min
 // Low-voltage alarm (Milestone 6): banner, red flash, LED, backlight.
 //   B short = backlight 25/50/100  B long = Settings (Milestone 7)
+// Settings live in NVS and are applied at boot. Calibration from the menu
+// or serial (calA, calV, zero, ...) is saved straight away.
 // Bring-up toggles (backlight polarity, rotation, inversion, test pattern)
-// are serial commands; type 'help'. Calibration is not saved yet (Milestone
-// 7): note what 'cal' prints and put it in config.h.
+// are serial commands; type 'help'.
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -20,6 +21,8 @@
 #include "graph_data.h"
 #include "ina226_math.h"
 #include "sensor.h"
+#include "settings.h"
+#include "settings_nvs.h"
 #include "stats.h"
 #include "ui/backlight.h"
 #include "ui/ui.h"
@@ -30,7 +33,7 @@ static OneButton btnB(PIN_BUTTON_B, true, true);
 static Reading latest = {};
 static Stats   session(STATS_EMA_TAU_S, STATS_MAX_GAP_S);
 static GraphHistory graph;
-static uint8_t graphWindow = DEFAULT_GRAPH_WINDOW;   // index into WINDOW_MIN
+static Settings settings = defaultSettings();   // loaded from NVS in setup()
 static bool    watch  = false;           // print 1 s averages to serial
 
 static Alarm battAlarm({DEFAULT_WARN_V, DEFAULT_CRIT_V, ALARM_HYSTERESIS_V, ALARM_HOLD_MS},
@@ -105,17 +108,70 @@ static void resetSession() {
   Serial.println("session reset");
 }
 
+// ---------------- Settings ----------------
+// Push the settings out to every module that uses them.
+static void applySettings() {
+  sensor::setCalibration({settings.shuntOhm, settings.currentGain, settings.zeroA, settings.voltGain});
+  battAlarm.setConfig({settings.warnV, settings.critV, ALARM_HYSTERESIS_V, ALARM_HOLD_MS});
+  backlight::setLevelIndex(settings.backlightIndex);
+  backlight::setAutoDim(settings.autoDim);
+}
+
+static void saveSettings() {
+  if (!settings_nvs::save(settings)) Serial.println("settings: NVS save FAILED");
+}
+
+// Calibration changed by serial command or a finished zero: keep the copy
+// in settings in step, and save it.
+static void syncCalibration() {
+  const Calibration& c = sensor::calibration();
+  settings.shuntOhm = c.shuntOhm;
+  settings.currentGain = c.currentGain;
+  settings.zeroA = c.zeroA;
+  settings.voltGain = c.voltGain;
+  saveSettings();
+}
+
+static void printSettings() {
+  char b[24];
+  for (int i = 0; i < menu::COUNT; i++) {
+    if (menu::isAction(i) && i != menu::Zero) continue;
+    menu::format(settings, i, b, sizeof b);
+    Serial.printf("  %-13s %s\n", menu::label(i), b);
+  }
+}
+
 static void doAction(ui::Action a) {
+  char b[24];
   switch (a) {
     case ui::Action::ResetSession: resetSession(); break;
-    case ui::Action::OpenSettings: ui::toast("Settings: Milestone 7"); break;
-    case ui::Action::NextGraphWindow: {
-      graphWindow = (graphWindow + 1) % GraphHistory::WINDOWS;
-      char b[24];
-      snprintf(b, sizeof b, "Graph %u min", GraphHistory::WINDOW_MIN[graphWindow]);
+    case ui::Action::OpenSettings: ui::openSettings(settings); break;
+    case ui::Action::SaveSettings:
+      settings = ui::settingsDraft();
+      validate(settings);
+      applySettings();
+      saveSettings();
+      ui::toast("Settings saved");
+      Serial.println("settings saved:");
+      printSettings();
+      break;
+    case ui::Action::ZeroCurrent:
+      sensor::startZero();
+      ui::toast("Zeroing: no load");
+      break;
+    case ui::Action::NextGraphWindow:
+      settings.graphWindow = (settings.graphWindow + 1) % GraphHistory::WINDOWS;
+      saveSettings();
+      snprintf(b, sizeof b, "Graph %u min", GraphHistory::WINDOW_MIN[settings.graphWindow]);
       ui::toast(b);
       break;
-    }
+    case ui::Action::NextBacklight:
+      backlight::cycleLevel();
+      settings.backlightIndex = backlight::levelIndex();
+      saveSettings();
+      snprintf(b, sizeof b, "Backlight %u%%", backlight::levelPct());
+      ui::toast(b);
+      break;
     default: break;
   }
 }
@@ -130,15 +186,15 @@ static UiModel buildModel() {
   m.sensorStats  = sensor::stats();
   m.totals       = t;
   m.avgA         = session.avgA();
-  m.capacityMah  = DEFAULT_CAPACITY_MAH;   // from Settings in Milestone 7
-  m.socPct       = socPct(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh);
-  m.hoursLeft    = hoursRemaining(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh, session.emaA());
+  m.capacityMah  = settings.capacityMah;
+  m.socPct       = socPct(settings.capacityMah, settings.startPct, t.mAh);
+  m.hoursLeft    = hoursRemaining(settings.capacityMah, settings.startPct, t.mAh, session.emaA());
   m.uptimeS      = millis() / 1000;
   m.cellV        = cellVolts();
-  m.graph        = &graph.trace(graphWindow);
-  m.graphMinutes = GraphHistory::WINDOW_MIN[graphWindow];
-  m.warnV        = DEFAULT_WARN_V;   // from Settings in Milestone 7
-  m.critV        = DEFAULT_CRIT_V;
+  m.graph        = &graph.trace(settings.graphWindow);
+  m.graphMinutes = GraphHistory::WINDOW_MIN[settings.graphWindow];
+  m.warnV        = settings.warnV;
+  m.critV        = settings.critV;
   m.alarm        = alarmLevel();
   m.filteredV    = battAlarm.filteredV();
   m.flashOn      = (millis() / 500) % 2;
@@ -157,21 +213,23 @@ static void printStats() {
   char el[16], up[16], rem[8];
   formatHms((uint32_t)t.elapsedS, el, sizeof el);
   formatHms(millis() / 1000, up, sizeof up);
-  formatRemaining(hoursRemaining(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh, session.emaA()),
+  formatRemaining(hoursRemaining(settings.capacityMah, settings.startPct, t.mAh, session.emaA()),
                   rem, sizeof rem);
   Serial.printf("session %s (uptime %s, sensor gaps %.1f s)\n", el, up, t.gapS);
   Serial.printf("  used    %.1f mAh  %.3f Wh\n", t.mAh, t.Wh);
   if (t.readings)
     Serial.printf("  peak    %.2f A   min %.2f V  max %.2f V\n", t.peakA, t.minV, t.maxV);
   Serial.printf("  average %.3f A (session)  %.3f A (3 min)\n", session.avgA(), session.emaA());
-  Serial.printf("  SoC     %.1f %% of %.0f mAh, %s left\n",
-                socPct(DEFAULT_CAPACITY_MAH, DEFAULT_START_PCT, t.mAh), DEFAULT_CAPACITY_MAH, rem);
+  Serial.printf("  SoC     %.1f %% (started %u %% of %lu mAh), %s left\n",
+                socPct(settings.capacityMah, settings.startPct, t.mAh), settings.startPct,
+                (unsigned long)settings.capacityMah, rem);
 }
 
 static void printHelp() {
   Serial.println(
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
     "Session:     stats, reset\n"
+    "Settings:    settings (show), defaults (restore and save)\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Buttons:     a, along, b, blong (same as pressing them)\n"
@@ -192,6 +250,7 @@ static void calibrateTo(bool current, float meter) {
     c.voltGain = ina226::gainToMatch(c.voltGain, shown, meter);
   }
   sensor::setCalibration(c);
+  syncCalibration();
   printCal();
 }
 
@@ -214,14 +273,23 @@ static void handleCommand(String cmd) {
     calibrateTo(true, cmd.substring(5).toFloat());
   } else if (cmd.startsWith("calV ")) {
     calibrateTo(false, cmd.substring(5).toFloat());
-  } else if (cmd.startsWith("shunt ")) {
-    float r = cmd.substring(6).toFloat();
-    if (r < 0.001f || r > 0.1f) { Serial.println("shunt must be 0.001-0.1 ohm"); return; }
-    c.shuntOhm = r; sensor::setCalibration(c); printCal();
-  } else if (cmd.startsWith("gain ")) {
-    c.currentGain = cmd.substring(5).toFloat(); sensor::setCalibration(c); printCal();
-  } else if (cmd.startsWith("vgain ")) {
-    c.voltGain = cmd.substring(6).toFloat(); sensor::setCalibration(c); printCal();
+  } else if (cmd.startsWith("shunt ") || cmd.startsWith("gain ") || cmd.startsWith("vgain ")) {
+    int sp = cmd.indexOf(' ');
+    String key = cmd.substring(0, sp);
+    float v = cmd.substring(sp + 1).toFloat();
+    if (key == "shunt") c.shuntOhm = v;
+    else if (key == "gain") c.currentGain = v;
+    else c.voltGain = v;
+    // Same limits as the menu; out-of-range values are refused, not saved.
+    Settings trial = settings;
+    trial.shuntOhm = c.shuntOhm; trial.currentGain = c.currentGain; trial.voltGain = c.voltGain;
+    if (!validate(trial)) { Serial.println("out of range: shunt 0.001-0.02 ohm, gains 0.8-1.2"); return; }
+    sensor::setCalibration(c); syncCalibration(); printCal();
+  } else if (cmd == "settings") {
+    printSettings();
+  } else if (cmd == "defaults") {
+    settings = defaultSettings(); applySettings(); saveSettings();
+    Serial.println("defaults restored and saved"); printSettings();
   } else if (cmd == "cal") {
     printCal();
   } else if (cmd == "reinit") {
@@ -246,8 +314,10 @@ static void handleCommand(String cmd) {
   } else if (cmd == "pattern") {
     ui::togglePattern();
   } else if (cmd == "dim") {
-    backlight::setAutoDim(!backlight::autoDim());
-    Serial.printf("auto-dim %s\n", backlight::autoDim() ? "on" : "off");
+    settings.autoDim = !settings.autoDim;
+    backlight::setAutoDim(settings.autoDim);
+    saveSettings();
+    Serial.printf("auto-dim %s\n", settings.autoDim ? "on" : "off");
   } else if (cmd == "led on") {
     ledMode = LedMode::On;
   } else if (cmd == "led off") {
@@ -318,7 +388,9 @@ void setup() {
 
   ui::begin();
 
-  bool found = sensor::begin({DEFAULT_SHUNT_OHM, DEFAULT_GAIN, DEFAULT_ZERO_A, DEFAULT_VOLT_GAIN});
+  bool loaded = settings_nvs::load(settings);
+  bool found = sensor::begin({settings.shuntOhm, settings.currentGain, settings.zeroA, settings.voltGain});
+  applySettings();
 
   btnA.setPressMs(BUTTON_LONG_MS);
   btnB.setPressMs(BUTTON_LONG_MS);
@@ -330,8 +402,24 @@ void setup() {
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
   esp_task_wdt_add(nullptr);
 
-  Serial.printf("Battery monitor, Milestone 4. CPU %u MHz. INA226 %s. Type 'help'.\n",
-                getCpuFrequencyMhz(), found ? "found" : "NOT found");
+  Serial.printf("Battery monitor. CPU %u MHz. INA226 %s. Settings %s. Type 'help'.\n",
+                getCpuFrequencyMhz(), found ? "found" : "NOT found",
+                loaded ? "loaded" : "not saved yet: using defaults");
+}
+
+// A zero started from the menu or serial finishes ~2 s later: save it.
+static void zeroUpdate() {
+  static bool was = false;
+  bool now = sensor::zeroing();
+  if (was && !now) {
+    syncCalibration();
+    ui::setDraftZero(settings.zeroA);   // so saving the menu doesn't undo it
+    char b[24];
+    snprintf(b, sizeof b, "Zero %+.1f mA", settings.zeroA * 1000.0f);
+    ui::toast(b);
+    Serial.printf("zero saved: %+.2f mA\n", settings.zeroA * 1000.0f);
+  }
+  was = now;
 }
 
 void loop() {
@@ -353,6 +441,7 @@ void loop() {
     battAlarm.add(r.busV, now);
   }
   alarmUpdate();
+  zeroUpdate();
   graph.tick(now);   // records gaps while the sensor is silent
 
   static uint32_t lastSecond = 0;

@@ -8,6 +8,7 @@
 #include "alarm.h"
 #include "graph_data.h"
 #include "sensor.h"
+#include "settings.h"
 #include "stats.h"
 
 struct UiModel {
@@ -37,8 +38,11 @@ struct UiModel {
 
 namespace ui {
 
-enum class Screen : uint8_t { Main, Graph, Stats, Diag, Count };
-enum class Action : uint8_t { None, ResetSession, OpenSettings, NextGraphWindow };
+// Count ends the A-button cycle; Settings is reached with long B.
+enum class Screen : uint8_t { Main, Graph, Stats, Diag, Count, Settings };
+enum class Action : uint8_t {
+  None, ResetSession, OpenSettings, SaveSettings, ZeroCurrent, NextGraphWindow, NextBacklight
+};
 
 void begin();
 void tick(uint32_t now);           // confirm and toast timeouts, auto-dim
@@ -49,6 +53,11 @@ Action buttonB(bool longPress);
 
 void toast(const char* msg);
 Screen screen();
+
+// Settings menu: works on a copy; SaveSettings means read settingsDraft().
+void openSettings(const Settings& current);
+const Settings& settingsDraft();
+void setDraftZero(float zeroA);   // a zero measured while in the menu
 
 // Bring-up
 void toggleRotation();
