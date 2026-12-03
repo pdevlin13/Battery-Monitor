@@ -20,10 +20,10 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
-| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window. Size to be optimised once the hardware is in hand. Diecast aluminium (approx. 112×60×31 mm) is the fallback if RF tests fail |
+| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, ferrites on both flying leads where they leave the case |
 
-The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round.
+The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
 
 ## Pin map and wiring
 
