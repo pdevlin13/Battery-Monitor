@@ -17,12 +17,13 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | MCU + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C USB), 1.9" 170×320 ST7789 IPS | Classic ESP32 with DevKit V1 pinout, not S3. Use PlatformIO board `esp32dev` |
 | Current/voltage sensor | INA226 breakout (I²C, 36 V bus) | Onboard 0.1 Ω R100 shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ, 1 W) in parallel = 5 mΩ, 2 W | High-side, in the positive lead. Full scale about 16 A |
-| Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative |
-| Alarm LED | 5 mm high-brightness red LED + 1 kΩ | Visual alarm only, no buzzer |
+| Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
-| Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path |
+| Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
 | Enclosure | Diecast aluminium, approx. 112×60×31 mm | RF screening; display window |
-| Connectors | Anderson Powerpole 30 A in (battery) and out (radio) | 2.5 mm² main wiring, ferrites on both lead pairs |
+| Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, ferrites on both flying leads where they leave the case |
+
+The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round.
 
 ## Pin map and wiring
 
@@ -33,14 +34,13 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | TFT MOSI (SDA) | 23 | Fixed by board |
 | TFT SCLK (SCL) | 18 | Fixed by board |
 | TFT CS | 15 | Fixed by board (strapping pin, already handled by board design) |
-| TFT DC (RS) | 2 | Fixed by board (strapping pin) |
+| TFT DC (RS) | 2 | Fixed by board (strapping pin). The board's GPIO2 indicator LED is on this line, so it flickers as the display updates |
 | TFT RST | 4 | Fixed by board |
 | TFT backlight (LEDK) | 32 | PWM dimming. Polarity to confirm: LEDK suggests low = on |
 | INA226 SDA | 21 | Default I²C, 100 kHz |
 | INA226 SCL | 22 | Default I²C |
 | Button A (panel) | 33 | Internal pull-up, active low |
 | Button B | 0 | BOOT button. Must not be held at power-up |
-| Alarm LED | 25 | Through 1 kΩ to GND, active high |
 | Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
 
 Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
@@ -50,7 +50,7 @@ Wiring essentials:
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. Negative passes straight through unbroken.
 2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
 3. INA226 VCC from the board's 3.3 V; INA226 GND, ESP32 GND and main battery negative all joined.
-4. RC filter (10 Ω + 100 nF) on IN+/IN− per the INA226 datasheet.
+4. Input filter on IN+/IN− per the INA226 datasheet: a 10 Ω resistor in series with each input and a 100 nF capacitor across IN+ to IN−, on the INA226 side of the resistors. The capacitor alone does almost nothing, because the 5 mΩ shunt drives it from almost no source resistance. Keep both resistors 10 Ω or less, and matched (1 %, ideally 0.1 %): the input bias current through them adds an offset that the zero calibration takes out, as long as it stays steady. Redo `zero` after fitting the filter.
 
 ## Functional requirements
 
@@ -62,7 +62,7 @@ The device must provide the following, all from power-up with no setup needed be
 4. **Graphs:** scrolling voltage and current traces on one screen, with a selectable time window.
 5. **State of charge:** percentage from coulomb counting against a user-set capacity and starting charge. Not from voltage: LiFePO4 is too flat.
 6. **Time remaining:** estimated from remaining capacity and a rolling average current.
-7. **Low-voltage alarm (visual only):** two levels, amber warning and red critical, shown on screen and on the red LED.
+7. **Low-voltage alarm (visual only):** two levels, amber warning and red critical, shown on screen.
 8. **Monitor cell status:** small battery icon for the ESP32's own Li-ion cell, with deep sleep before it runs flat.
 9. **Logging:** session data stored to flash and exportable as CSV, so activation power use can be graphed for blog write-ups.
 
@@ -119,8 +119,8 @@ Four screens in landscape (320×170), high-contrast large digits on black, drawn
 
 **Alarm display**
 
-- Warning: amber banner on every screen, LED slow flash (1 Hz).
-- Critical: whole screen border and voltage figure flash red, LED fast flash (4 Hz), backlight forced to full and auto-dim suspended.
+- Warning: amber banner on every screen.
+- Critical: whole screen border and voltage figure flash red, backlight forced to full and auto-dim suspended.
 
 **Refresh and backlight**
 
@@ -182,7 +182,7 @@ src/
   config.h        pins, defaults, timing constants
   sensor.*        INA226 init, calibration, reads, error recovery
   stats.*         coulomb counting, peaks, averages, SoC, time remaining
-  alarm.*         filtered voltage, thresholds, hysteresis, LED
+  alarm.*         filtered voltage, thresholds, hysteresis
   cell.*          monitor cell ADC, low-cell sleep
   settings.*      NVS load/save, presets
   logger.*        LittleFS CSV, serial commands
@@ -195,12 +195,12 @@ Keep measurement and statistics free of display code so they can be unit-tested 
 
 Build in this order, each milestone working on the hardware before the next starts.
 
-1. **Bring-up:** display test pattern with the board's pins, backlight PWM and its polarity confirmed, both buttons and LED tested.
+1. **Bring-up:** display test pattern with the board's pins, backlight PWM and its polarity confirmed, both buttons tested.
 2. **Sensor:** INA226 configured and calibrated; raw V, A, W on screen; I²C error recovery.
 3. **Statistics:** mAh, Wh, peak, min/max V, average, uptime; host unit tests for the maths.
 4. **Main and Stats screens** with button navigation and session reset.
 5. **Graph screen** with scrolling V and A traces and selectable window.
-6. **Alarm:** filtered voltage, two levels, hysteresis, LED and on-screen indication.
+6. **Alarm:** filtered voltage, two levels, hysteresis and on-screen indication.
 7. **Settings:** menu, NVS storage, presets; SoC and time remaining.
 8. **Monitor cell:** voltage icon, low-cell save and deep sleep.
 9. **Logging:** LittleFS CSV, session resume, serial export.
@@ -227,8 +227,9 @@ The firmware is done when every check below passes on the built unit.
 Resolve these during bring-up; none blocks starting.
 
 - [ ] Backlight polarity on GPIO32 (LEDK): is low = on?
-- [ ] Does the board's JST socket include a USB charger, and is its polarity marked correctly against the cell's leads?
+- [x] Does the board's JST socket include a USB charger? Yes, confirmed from the product photo.
+- [ ] Is the JST socket's polarity (+/− on the silkscreen) correct against the cell's leads? Check with a meter before plugging in.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
-- [ ] Final GPIO for the panel button and LED once the enclosure layout is known.
+- [ ] Final GPIO for the panel button once the enclosure layout is known.
 - [ ] Screen orientation (USB end left or right) to suit how the box sits in use.

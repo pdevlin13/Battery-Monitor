@@ -10,7 +10,6 @@
 namespace power {
 
 void releaseSleepHolds() {
-  gpio_hold_dis((gpio_num_t)PIN_ALARM_LED);
   gpio_hold_dis((gpio_num_t)PIN_BACKLIGHT);
   gpio_deep_sleep_hold_dis();
   rtc_gpio_deinit((gpio_num_t)PIN_BUTTON_A);   // back to a normal GPIO
@@ -35,9 +34,7 @@ float readCellVolts(float gain) {
 void deepSleep() {
   ui::sleepDisplay();   // backlight off and panel into sleep mode
 
-  // Pins float in deep sleep: hold the LED and backlight off.
-  digitalWrite(PIN_ALARM_LED, LOW);
-  gpio_hold_en((gpio_num_t)PIN_ALARM_LED);
+  // Pins float in deep sleep: hold the backlight off.
   gpio_hold_en((gpio_num_t)PIN_BACKLIGHT);
   gpio_deep_sleep_hold_en();
 

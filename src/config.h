@@ -10,7 +10,6 @@ constexpr int PIN_I2C_SDA     = 21;
 constexpr int PIN_I2C_SCL     = 22;
 constexpr int PIN_BUTTON_A    = 33;  // panel button, internal pull-up, active low
 constexpr int PIN_BUTTON_B    = 0;   // BOOT button, active low. Never drive.
-constexpr int PIN_ALARM_LED   = 25;  // 1k to GND, active high
 constexpr int PIN_CELL_SENSE  = 34;  // ADC1, 100k/100k divider from cell +
 
 // ---------------- Backlight ----------------

@@ -15,7 +15,7 @@ bool wokeFromSleep();   // true after a low-cell (or 'sleep' test) deep sleep
 // 100k/100k divider and the cell calibration gain.
 float readCellVolts(float gain);
 
-// Display and LED off (held through sleep), wake on button A, sleep.
+// Display off (backlight held off through sleep), wake on button A, sleep.
 // Does not return.
 [[noreturn]] void deepSleep();
 

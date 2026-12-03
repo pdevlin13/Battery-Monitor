@@ -18,7 +18,8 @@ Record results in the table at the end and fix confirmed values in
 | Orientation | look at the box as it sits in use | Text reads the right way up | If not: `rot`, then set `SCREEN_ROTATION` |
 | Backlight polarity | B short, three presses | 25 / 50 / 100 % get brighter | If dimmer: `pol`, then set `BL_ACTIVE_LOW` |
 | Buttons | A short, A long, B short, B long | Screen changes, Graph window, backlight, Settings | |
-| LED | `led on`, `led off`, `led auto` | LED follows | |
+| Cell icon on USB | No cell fitted, `cell` | Icon shows "USB" | The board's charger may hold the cell pin near 4.2 V with no cell, so it shows a full cell instead. Harmless; note it |
+| Charging | Cell fitted, switch on, USB in | Board's charge LED on, `cell` voltage rising | |
 | I²C | `i2c` | `0x40 (INA226)` | |
 | Logging | `list` | `# logs: 0 sessions ...` (first boot formats: a few s) | |
 
@@ -41,7 +42,7 @@ Do these in order; each is saved straight away.
 | Charge counting | `reset`, constant load (e.g. 2.00 A) for 1 h, `stats` | mAh within ±2 % of A × h |
 | Alarm, slow | Lower PSU 12.6 → 12.3 V and hold | Warning 5 s after the 10 s average passes 12.4 V (~10–15 s); clears only above 12.5 V |
 | Alarm, TX | PSU 12.6 V, pulse 6 A (2 s on / 3 s off) for 2 min | No warning |
-| Alarm, critical | Down to 11.9 V | Red flash, LED 4 Hz, backlight full |
+| Alarm, critical | Down to 11.9 V | Red border and V figure flash, backlight full |
 | Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
 | Resume | Run 3 min, `stats`, power off, on, press A | Totals back to within 60 s |
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V |

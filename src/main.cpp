@@ -3,7 +3,7 @@
 // Screens: Main, Graph, Stats, Diagnostics (Milestones 4-5).
 //   A short = next screen          A long on Stats = reset session (confirm)
 //                                  A long on Graph = window 2/10/30 min
-// Low-voltage alarm (Milestone 6): banner, red flash, LED, backlight.
+// Low-voltage alarm (Milestone 6): banner, red flash, backlight (display only).
 //   B short = backlight 25/50/100  B long = Settings (Milestone 7)
 // Settings live in NVS and are applied at boot. Calibration from the menu
 // or serial (calA, calV, zero, ...) is saved straight away.
@@ -46,8 +46,6 @@ static Alarm battAlarm({DEFAULT_WARN_V, DEFAULT_CRIT_V, ALARM_HYSTERESIS_V, ALAR
                        ALARM_FILTER_S);
 static int8_t alarmOverride = -1;        // bring-up: force a level; -1 = real alarm
 
-enum class LedMode { Auto, Off, On };    // Auto = follows the alarm
-static LedMode ledMode = LedMode::Auto;
 
 // 1 s averages, for calibrating against a multimeter.
 static struct {
@@ -134,22 +132,6 @@ static void i2cScan() {
 
 static AlarmLevel alarmLevel() {
   return alarmOverride >= 0 ? (AlarmLevel)alarmOverride : battAlarm.level();
-}
-
-// Warning: 1 Hz slow flash. Critical: 4 Hz fast flash.
-static void ledUpdate(uint32_t now) {
-  bool on = false;
-  switch (ledMode) {
-    case LedMode::On:  on = true; break;
-    case LedMode::Off: on = false; break;
-    case LedMode::Auto:
-      switch (alarmLevel()) {
-        case AlarmLevel::Warn: on = (now / 500) % 2; break;
-        case AlarmLevel::Crit: on = (now / 125) % 2; break;
-        default:               on = false; break;
-      }
-  }
-  digitalWrite(PIN_ALARM_LED, on);
 }
 
 // Critical forces the backlight to full and suspends auto-dim.
@@ -310,7 +292,7 @@ static void printHelp() {
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Buttons:     a, along, b, blong (same as pressing them)\n"
     "Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)\n"
-    "Bring-up:    pol, inv, rot, pattern, dim, led on|off|auto, i2c, reinit");
+    "Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit");
 }
 
 // calA/calV scale the gain so the last 1 s average matches the meter.
@@ -419,12 +401,6 @@ static void handleCommand(String cmd) {
     backlight::setAutoDim(settings.autoDim);
     saveSettings();
     Serial.printf("auto-dim %s\n", settings.autoDim ? "on" : "off");
-  } else if (cmd == "led on") {
-    ledMode = LedMode::On;
-  } else if (cmd == "led off") {
-    ledMode = LedMode::Off;
-  } else if (cmd == "led auto") {
-    ledMode = LedMode::Auto;
   } else if (cmd == "alarm") {
     const AlarmConfig& c = battAlarm.config();
     Serial.printf("alarm level %d%s, filtered %.3f V, warn %.2f V, crit %.2f V, hyst %.2f V, hold %lu ms\n",
@@ -482,11 +458,9 @@ void setup() {
   // Don't include WiFi.h or call btStop(): either links a full radio
   // stack (~580 KB of flash) just to turn off something that was never on.
 
-  power::releaseSleepHolds();   // before touching the LED or backlight pins
+  power::releaseSleepHolds();   // before touching the backlight pin
   Serial.setTxBufferSize(2048);   // room for log dumps without blocking
   Serial.begin(115200);
-  pinMode(PIN_ALARM_LED, OUTPUT);
-  digitalWrite(PIN_ALARM_LED, LOW);
   analogSetPinAttenuation(PIN_CELL_SENSE, ADC_11db);
 
   ui::begin();
@@ -543,7 +517,6 @@ void loop() {
   btnA.tick();
   btnB.tick();
   pollSerial();
-  ledUpdate(now);
   doAction(ui::tick(now));   // the Resume prompt's default when it times out
 
   Reading r;
