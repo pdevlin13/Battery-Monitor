@@ -168,3 +168,7 @@ test/               host unit tests
 tools/              download.py, plot.py, screenshot renderer
 docs/               field-test checklist, README images
 ```
+
+## Licence
+
+MIT: see [LICENSE](LICENSE). Use it, change it, build your own.
