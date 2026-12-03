@@ -1,0 +1,170 @@
+# Inline Battery Monitor
+
+ESP32 firmware for a small inline battery monitor. It sits between a 12 V battery and a portable HF transceiver (up to 30 W) on SOTA activations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
+
+<p>
+  <img src="docs/images/main_transmit.png" width="320" alt="Main screen while transmitting: 12.71 V, 7.84 A, 99.6 W, 3 h 19 m left, 88 %">
+  <img src="docs/images/graph_ssb_10min.png" width="320" alt="Graph screen: 10 minutes of voltage and current during SSB operation">
+</p>
+<p>
+  <img src="docs/images/stats.png" width="320" alt="Stats screen: mAh, Wh, average and peak current, min and max voltage, session time">
+  <img src="docs/images/alarm_warning_main.png" width="320" alt="Main screen with the amber low-voltage warning banner">
+</p>
+
+*These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
+
+> **Status:** milestones 1–9 are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
+
+## Features
+
+- **Live readings:** volts (2 decimals), amps (2 decimals below 10 A) and watts (1 decimal), updated 4 times a second.
+- **Session statistics:** mAh and Wh used, peak current, min and max voltage, average current and session time, all resettable.
+- **State of charge** from coulomb counting against your battery's capacity and starting charge. It doesn't use voltage, because LiFePO4 is too flat for that.
+- **Time remaining** from the remaining capacity and a 3-minute moving average of current, so bursty SSB and CW don't make it jump about.
+- **Graphs:** scrolling voltage and current over 2, 10 or 30 minutes.
+- **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
+- **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
+- **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
+- **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it with the scripts in `tools/`.
+- **Calibration from the menu or over serial** against a multimeter, with no recompiling.
+- **Radio friendly:** Wi-Fi and Bluetooth are never switched on. I²C runs at 100 kHz and recovers from errors, in case RF upsets the bus. The firmware never switches the radio's supply.
+
+## Hardware
+
+| Part | Notes |
+| --- | --- |
+| diymore ESP32 board HW-656 | ESP32-WROOM-32 with a 1.9" 170×320 ST7789 IPS display, CH340C USB and a Li-ion charger on its JST socket |
+| INA226 breakout | Onboard 0.1 Ω shunt removed; IN+/IN− wired to the external shunt |
+| Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A |
+| Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
+| 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
+| 12 mm push button | Button A; the board's BOOT button is button B |
+| Anderson Powerpole 30 A | Battery in, radio out, on flying leads with ferrites, 2.5 mm² wire |
+| Diecast aluminium box | About 112 × 60 × 31 mm, with a display window |
+
+Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak.
+
+### Pins
+
+| Function | GPIO |
+| --- | --- |
+| Display MOSI / SCLK / CS / DC / RST | 23 / 18 / 15 / 2 / 4 (fixed by the board) |
+| Display backlight (PWM) | 32 |
+| INA226 SDA / SCL | 21 / 22 |
+| Button A (panel) / Button B (BOOT) | 33 / 0 |
+| Monitor cell sense (100 k / 100 k divider) | 34 |
+
+### Wiring
+
+1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative lead goes straight through.
+2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to IN−, so it reads the voltage the radio sees.
+3. The INA226 runs from the board's 3.3 V. INA226 GND, ESP32 GND and battery negative are all joined.
+
+[CLAUDE.md](CLAUDE.md) is the full design brief: requirements, measurement maths, alarm logic, the acceptance tests and the open questions for bring-up.
+
+## Building
+
+You need [PlatformIO](https://platformio.org/), either in VS Code or the command line.
+
+```sh
+pio run -e esp32dev               # build
+pio run -e esp32dev -t upload     # flash
+pio device monitor                # serial console, 115200 baud; type 'help'
+```
+
+The first boot formats the log storage, which takes a few seconds.
+
+## Using it
+
+| Button | Short press | Long press (1 s) |
+| --- | --- | --- |
+| A (panel) | Next screen: Main → Graph → Stats → Diagnostics | Stats: reset the session (asks to confirm). Graph: change the window |
+| B (BOOT) | Backlight 25 / 50 / 100 % | Open Settings |
+
+In Settings, A moves to the next item, B steps the value up, long A steps it down, and long B saves and exits. The items are capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, shunt, current and voltage gain, zero current, backlight, auto-dim and graph window.
+
+<p>
+  <img src="docs/images/settings_shunt.png" width="320" alt="Settings menu with the shunt value selected">
+  <img src="docs/images/resume_prompt.png" width="320" alt="Power-up prompt to resume the saved session">
+</p>
+
+### Calibration
+
+Calibrate with a bench supply, a load and a multimeter:
+
+1. `zero` with no load connected.
+2. `calV <meter volts>` at about 13 V.
+3. `calA <meter amps>` at about 5 A.
+4. `calCell <meter volts>` across the monitor cell.
+
+Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
+
+### Serial commands
+
+```
+Readings:    watch (1 s averages on/off), ina (registers + counters)
+Session:     stats, reset, save (to NVS and flash now)
+Logs:        list, dump <n> (CSV; current if no n), clear (all but current)
+Settings:    settings (show), defaults (restore and save)
+Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)
+Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,
+             shunt <ohm>, gain <x>, vgain <x>, cal (show)
+Buttons:     a, along, b, blong (same as pressing them)
+Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
+Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
+```
+
+## Getting the logs off
+
+Each session is a CSV with a row every 10 s:
+
+```
+t_s,V,A,W,mAh,alarm
+3610,13.283,0.421,5.60,312.4,0
+```
+
+V, A and W are 10 s averages. The alarm column is 0 for none, 1 for warning and 2 for critical. The scripts need Python with `pyserial` and `matplotlib`.
+
+```sh
+python tools/download.py COM5            # new sessions into ./logs (Linux: /dev/ttyUSB0)
+python tools/download.py COM5 --clear    # then delete all but the current session
+python tools/plot.py logs/session_0012.csv --title "My summit, 20 m CW"
+```
+
+The download script opens the port without toggling DTR or RTS, so it doesn't reset the board, and the session keeps counting while you download. `plot.py` draws voltage, with the alarm thresholds and alarm periods marked, above current, and prints a summary for a write-up.
+
+## Tests
+
+The measurement, statistics, alarm, settings, cell and log code has no Arduino dependencies, so it's unit-tested on the PC. You need a host C++ compiler, such as MinGW-w64 on Windows.
+
+```sh
+pio test -e native
+```
+
+### Screenshots
+
+`env:screens` builds the real screen code against a stand-in display that uses TFT_eSPI's own fonts, and writes PNG files:
+
+```sh
+pio run -e esp32dev                                    # once, to fetch the fonts
+pio run -e screens && .pio/build/screens/program docs/screens
+```
+
+## Layout
+
+```
+src/
+  main.cpp          setup, loop, serial commands
+  config.h          pins, defaults, timing
+  sensor.*          INA226 driver, calibration, I²C recovery
+  stats.*           coulomb counting, averages, SoC, time remaining
+  graph_data.*      graph history for the three windows
+  alarm.*           filtered voltage, thresholds, hysteresis
+  cell.*, power.*   monitor cell and deep sleep
+  settings*.*       settings, presets, NVS storage
+  logfmt.*, logger.*  CSV format and LittleFS logging
+  ui/               screens, widgets, backlight
+test/               host unit tests
+tools/              download.py, plot.py, screenshot renderer
+docs/               field-test checklist, README images
+```
