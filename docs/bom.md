@@ -1,0 +1,31 @@
+# Bill of materials
+
+Everything needed to build one monitor, about **£60** in parts (Dec 2026, UK). Prices are rough estimates: check suppliers before ordering.
+
+Not included: the inline fuse on the battery lead. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused near the battery.
+
+## Parts
+
+| Item | Specification / example part | Qty | Est. £ each | Notes |
+| --- | --- | --- | --- | --- |
+| Microcontroller + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C) with 1.9" 170×320 ST7789 IPS display | 1 | 16.98 | DevKit V1 pinout. Charges a Li-ion cell on its JST socket from USB |
+| Current/voltage monitor | INA226 breakout module (I²C, 36 V bus rating) | 1 | 5.69 | Remove the module's onboard 0.1 Ω (R100) shunt and wire IN+/IN− to the external shunt |
+| Current shunt | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 (CPC RE10136) | 2 | 0.27 | Fitted in parallel = 5 mΩ, 2 W. 50 mV at 10 A; INA226 full scale about 16 A |
+| Sense filter | 2 × 10 Ω resistors (matched pair) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
+| Monitor power cell | 3.7 V Li-ion cell, preferably protected | 1 | – | Builder's own; not costed. Powers the monitor independently of the radio battery |
+| JST lead | 2-pin JST lead to match the board's battery socket (PH 2.0 mm is common) | 1 | 1.00 | Only if the cell's lead doesn't fit. Check polarity with a meter before plugging in |
+| Monitor on/off switch | Miniature toggle switch, 1 A | 1 | 1.50 | In the cell's positive lead. Switches the monitor only, never the radio path |
+| Push button | 12 mm momentary panel push button | 1 | 1.50 | Button A. The board's BOOT button is button B |
+| Main current connectors | Anderson Powerpole 30 A housing + contact | 4 | 1.00 | One red/black pair in (battery), one pair out (radio) |
+| Main current wiring | 2.5 mm² (14 AWG) silicone wire, red + black | 2 m | 2.00 | Wire straight to the shunt pads; don't run 10 A along stripboard tracks |
+| RF suppression | Snap-on ferrite, mix 31 | 2 | 3.00 | One on each lead pair where it leaves the case |
+| Enclosure | 3D-printed PETG case with printed strain relief for the leads | 1 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
+| Enclosure lining | Copper foil tape, conductive adhesive, about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point |
+| Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
+| Circuit board | Stripboard, or a custom 2-layer PCB (2 oz copper) | 1 | 4.00 | Keep the shunt path short |
+| Sundries | Hook-up wire, heatshrink, M3 standoffs and screws, header pins | 1 | 4.00 | |
+| Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | Protects the screen in a rucksack |
+
+Core parts: about £60. With the optional display window: about £62.
+
+Wiring, pin map and the input filter in detail: see [CLAUDE.md](../CLAUDE.md).
