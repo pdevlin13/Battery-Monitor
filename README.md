@@ -40,7 +40,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
 | 12 mm push button | Button A; the board's BOOT button is button B |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with ferrites, 2.5 mm² wire |
-| Diecast aluminium box | About 112 × 60 × 31 mm, with a display window |
+| 3D-printed PETG case | Display window; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
 
 Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak.
 

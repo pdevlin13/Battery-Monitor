@@ -20,7 +20,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
-| Enclosure | Diecast aluminium, approx. 112×60×31 mm | RF screening; display window |
+| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window. Size to be optimised once the hardware is in hand. Diecast aluminium (approx. 112×60×31 mm) is the fallback if RF tests fail |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, ferrites on both flying leads where they leave the case |
 
 The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round.
@@ -51,6 +51,7 @@ Wiring essentials:
 2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
 3. INA226 VCC from the board's 3.3 V; INA226 GND, ESP32 GND and main battery negative all joined.
 4. Input filter on IN+/IN− per the INA226 datasheet: a 10 Ω resistor in series with each input and a 100 nF ceramic capacitor across IN+ to IN−, on the INA226 side of the resistors and close to its pins. The value isn't critical: 100 nF to 1 µF works (corner about 80 kHz down to 8 kHz). Use ceramic (X7R or C0G): it works well at RF, and the voltage across it reverses when the battery is being charged, which rules out polarised electrolytic and tantalum parts. The capacitor alone does almost nothing, because the 5 mΩ shunt drives it from almost no source resistance. Keep both resistors 10 Ω or less. Use two of the same type, picked as a close pair on a meter, and mount them side by side so they stay at the same temperature. Any mismatch only adds a small steady offset, which `zero` removes, so 5 % parts are fine. Redo `zero` after fitting the filter, and `calA` takes out any small gain error.
+5. Enclosure lining: bond the copper foil to the common ground (main battery negative / ESP32 GND) at one point with a short wire, and overlap the strips so the joins conduct (the adhesive on most foil tape doesn't). Cover all of it with Kapton so nothing on the boards, the shunt or the Powerpole leads can touch it, paying particular attention to cut edges around the display window, button and lead exits.
 
 ## Functional requirements
 
@@ -232,4 +233,5 @@ Resolve these during bring-up; none blocks starting.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
 - [ ] Final GPIO for the panel button once the enclosure layout is known.
+- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits).
 - [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
