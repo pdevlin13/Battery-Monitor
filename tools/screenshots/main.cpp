@@ -215,8 +215,8 @@ int main(int argc, char** argv) {
   });
   shot("menu_choosing_battery", [] {
     Settings live = defaultSettings();
-    const char* names[] = {"LiFePO4 6A", "Bioenno 3A", "Li-ion 3S", "Yuasa 7Ah"};
-    const uint32_t caps[] = {6000, 3000, 2600, 7000};
+    const char* names[] = {"LiFePO4 6A", "Bioenno 3A", "LiPo 2200", "Yuasa 7Ah"};
+    const uint32_t caps[] = {6000, 3000, 2200, 7000};
     for (int i = 0; i < NUM_BATTERIES; i++) {
       snprintf(live.bat[i].name, BATTERY_NAME_LEN, "%s", names[i]);
       live.bat[i].capacityMah = caps[i];
