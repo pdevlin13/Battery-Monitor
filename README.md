@@ -13,7 +13,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9 and 11 (single-button controls) are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
+> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
 
 > **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
 
@@ -21,7 +21,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 - **Live readings:** volts (2 decimals), amps (2 decimals below 10 A) and watts (1 decimal), updated 4 times a second.
 - **Session statistics:** mAh and Wh used, peak current, min and max voltage, average current and session time, all resettable.
-- **Four battery profiles:** each has its own name, capacity, chemistry and alarm voltages. Pick Bat 1 to Bat 4 from the menu in the field; the monitor remembers the last one.
+- **Four battery profiles:** each has its own name, capacity, chemistry and alarm voltages. Pick Bat 1 to Bat 4 from the menu in the field; the monitor remembers the last one. Presets for LiFePO4 4S, Li-ion 3S, LiPo 3S and SLA.
 - **State of charge** from coulomb counting against your battery's capacity and starting charge. It doesn't use voltage, because LiFePO4 is too flat for that.
 - **Time remaining** from the remaining capacity and a 3-minute moving average of current, so bursty SSB and CW don't make it jump about.
 - **Graphs:** scrolling voltage and current over 2, 10 or 30 minutes.
@@ -29,7 +29,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it with the scripts in `tools/`.
-- **Desktop configuration:** a small Windows program reads the settings over USB, lets you edit them, saves them to a file and writes them back.
+- **Desktop configuration:** a small Python program reads the settings over USB, lets you edit them, saves them to a file and writes them back.
 - **Calibration over serial** against a multimeter, with no recompiling.
 - **Radio friendly:** Wi-Fi and Bluetooth are never switched on. I²C runs at 100 kHz and recovers from errors, in case RF upsets the bus. The firmware never switches the radio's supply.
 
@@ -80,6 +80,14 @@ pio device monitor                # serial console, 115200 baud; type 'help'
 
 The first boot formats the log storage, which takes a few seconds.
 
+The PC tools need Python 3 with two packages:
+
+```sh
+pip install pyserial matplotlib
+```
+
+`pyserial` is for talking to the monitor and `matplotlib` for `plot.py`. The desktop configuration window uses Tkinter, which comes with Python on Windows; on Linux it's usually a separate package (`python3-tk`). The tools have been tried on Windows only.
+
 ## Using it
 
 Everything is done with the board's BOOT button: a single press, a double press, or a long press (1 s). A single press only counts once the double-press window (about 0.35 s) has passed.
@@ -94,14 +102,29 @@ Everything is done with the board's BOOT button: a single press, a double press,
 
 The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
 
-**Choosing a battery:** the first menu item picks Bat 1 to Bat 4. While you step through them, the rows below show that battery's capacity and alarms. Saving a different battery starts a new session, because the charge used so far belongs to the old one; the last session is still in the log. The choice is remembered across power cycles.
-
-At power-up, if there's a saved session, you get 5 s to choose Resume or New. The default is New, or Resume if the monitor last went to sleep on a flat cell. After a low-cell sleep, charge the cell and switch the monitor off and on.
-
 <p>
   <img src="docs/images/menu_choosing_battery.png" width="320" alt="Menu choosing battery 2, Bioenno 3A, with its 3000 mAh capacity shown below">
   <img src="docs/images/resume_prompt.png" width="320" alt="Power-up prompt to resume the saved session, with New highlighted">
 </p>
+
+### Batteries and chemistries
+
+**Choosing a battery:** the first menu item picks Bat 1 to Bat 4. While you step through them, the rows below show that battery's capacity and alarms. Saving a different battery starts a new session, because the charge used so far belongs to the old one; the last session is still in the log. The choice is remembered across power cycles.
+
+Choosing a chemistry loads its alarm voltages, which you can then adjust: in 0.1 V steps on the monitor, or to any value from 8 to 15 V with the desktop tool.
+
+| Chemistry | Warning | Critical | Per cell |
+| --- | --- | --- | --- |
+| LiFePO4 4S (default) | 12.4 V | 12.0 V | 3.10 / 3.00 V |
+| Li-ion 3S | 10.8 V | 10.2 V | 3.60 / 3.40 V |
+| LiPo 3S | 10.8 V | 10.5 V | 3.60 / 3.50 V |
+| SLA 12 V | 12.0 V | 11.7 V | about 50 % / 20 % left |
+
+The alarm judges a 10 s average, so these are voltages under a light receive load. LiPo stops higher than Li-ion because pouch packs swell if they're run lower. A full 3S pack is only 12.6 V, so check how low your radio will run before relying on the critical level. State of charge doesn't depend on the chemistry: it comes from counting charge against the capacity.
+
+### Power-up
+
+At power-up, if there's a saved session, you get 5 s to choose Resume or New. The default is New, or Resume if the monitor last went to sleep on a flat cell. After a low-cell sleep, charge the cell and switch the monitor off and on.
 
 ### Calibration
 
@@ -114,9 +137,18 @@ Calibrate with a bench supply, a load and a multimeter:
 
 Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
 
+### In the field
+
+1. At home, set up the batteries you own with the desktop tool: names, capacities, chemistries.
+2. Charge the monitor's cell from USB.
+3. On the summit, connect battery → monitor → radio and switch the monitor on. If it offers to resume the last session, let it start New (the default).
+4. If it's not the battery you used last, double press to open the menu, long press on Battery, single press to step to the right one, and long press to save.
+5. Operate. Press to move between Main, Graph and Stats.
+6. At home, download the session with `tools/download.py` and graph it with `tools/plot.py`.
+
 ### Desktop configuration
 
-`tools/config_gui.py` sets up the monitor from a PC, which is easier than the button for naming batteries and typing in exact values. It needs Python with `pyserial` (Tkinter comes with Python on Windows).
+`tools/config_gui.py` sets up the monitor from a PC, which is easier than the button for naming batteries and typing in exact values.
 
 ```sh
 python tools/config_gui.py
@@ -144,6 +176,8 @@ Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
 Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
 ```
 
+Type `help` for the list on the monitor itself.
+
 `config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 
 ## Getting the logs off
@@ -155,7 +189,7 @@ t_s,V,A,W,mAh,alarm
 3610,13.283,0.421,5.60,312.4,0
 ```
 
-V, A and W are 10 s averages. The alarm column is 0 for none, 1 for warning and 2 for critical. The scripts need Python with `pyserial` and `matplotlib`.
+V, A and W are 10 s averages, empty if there were no readings. The alarm column is 0 for none, 1 for warning and 2 for critical.
 
 ```sh
 python tools/download.py COM5            # new sessions into ./logs (Linux: /dev/ttyUSB0)
@@ -205,8 +239,13 @@ src/
   logfmt.*, logger.*  CSV format and LittleFS logging
   ui/               screens, widgets, backlight
 test/               host unit tests
-tools/              config_gui.py, download.py, plot.py, monitor_link.py
-                    (shared serial code), screenshot renderer
+tools/
+  config_gui.py     desktop configuration window
+  download.py       copy session logs off the monitor
+  plot.py           graph a session for a write-up
+  monitor_link.py   serial code shared by the tools
+  test_monitor_link.py  tests the tools against a simulated monitor
+  screenshots/      renders the screens to PNG on the PC
 docs/               bill of materials, field-test checklist, README images
 ```
 
