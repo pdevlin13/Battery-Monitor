@@ -56,6 +56,8 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 
 ### Wiring
 
+First remove the INA226 module's onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. See [CLAUDE.md](CLAUDE.md) for how.
+
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative lead goes straight through.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to IN−, so it reads the voltage the radio sees.
 3. The INA226 runs from the board's 3.3 V. INA226 GND, ESP32 GND and battery negative are all joined.
