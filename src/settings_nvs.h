@@ -9,6 +9,7 @@
 struct SessionRecord {
   uint32_t      id;         // log file number (sNNNN.csv)
   float         startPct;   // start charge the SoC is counted from
+  bool          flatSleep;  // saved just before a low-cell sleep: offer Resume by default
   SessionTotals totals;
 };
 

@@ -8,8 +8,8 @@
 constexpr int PIN_BACKLIGHT   = 32;  // LEDK, PWM. Polarity: see BL_ACTIVE_LOW
 constexpr int PIN_I2C_SDA     = 21;
 constexpr int PIN_I2C_SCL     = 22;
-constexpr int PIN_BUTTON_A    = 33;  // panel button, internal pull-up, active low
-constexpr int PIN_BUTTON_B    = 0;   // BOOT button, active low. Never drive.
+constexpr int PIN_BUTTON      = 0;   // BOOT button, the only control. Active low; never drive
+                                     // (held at power-up = download mode). GPIO33 is free.
 constexpr int PIN_CELL_SENSE  = 34;  // ADC1, 100k/100k divider from cell +
 
 // ---------------- Backlight ----------------
@@ -27,7 +27,7 @@ constexpr uint32_t BL_AUTODIM_MS   = 60000;
 // ---------------- Display ----------------
 // OPEN QUESTION: USB end left or right. 1 or 3 (landscape); 'rot' toggles.
 constexpr uint8_t  SCREEN_ROTATION = 1;
-constexpr uint32_t CONFIRM_TIMEOUT_MS = 5000;  // reset-session confirm
+constexpr uint32_t MENU_TIMEOUT_MS = 10000;    // no press: menu closes, Main returns
 constexpr uint32_t TOAST_MS        = 1500;
 constexpr uint8_t  DEFAULT_GRAPH_WINDOW = 0;   // 0 = 2 min, 1 = 10 min, 2 = 30 min
 
@@ -66,6 +66,7 @@ constexpr uint32_t NVS_SAVE_MS        = 60000;  // session totals and log rows
 constexpr uint32_t RESUME_PROMPT_MS   = 5000;   // "Resume / New session" at power-up
 constexpr uint32_t LOG_INTERVAL_MS    = 10000;
 constexpr uint32_t BUTTON_LONG_MS     = 1000;
+constexpr uint32_t BUTTON_DOUBLE_MS   = 350;    // double-press window; a single waits this long
 constexpr uint32_t WDT_TIMEOUT_S      = 5;
 
 // ---------------- Alarm defaults (LiFePO4 4S) ----------------

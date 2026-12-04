@@ -1,14 +1,13 @@
 // Inline battery monitor: setup, main loop and serial commands.
 //
-// Screens: Main, Graph, Stats, Diagnostics (Milestones 4-5).
-//   A short = next screen          A long on Stats = reset session (confirm)
-//                                  A long on Graph = window 2/10/30 min
+// Screens: Main, Graph, Stats, Diagnostics. One button, the BOOT button
+// (Milestone 11): single press = next screen, double press = menu; the
+// menu, editing and the power-up prompt are described in controls.h.
 // Low-voltage alarm (Milestone 6): banner, red flash, backlight (display only).
-//   B short = backlight 25/50/100  B long = Settings (Milestone 7)
-// Settings live in NVS and are applied at boot. Calibration from the menu
-// or serial (calA, calV, zero, ...) is saved straight away.
+// Settings live in NVS and are applied at boot. Calibration is by serial
+// (calA, calV, zero, ...) and is saved straight away.
 // Session (Milestone 9): totals saved to NVS every 60 s, on reset, on
-// leaving Settings and before sleep; "Resume / New" offered at power-up.
+// leaving the menu and before sleep; "Resume / New" offered at power-up.
 // A CSV row every 10 s to LittleFS; serial list, dump <n>, clear.
 // Bring-up toggles (backlight polarity, rotation, inversion, test pattern)
 // are serial commands; type 'help'.
@@ -33,8 +32,7 @@
 #include "ui/backlight.h"
 #include "ui/ui.h"
 
-static OneButton btnA(PIN_BUTTON_A, true, true);
-static OneButton btnB(PIN_BUTTON_B, true, true);
+static OneButton button(PIN_BUTTON, true, true);
 
 static Reading latest = {};
 static Stats   session(STATS_EMA_TAU_S, STATS_MAX_GAP_S);
@@ -62,9 +60,11 @@ static SessionRecord saved = {};   // from NVS at power-up
 static bool     sessionLive = false;
 static uint32_t sessionId = 0;
 
-static void saveSession() {
+// flatSleep: about to sleep on a flat cell, so the next power-up offers
+// Resume by default. Every ordinary save clears it.
+static void saveSession(bool flatSleep = false) {
   if (!sessionLive) return;
-  SessionRecord r = {sessionId, (float)settings.startPct, session.totals()};
+  SessionRecord r = {sessionId, (float)settings.startPct, flatSleep, session.totals()};
   if (!settings_nvs::saveSession(r)) Serial.println("session: NVS save FAILED");
   logger::flush();
 }
@@ -94,7 +94,7 @@ static uint32_t sleepAt = 0;   // non-zero: deep sleep at this millis()
 
 static void startSleep(uint32_t now, const char* why) {
   if (sleepAt) return;
-  saveSession();   // again just before sleeping, in loop()
+  saveSession(true);   // again just before sleeping, in loop()
   ui::showMessage("Monitor cell flat", why);   // shown by the next 4 Hz redraw
   sleepAt = now + CELL_SLEEP_MSG_MS;
   if (!sleepAt) sleepAt = 1;
@@ -113,7 +113,7 @@ static void cellUpdate(uint32_t now) {
                 after == CellState::Usb ? "absent (USB)" : after == CellState::Ok ? "ok"
                 : after == CellState::Low ? "LOW" : "FLAT", cellMon.volts());
   if (after == CellState::Low) ui::toast("Monitor cell low");
-  if (after == CellState::Flat) startSleep(now, "Saved. Sleeping: charge cell");
+  if (after == CellState::Flat) startSleep(now, "Saved. Charge, then switch off/on");
 }
 
 static void i2cScan() {
@@ -180,55 +180,49 @@ static void syncCalibration() {
 static void printSettings() {
   char b[24];
   for (int i = 0; i < menu::COUNT; i++) {
-    if (menu::isAction(i) && i != menu::Zero) continue;
+    if (menu::isAction(i)) continue;
     menu::format(settings, i, b, sizeof b);
     Serial.printf("  %-13s %s\n", menu::label(i), b);
   }
+  Serial.printf("  %-13s %.6f ohm, gain %.5f, vgain %.5f, zero %+.2f mA, cell gain %.4f\n",
+                "Calibration", settings.shuntOhm, settings.currentGain, settings.voltGain,
+                settings.zeroA * 1000.0f, settings.cellGain);
 }
 
-static void doAction(ui::Action a) {
-  char b[24];
+static void doAction(Action a) {
   switch (a) {
-    case ui::Action::ResetSession: resetSession(); break;
-    case ui::Action::OpenSettings: ui::openSettings(settings); break;
-    case ui::Action::SaveSettings:
-      settings = ui::settingsDraft();
-      validate(settings);
+    case Action::ResetSession: resetSession(); break;
+    case Action::SaveSetting: {
+      Settings d = ui::draft();
+      validate(d);
+      settings = d;
       applySettings();
       saveSettings();
-      saveSession();
-      ui::toast("Settings saved");
+      ui::toast("Saved");
       Serial.println("settings saved:");
       printSettings();
       break;
-    case ui::Action::ResumeSession:
+    }
+    case Action::PreviewBacklight:
+      backlight::setLevelIndex(ui::draft().backlightIndex);
+      break;
+    case Action::MenuClosed:
+      backlight::setLevelIndex(settings.backlightIndex);   // undo an unsaved preview
+      saveSession();
+      break;
+    case Action::ResumeSession:
       beginSession(true, 0);
       ui::toast("Session resumed");
       break;
-    case ui::Action::NewSession:
+    case Action::NewSession:
       beginSession(false, 0);
       ui::toast("New session");
-      break;
-    case ui::Action::ZeroCurrent:
-      sensor::startZero();
-      ui::toast("Zeroing: no load");
-      break;
-    case ui::Action::NextGraphWindow:
-      settings.graphWindow = (settings.graphWindow + 1) % GraphHistory::WINDOWS;
-      saveSettings();
-      snprintf(b, sizeof b, "Graph %u min", GraphHistory::WINDOW_MIN[settings.graphWindow]);
-      ui::toast(b);
-      break;
-    case ui::Action::NextBacklight:
-      backlight::cycleLevel();
-      settings.backlightIndex = backlight::levelIndex();
-      saveSettings();
-      snprintf(b, sizeof b, "Backlight %u%%", backlight::levelPct());
-      ui::toast(b);
       break;
     default: break;
   }
 }
+
+static void onPress(Press p) { doAction(ui::press(p, settings)); }
 
 static UiModel buildModel() {
   UiModel m;
@@ -249,6 +243,7 @@ static UiModel buildModel() {
   m.cellState    = cellMon.state();
   m.graph        = &graph.trace(settings.graphWindow);
   m.graphMinutes = GraphHistory::WINDOW_MIN[settings.graphWindow];
+  m.settings     = &settings;
   m.warnV        = settings.warnV;
   m.critV        = settings.critV;
   m.alarm        = alarmLevel();
@@ -286,11 +281,12 @@ static void printHelp() {
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
     "Session:     stats, reset, save (to NVS and flash now)\n"
     "Logs:        list, dump <n> (CSV; current if no n), clear (all but current)\n"
-    "Settings:    settings (show), defaults (restore and save)\n"
+    "Settings:    settings (show), defaults (restore and save),\n"
+    "             capacity <mAh>, start <percent>\n"
     "Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
-    "Buttons:     a, along, b, blong (same as pressing them)\n"
+    "Button:      press, double, hold (same as pressing it)\n"
     "Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)\n"
     "Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit");
 }
@@ -367,7 +363,7 @@ static void handleCommand(String cmd) {
     saveSettings();
     Serial.printf("cell gain %.4f saved\n", g);
   } else if (cmd == "sleep") {
-    startSleep(millis(), "Sleep test: press A to wake");
+    startSleep(millis(), "Sleep test: switch off/on to wake");
   } else if (cmd == "settings") {
     printSettings();
   } else if (cmd == "defaults") {
@@ -379,14 +375,23 @@ static void handleCommand(String cmd) {
     sensor::forceReinit(); Serial.printf("reinit: %s\n", sensor::ok() ? "ok" : "failed");
   } else if (cmd == "i2c") {
     i2cScan();
-  } else if (cmd == "a") {
-    doAction(ui::buttonA(false));
-  } else if (cmd == "along") {
-    doAction(ui::buttonA(true));
-  } else if (cmd == "b") {
-    doAction(ui::buttonB(false));
-  } else if (cmd == "blong") {
-    doAction(ui::buttonB(true));
+  } else if (cmd == "press") {
+    onPress(Press::Single);
+  } else if (cmd == "double") {
+    onPress(Press::Double);
+  } else if (cmd == "hold") {
+    onPress(Press::Long);
+  } else if (cmd.startsWith("capacity ") || cmd.startsWith("start ")) {
+    bool cap = cmd.startsWith("capacity ");
+    long v = cmd.substring(cmd.indexOf(' ') + 1).toInt();
+    Settings trial = settings;
+    if (cap) trial.capacityMah = (uint32_t)(v > 0 ? v : 0);
+    else trial.startPct = (uint8_t)(v > 0 && v <= 255 ? v : 0);
+    if (!validate(trial)) { Serial.println("out of range: capacity 100-100000 mAh, start 1-100 %"); return; }
+    settings = trial;
+    saveSettings();
+    saveSession();   // the start % is part of the session record
+    printSettings();
   } else if (cmd == "pol") {
     backlight::togglePolarity();
     Serial.printf("backlight %s\n", backlight::activeLow() ? "active-low" : "active-high");
@@ -470,20 +475,19 @@ void setup() {
   bool found = sensor::begin({settings.shuntOhm, settings.currentGain, settings.zeroA, settings.voltGain});
   applySettings();
 
-  btnA.setPressMs(BUTTON_LONG_MS);
-  btnB.setPressMs(BUTTON_LONG_MS);
-  btnA.attachClick([] { doAction(ui::buttonA(false)); });
-  btnA.attachLongPressStart([] { doAction(ui::buttonA(true)); });
-  btnB.attachClick([] { doAction(ui::buttonB(false)); });
-  btnB.attachLongPressStart([] { doAction(ui::buttonB(true)); });
+  button.setPressMs(BUTTON_LONG_MS);
+  button.setClickMs(BUTTON_DOUBLE_MS);
+  button.attachClick([] { onPress(Press::Single); });
+  button.attachDoubleClick([] { onPress(Press::Double); });
+  button.attachLongPressStart([] { onPress(Press::Long); });
 
   // Offer the saved session if it has anything in it. After a low-cell
-  // sleep the default is Resume: a press of A to look at a still-flat cell
+  // sleep the default is Resume: switching on to look at a still-flat cell
   // mustn't replace the saved session with an empty one.
   bool haveSaved = settings_nvs::loadSession(saved);
   if (!haveSaved) saved = {};
   if (haveSaved && saved.totals.readings > 0)
-    ui::resumePrompt(saved.totals, RESUME_PROMPT_MS, power::wokeFromSleep());
+    ui::resumePrompt(saved.totals, RESUME_PROMPT_MS, saved.flatSleep);
   else
     beginSession(false, 0);
 
@@ -501,7 +505,6 @@ static void zeroUpdate() {
   bool now = sensor::zeroing();
   if (was && !now) {
     syncCalibration();
-    ui::setDraftZero(settings.zeroA);   // so saving the menu doesn't undo it
     char b[24];
     snprintf(b, sizeof b, "Zero %+.1f mA", settings.zeroA * 1000.0f);
     ui::toast(b);
@@ -514,8 +517,7 @@ void loop() {
   uint32_t now = millis();
   esp_task_wdt_reset();
 
-  btnA.tick();
-  btnB.tick();
+  button.tick();
   pollSerial();
   doAction(ui::tick(now));   // the Resume prompt's default when it times out
 
@@ -532,7 +534,7 @@ void loop() {
   zeroUpdate();
   cellUpdate(now);
   if (sleepAt && (int32_t)(now - sleepAt) >= 0) {
-    saveSession();
+    saveSession(true);
     power::deepSleep();
   }
   logger::tick(now, session.totals().mAh, (int)alarmLevel());

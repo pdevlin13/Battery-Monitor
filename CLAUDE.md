@@ -39,7 +39,7 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | TFT backlight (LEDK) | 32 | PWM dimming. Polarity to confirm: LEDK suggests low = on |
 | INA226 SDA | 21 | Default I²C, 100 kHz |
 | INA226 SCL | 22 | Default I²C |
-| Button | 0 | BOOT button, the only button. If it is held at power-up the ESP32 starts in download mode; a power cycle clears it |
+| Button | 0 | BOOT button, the only button. If it is held at power-up the ESP32 starts in download mode; a power cycle clears it. Not used to wake from deep sleep for the same reason |
 | Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
 
 GPIO33 is free (it was the panel button in the two-button design). Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
@@ -118,9 +118,10 @@ One button, read with OneButton's click, double-click and long-press events. A s
 
 | Where | Single press | Double press | Long press (1 s) |
 | --- | --- | --- | --- |
-| Main / Graph / Stats | Next screen | Open the menu | Nothing |
+| Main / Graph / Stats / Diagnostics | Next screen | Open the menu | Nothing |
 | Menu | Nothing | Next item | Select the item |
-| Editing a value | Step the value (wraps at the end) | Nothing | Save and return to the menu |
+| Editing a value | Step the value (wraps at the end) | Step it twice, so a quick double tap isn't lost | Save and return to the menu |
+| Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | Nothing | Switch between Resume and New | Confirm straight away |
 
 - With no press for 10 s, the menu or an edit closes and the Main screen returns; an unsaved edit is discarded.
@@ -153,8 +154,8 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 **Session persistence**
 
-- Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving Settings and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
-- At power-up, offer "Resume session / New session" for 5 s with the default highlighted: a double press switches choice, a long press confirms at once, otherwise the highlighted choice is taken when the 5 s ends. The default is New, except after waking from a low-cell sleep, when it is Resume. A single press does nothing at the prompt, so a press just to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
+- Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving the menu and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
+- At power-up, offer "Resume session / New session" for 5 s with the default highlighted: a double press switches choice, a long press confirms at once, otherwise the highlighted choice is taken when the 5 s ends. The default is New, except after a low-cell sleep, when it is Resume (the last save before sleeping sets a flag in the session record; any later save clears it). A single press does nothing at the prompt, so a press just to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
 
 **Logging**
 
@@ -169,7 +170,7 @@ The monitor must not interfere with the receiver and must run all day on its own
 
 - **Radios off:** Wi-Fi and Bluetooth are never initialised, so they stay off. Do not include `WiFi.h`, call `WiFi.mode()` or `btStop()`, or use any BT library: each links a full radio stack (about 580 KB of flash between them) to switch off something that was never on.
 - **Low power:** CPU at 80 MHz; target under 100 mA average from the cell at 50 % backlight.
-- **Monitor cell:** read through the GPIO34 divider using calibrated ADC; warn at 3.5 V, save session and enter deep sleep at 3.3 V.
+- **Monitor cell:** read through the GPIO34 divider using calibrated ADC; warn at 3.5 V, save session and enter deep sleep at 3.3 V. The sleep has no wake source: charge the cell, then switch off and on. Waking on the BOOT button isn't used because the button would still be held as the chip restarts, and GPIO0 low at reset starts the download mode.
 - **Robustness against RF:** I²C at 100 kHz, error retry and re-init, task watchdog enabled, no blocking delays in the main loop.
 - **Safety of the radio path:** firmware never switches or interrupts the main current; a firmware crash must not affect the radio.
 - **Strapping pins:** do not drive GPIO0 at boot; leave GPIO12 unused.

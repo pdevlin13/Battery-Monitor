@@ -238,18 +238,18 @@ void drawStats(TFT_eSprite& s, const UiModel& m) {
   }
 }
 
-// ---------------- Settings ----------------
-// y   0-15  title | item n/12
-// y  20-149 five rows: label (font 2) and value (font 4); selected row lit
-// y 153-169 button hints
-void drawSettings(TFT_eSprite& s, const Settings& d, int item, const UiModel& m) {
+// ---------------- Menu ----------------
+// Five rows of the ten items, scrolling with the selection. While editing,
+// the value being changed is framed in yellow and shows the draft.
+void drawMenu(TFT_eSprite& s, const Settings& live, const Settings& draft, int item,
+              bool editing) {
   constexpr int ROWS = 5, ROW_H = 26, TOP = 20;
   constexpr uint16_t SEL_BG = 0x4208;   // neutral grey after 8-bit reduction
   char b[24];
 
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::LABEL, col::BG);
-  s.drawString("SETTINGS", 4, 0, 2);
+  s.drawString(editing ? "MENU: EDITING" : "MENU", 4, 0, 2);
   snprintf(b, sizeof b, "%d / %d", item + 1, (int)menu::COUNT);
   s.setTextDatum(TR_DATUM);
   s.drawString(b, 316, 0, 2);
@@ -262,17 +262,20 @@ void drawSettings(TFT_eSprite& s, const Settings& d, int item, const UiModel& m)
     int i = first + r, y = TOP + r * ROW_H;
     bool sel = i == item;
     uint16_t bg = sel ? SEL_BG : col::BG;
-    if (sel) s.fillRect(0, y, 320, ROW_H, bg);
+    if (sel) s.fillRect(0, y, 316, ROW_H, bg);
 
     s.setTextDatum(ML_DATUM);
     s.setTextColor(sel ? col::TEXT : col::LABEL, bg);
     s.drawString(menu::label(i), 6, y + ROW_H / 2, 2);
 
-    if (i == menu::Zero && m.zeroing) snprintf(b, sizeof b, "measuring");
-    else menu::format(d, i, b, sizeof b);
+    menu::format(sel && editing ? draft : live, i, b, sizeof b);
     s.setTextDatum(MR_DATUM);
     s.setTextColor(sel ? col::WATTS : col::TEXT, bg);
-    s.drawString(b, 314, y + ROW_H / 2, 4);   // font 4 is 26 px: fills the row exactly
+    int w = s.drawString(b, 310, y + ROW_H / 2, 4);   // font 4 is 26 px: fills the row
+    if (sel && editing) {
+      s.drawRect(310 - w - 5, y, w + 10, ROW_H, col::WATTS);
+      s.drawRect(310 - w - 4, y + 1, w + 8, ROW_H - 2, col::WATTS);
+    }
   }
 
   // Scroll position
@@ -280,12 +283,13 @@ void drawSettings(TFT_eSprite& s, const Settings& d, int item, const UiModel& m)
   int barY = TOP + (130 - barH) * first / (menu::COUNT - ROWS);
   s.fillRect(318, barY, 2, barH, col::LABEL);
 
+  const char* hint = editing                ? "Press: change       Hold: save"
+                     : item == menu::Reset  ? "Double: next item   Hold: reset..."
+                     : item == menu::Exit   ? "Double: next item   Hold: exit"
+                                            : "Double: next item   Hold: change";
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::LABEL, col::BG);
-  if (menu::isAction(item))
-    s.drawString("B: measure (no load!)   hold B: save", 4, 153, 2);
-  else
-    s.drawString("A: next  B: +  hold A: -  hold B: save", 4, 153, 2);
+  s.drawString(hint, 4, 153, 2);
 }
 
 // ---------------- Diagnostics (bring-up and field test) ----------------
@@ -321,9 +325,9 @@ void drawDiag(TFT_eSprite& s, const UiModel& m) {
            backlight::activeLow() ? "act-LOW" : "act-HIGH", backlight::autoDim() ? "on" : "off",
            ui::rotation(), ui::inverted() ? "on" : "off");
   line(col::TEXT);
-  bool a = digitalRead(PIN_BUTTON_A) == LOW, bb = digitalRead(PIN_BUTTON_B) == LOW;
-  snprintf(b, sizeof b, "Buttons A:%s B:%s", a ? "DOWN" : "up", bb ? "DOWN" : "up");
-  line(a || bb ? col::WARN : col::TEXT);
+  bool down = digitalRead(PIN_BUTTON) == LOW;
+  snprintf(b, sizeof b, "Button %s", down ? "DOWN" : "up");
+  line(down ? col::WARN : col::TEXT);
   snprintf(b, sizeof b, "Heap %lu free, %lu min", (unsigned long)ESP.getFreeHeap(),
            (unsigned long)ESP.getMinFreeHeap());
   line(col::TEXT);

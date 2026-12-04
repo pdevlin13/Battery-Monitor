@@ -1,12 +1,14 @@
 #pragma once
 // Screens, navigation and overlays. main.cpp fills a UiModel and calls
-// ui::draw() at 4 Hz; button events come in through ui::buttonA/B and
-// return an Action for main.cpp to carry out. No measurement logic here.
+// ui::draw() at 4 Hz; button presses come in through ui::press() and return
+// an Action for main.cpp to carry out (the rules are in controls.h). No
+// measurement logic here.
 
 #include <stdint.h>
 
 #include "alarm.h"
 #include "cell.h"
+#include "controls.h"
 #include "graph_data.h"
 #include "sensor.h"
 #include "settings.h"
@@ -34,6 +36,8 @@ struct UiModel {
   uint8_t       graphMinutes;
   float         warnV, critV;  // alarm thresholds, drawn on the V graph
 
+  const Settings* settings;    // in use: the menu shows these values
+
   AlarmLevel    alarm;
   float         filteredV;     // what the alarm judges (~10 s average)
   bool          flashOn;       // critical: border and V figure flash red
@@ -41,27 +45,20 @@ struct UiModel {
 
 namespace ui {
 
-// Count ends the A-button cycle; Settings is reached with long B.
-enum class Screen : uint8_t { Main, Graph, Stats, Diag, Count, Settings };
-enum class Action : uint8_t {
-  None, ResetSession, OpenSettings, SaveSettings, ZeroCurrent, NextGraphWindow, NextBacklight,
-  ResumeSession, NewSession
-};
-
 void begin();
-// Confirm and toast timeouts, auto-dim. Returns the resume prompt's
-// default action when its countdown ends.
+// Confirm and toast timeouts, auto-dim, and the controls' own timeouts (the
+// prompt's default, closing an idle menu).
 Action tick(uint32_t now);
 void draw(const UiModel& m);
 
-Action buttonA(bool longPress);
-Action buttonB(bool longPress);
+// One button: single, double and long presses (OneButton events).
+Action press(Press p, const Settings& live);
+const Settings& draft();   // the value being edited: read it on SaveSetting
 
 void toast(const char* msg);
-Screen screen();
+bool inMenu();             // menu, an edit or the reset confirm is showing
 
-// Power-up "Resume / New session": A resumes, B starts new, and after
-// timeoutMs the default is taken. Shown over every screen until answered.
+// Power-up "Resume / New session" (see controls.h).
 void resumePrompt(const SessionTotals& saved, uint32_t timeoutMs, bool defaultResume);
 bool prompting();
 
@@ -69,11 +66,6 @@ bool prompting();
 void showMessage(const char* line1, const char* line2);
 // Backlight off and the panel into sleep mode, for deep sleep.
 void sleepDisplay();
-
-// Settings menu: works on a copy; SaveSettings means read settingsDraft().
-void openSettings(const Settings& current);
-const Settings& settingsDraft();
-void setDraftZero(float zeroA);   // a zero measured while in the menu
 
 // Bring-up
 void toggleRotation();

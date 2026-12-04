@@ -12,6 +12,7 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Current/voltage monitor | INA226 breakout module (I²C, 36 V bus rating) | 1 | 5.69 | Remove the module's onboard 0.1 Ω (R100) shunt and wire IN+/IN− to the external shunt |
 | Current shunt | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 (CPC RE10136) | 2 | 0.27 | Fitted in parallel = 5 mΩ, 2 W. 50 mV at 10 A; INA226 full scale about 16 A |
 | Sense filter | 2 × 10 Ω resistors (matched pair) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
+| Cell sense divider | 2 × 100 kΩ resistors, 1 % | 1 set | 0.10 | From the cell's + (switched side, so it draws nothing when off) to GND, midpoint to GPIO34, so the ESP32 can read the cell voltage |
 | Monitor power cell | 3.7 V Li-ion cell, preferably protected | 1 | – | Builder's own; not costed. Powers the monitor independently of the radio battery |
 | JST lead | 2-pin JST lead to match the board's battery socket (PH 2.0 mm is common) | 1 | 1.00 | Only if the cell's lead doesn't fit. Check polarity with a meter before plugging in |
 | Monitor on/off switch | Miniature toggle switch, 1 A | 1 | 1.50 | In the cell's positive lead. Switches the monitor only, never the radio path |

@@ -20,86 +20,98 @@ static void test_defaults_match_brief() {
   TEST_ASSERT_TRUE(validate(s));
 }
 
-static void test_chemistry_step_applies_preset() {
+static void test_chemistry_step_applies_preset_and_wraps() {
   Settings s = defaultSettings();
-  menu::step(s, menu::Chem, +1);
+  menu::step(s, menu::Chem);
   TEST_ASSERT_EQUAL(Chemistry::LiIon_3S, s.chemistry);
   TEST_ASSERT_EQUAL_FLOAT(10.8f, s.warnV);
   TEST_ASSERT_EQUAL_FLOAT(10.2f, s.critV);
-  menu::step(s, menu::Chem, +1);
+  menu::step(s, menu::Chem);
   TEST_ASSERT_EQUAL(Chemistry::SLA_12V, s.chemistry);
-  menu::step(s, menu::Chem, +1);   // wraps
+  menu::step(s, menu::Chem);   // wraps
   TEST_ASSERT_EQUAL(Chemistry::LiFePO4_4S, s.chemistry);
   TEST_ASSERT_EQUAL_FLOAT(12.4f, s.warnV);
-  menu::step(s, menu::Chem, -1);   // and backwards
-  TEST_ASSERT_EQUAL(Chemistry::SLA_12V, s.chemistry);
 }
 
-static void test_warning_stays_above_critical() {
-  Settings s = defaultSettings();   // 12.4 / 12.0
-  for (int i = 0; i < 20; i++) menu::step(s, menu::WarnV, -1);
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 12.1f, s.warnV);
-  for (int i = 0; i < 20; i++) menu::step(s, menu::CritV, +1);
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 12.0f, s.critV);
-  TEST_ASSERT_TRUE(s.critV < s.warnV);
-}
-
-static void test_voltage_steps_do_not_drift() {
-  Settings s = defaultSettings();
-  for (int i = 0; i < 7; i++) menu::step(s, menu::WarnV, +1);
-  for (int i = 0; i < 7; i++) menu::step(s, menu::WarnV, -1);
+static void test_warning_wraps_within_range_above_critical() {
+  Settings s = defaultSettings();   // 12.4 / 12.0, preset span +/-1 V
   char b[16];
+  float lo = 99, hi = 0;
+  for (int i = 0; i < 40; i++) {
+    menu::step(s, menu::WarnV);
+    if (s.warnV < lo) lo = s.warnV;
+    if (s.warnV > hi) hi = s.warnV;
+    TEST_ASSERT_TRUE(s.warnV > s.critV);
+  }
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 12.1f, lo);   // critical + 0.1
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 13.4f, hi);   // preset + 1.0
+  // A whole cycle (12.1-13.4 V, 14 values) comes back to the start without drift.
+  s = defaultSettings();
+  for (int i = 0; i < 14; i++) menu::step(s, menu::WarnV);
   menu::format(s, menu::WarnV, b, sizeof b);
   TEST_ASSERT_EQUAL_STRING("12.4 V", b);
   TEST_ASSERT_FLOAT_WITHIN(1e-5f, 12.4f, s.warnV);
 }
 
-static void test_capacity_steps_through_list() {
+static void test_critical_wraps_within_range_below_warning() {
   Settings s = defaultSettings();
-  menu::step(s, menu::Capacity, +1);
-  TEST_ASSERT_EQUAL_UINT32(3000, s.capacityMah);
-  menu::step(s, menu::Capacity, -1);
-  menu::step(s, menu::Capacity, -1);
-  TEST_ASSERT_EQUAL_UINT32(2000, s.capacityMah);
-  for (int i = 0; i < 50; i++) menu::step(s, menu::Capacity, +1);
-  TEST_ASSERT_EQUAL_UINT32(20000, s.capacityMah);   // clamps at the top
-  s.capacityMah = 2600;                               // e.g. set by hand later
-  menu::step(s, menu::Capacity, +1);
-  TEST_ASSERT_EQUAL_UINT32(3000, s.capacityMah);
+  float lo = 99, hi = 0;
+  for (int i = 0; i < 40; i++) {
+    menu::step(s, menu::CritV);
+    if (s.critV < lo) lo = s.critV;
+    if (s.critV > hi) hi = s.critV;
+    TEST_ASSERT_TRUE(s.critV < s.warnV);
+  }
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 11.0f, lo);   // preset - 1.0
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 12.3f, hi);   // warning - 0.1
 }
 
-static void test_start_pct_5_percent_steps() {
+static void test_capacity_steps_through_list_and_wraps() {
   Settings s = defaultSettings();
-  menu::step(s, menu::StartPct, +1);
-  TEST_ASSERT_EQUAL_UINT8(100, s.startPct);
-  for (int i = 0; i < 3; i++) menu::step(s, menu::StartPct, -1);
-  TEST_ASSERT_EQUAL_UINT8(85, s.startPct);
-  for (int i = 0; i < 40; i++) menu::step(s, menu::StartPct, -1);
-  TEST_ASSERT_EQUAL_UINT8(5, s.startPct);
+  menu::step(s, menu::Capacity);
+  TEST_ASSERT_EQUAL_UINT32(3000, s.capacityMah);
+  menu::step(s, menu::Capacity);
+  TEST_ASSERT_EQUAL_UINT32(4000, s.capacityMah);
+  s.capacityMah = 10000;
+  menu::step(s, menu::Capacity);
+  TEST_ASSERT_EQUAL_UINT32(1000, s.capacityMah);   // wraps
+  s.capacityMah = 2600;                              // set over serial
+  menu::step(s, menu::Capacity);
+  TEST_ASSERT_EQUAL_UINT32(3000, s.capacityMah);
+  s.capacityMah = 12000;                             // above the list
+  menu::step(s, menu::Capacity);
+  TEST_ASSERT_EQUAL_UINT32(1000, s.capacityMah);
 }
 
-static void test_calibration_steps() {
-  Settings s = defaultSettings();
-  menu::step(s, menu::Shunt, +1);
-  TEST_ASSERT_FLOAT_WITHIN(1e-8f, 0.00501f, s.shuntOhm);
-  menu::step(s, menu::Gain, -1);
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.999f, s.currentGain);
-  char b[16];
-  menu::format(s, menu::Shunt, b, sizeof b);
-  TEST_ASSERT_EQUAL_STRING("5.01 mOhm", b);
-  menu::format(s, menu::Gain, b, sizeof b);
-  TEST_ASSERT_EQUAL_STRING("0.999", b);
+static void test_start_pct_10_percent_steps_wrap() {
+  Settings s = defaultSettings();   // 100
+  menu::step(s, menu::StartPct);
+  TEST_ASSERT_EQUAL_UINT8(10, s.startPct);
+  menu::step(s, menu::StartPct);
+  TEST_ASSERT_EQUAL_UINT8(20, s.startPct);
+  s.startPct = 85;                  // set over serial
+  menu::step(s, menu::StartPct);
+  TEST_ASSERT_EQUAL_UINT8(90, s.startPct);
 }
 
 static void test_cycling_items_wrap() {
   Settings s = defaultSettings();
-  menu::step(s, menu::Backlight, +1);
-  menu::step(s, menu::Backlight, +1);
+  menu::step(s, menu::Backlight);
+  menu::step(s, menu::Backlight);
   TEST_ASSERT_EQUAL_UINT8(0, s.backlightIndex);   // 50 -> 100 -> 25
-  menu::step(s, menu::GraphWin, -1);
-  TEST_ASSERT_EQUAL_UINT8(2, s.graphWindow);      // 2 -> 30 min
-  menu::step(s, menu::AutoDim, +1);
+  menu::step(s, menu::GraphWin);
+  menu::step(s, menu::GraphWin);
+  menu::step(s, menu::GraphWin);
+  TEST_ASSERT_EQUAL_UINT8(0, s.graphWindow);      // 2 -> 10 -> 30 -> 2
+  menu::step(s, menu::AutoDim);
   TEST_ASSERT_TRUE(s.autoDim);
+}
+
+static void test_actions_change_nothing() {
+  Settings s = defaultSettings(), before = s;
+  menu::step(s, menu::Reset);
+  menu::step(s, menu::Exit);
+  TEST_ASSERT_EQUAL_MEMORY(&before, &s, sizeof s);
 }
 
 static void test_validate_repairs_corrupt_record() {
@@ -136,22 +148,23 @@ static void test_every_item_has_label_and_value() {
   for (int i = 0; i < menu::COUNT; i++) {
     TEST_ASSERT_TRUE(strlen(menu::label(i)) > 0);
     menu::format(s, i, b, sizeof b);
-    TEST_ASSERT_TRUE(strlen(b) > 0);
+    TEST_ASSERT_TRUE(menu::isAction(i) ? strlen(b) == 0 : strlen(b) > 0);
   }
-  TEST_ASSERT_TRUE(menu::isAction(menu::Zero));
+  TEST_ASSERT_TRUE(menu::isAction(menu::Reset));
+  TEST_ASSERT_TRUE(menu::isAction(menu::Exit));
   TEST_ASSERT_FALSE(menu::isAction(menu::Capacity));
 }
 
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_defaults_match_brief);
-  RUN_TEST(test_chemistry_step_applies_preset);
-  RUN_TEST(test_warning_stays_above_critical);
-  RUN_TEST(test_voltage_steps_do_not_drift);
-  RUN_TEST(test_capacity_steps_through_list);
-  RUN_TEST(test_start_pct_5_percent_steps);
-  RUN_TEST(test_calibration_steps);
+  RUN_TEST(test_chemistry_step_applies_preset_and_wraps);
+  RUN_TEST(test_warning_wraps_within_range_above_critical);
+  RUN_TEST(test_critical_wraps_within_range_below_warning);
+  RUN_TEST(test_capacity_steps_through_list_and_wraps);
+  RUN_TEST(test_start_pct_10_percent_steps_wrap);
   RUN_TEST(test_cycling_items_wrap);
+  RUN_TEST(test_actions_change_nothing);
   RUN_TEST(test_validate_repairs_corrupt_record);
   RUN_TEST(test_validate_fixes_inverted_thresholds);
   RUN_TEST(test_every_item_has_label_and_value);

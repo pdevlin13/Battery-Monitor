@@ -83,11 +83,11 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn) 
 }
 
 void confirmReset(TFT_eSprite& s) {
-  messageBox(s, 40, 80, col::BAD, "Reset session?", "A = reset     B = cancel");
+  messageBox(s, 40, 80, col::BAD, "Reset session?", "Hold again: reset   Press: cancel");
 }
 
 void resumePrompt(TFT_eSprite& s, double mAh, double elapsedS, uint32_t secondsLeft,
-                  bool defaultResume) {
+                  bool resume) {
   const int x = 30, y = 24, w = s.width() - 60, h = 122, cx = x + w / 2;
   s.fillRect(x, y, w, h, col::BG);
   s.drawRect(x, y, w, h, col::AMPS);
@@ -95,16 +95,27 @@ void resumePrompt(TFT_eSprite& s, double mAh, double elapsedS, uint32_t secondsL
   char b[40], t[16];
   s.setTextDatum(TC_DATUM);
   s.setTextColor(col::TEXT, col::BG);
-  s.drawString("Resume session?", cx, y + 10, 4);
+  s.drawString("Resume session?", cx, y + 8, 4);
   formatHms((uint32_t)elapsedS, t, sizeof t);
   snprintf(b, sizeof b, "Saved: %.0f mAh in %s", mAh, t);
-  s.drawString(b, cx, y + 44, 2);
-  s.setTextColor(col::LABEL, col::BG);
-  s.drawString("A = resume       B = new", cx, y + 68, 2);
-  snprintf(b, sizeof b, "%s in %lu s", defaultResume ? "Resuming" : "New session",
-           (unsigned long)secondsLeft);
+  s.drawString(b, cx, y + 38, 2);
+
+  // The two choices; the highlighted one is taken when the time runs out.
+  const char* names[2] = {"Resume", "New"};
+  for (int i = 0; i < 2; i++) {
+    bool on = (i == 0) == resume;
+    int bx = cx - 104 + i * 108, by = y + 60, bw = 100, bh = 26;
+    if (on) s.fillRect(bx, by, bw, bh, col::AMPS);
+    else s.drawRect(bx, by, bw, bh, col::LABEL);
+    s.setTextDatum(MC_DATUM);
+    s.setTextColor(on ? col::BG : col::LABEL, on ? col::AMPS : col::BG);
+    s.drawString(names[i], bx + bw / 2, by + bh / 2, 2);
+  }
+
+  snprintf(b, sizeof b, "Double: switch   Hold: OK   (%lu s)", (unsigned long)secondsLeft);
+  s.setTextDatum(TC_DATUM);
   s.setTextColor(col::WARN, col::BG);
-  s.drawString(b, cx, y + 94, 2);
+  s.drawString(b, cx, y + 98, 2);
 }
 
 void toast(TFT_eSprite& s, const char* msg) {

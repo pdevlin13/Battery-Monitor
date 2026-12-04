@@ -17,7 +17,7 @@ Record results in the table at the end and fix confirmed values in
 | Colours | look at the bars | Each bar is the colour its label says, on a black background | If inverted (white background): `inv`, then set `TFT_INVERSION_ON` in platformio.ini |
 | Orientation | look at the box as it sits in use | Text reads the right way up | If not: `rot`, then set `SCREEN_ROTATION` |
 | Backlight polarity | B short, three presses | 25 / 50 / 100 % get brighter | If dimmer: `pol`, then set `BL_ACTIVE_LOW` |
-| Buttons | A short, A long, B short, B long | Screen changes, Graph window, backlight, Settings | |
+| Button | BOOT: single, double, long press | Next screen; menu opens; long press in the menu selects an item | Check the printed tab presses it reliably, with gloves too |
 | Cell icon on USB | No cell fitted, `cell` | Icon shows "USB" | The board's charger may hold the cell pin near 4.2 V with no cell, so it shows a full cell instead. Harmless; note it |
 | Charging | Cell fitted, switch on, USB in | Board's charge LED on, `cell` voltage rising | |
 | I²C | `i2c` | `0x40 (INA226)` | |
@@ -44,8 +44,8 @@ Do these in order; each is saved straight away.
 | Alarm, TX | PSU 12.6 V, pulse 6 A (2 s on / 3 s off) for 2 min | No warning |
 | Alarm, critical | Down to 11.9 V | Red border and V figure flash, backlight full |
 | Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
-| Resume | Run 3 min, `stats`, power off, on, press A | Totals back to within 60 s |
-| Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V |
+| Resume | Run 3 min, `stats`, power off, on, double press to Resume, long press | Totals back to within 60 s |
+| Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA) |
 | Log export | `python tools/download.py COMx` | One CSV per session; `python tools/plot.py logs/*.csv` graphs them |
 

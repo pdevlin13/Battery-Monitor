@@ -31,17 +31,23 @@ void applyPreset(Settings& s, Chemistry c);
 bool validate(Settings& s);
 
 // ---------------- Menu ----------------
+// The single-button menu. Each press steps a value up and wraps at the end;
+// precise calibration (shunt, gains, zero) is by serial command only.
 namespace menu {
 
 enum Item : uint8_t {
-  Capacity, StartPct, Chem, WarnV, CritV, Shunt, Gain, VoltGain, Zero,
-  Backlight, AutoDim, GraphWin, COUNT
+  Backlight, GraphWin, Capacity, StartPct, Chem, WarnV, CritV, AutoDim, Reset, Exit, COUNT
 };
 
 const char* label(int item);
+// The value as shown; empty for the actions (Reset, Exit).
 void format(const Settings& s, int item, char* buf, size_t len);
-// Change a value by one step (dir = +1 or -1). Zero is an action, not a value.
-void step(Settings& s, int item, int dir);
+// One step up, wrapping round at the end of the range.
+void step(Settings& s, int item);
 bool isAction(int item);
+
+// Capacities offered in the menu (any other value can be set over serial).
+extern const uint32_t CAPACITIES[];
+extern const int NUM_CAPACITIES;
 
 }  // namespace menu

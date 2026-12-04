@@ -16,31 +16,21 @@ const Preset kPresets[(int)Chemistry::Count] = {
   {"SLA 12V",    12.0f, 11.7f},   // about 50 % / 20 % at light load
 };
 
-const uint32_t kCapacities[] = {500,  1000, 1500, 2000, 2500, 3000, 3500,  4000,  4500,
-                                5000, 6000, 7000, 8000, 9000, 10000, 12000, 15000, 20000};
-constexpr int kNumCapacities = sizeof kCapacities / sizeof kCapacities[0];
-
 constexpr float MIN_V = 8.0f, MAX_V = 15.0f, V_STEP = 0.1f;
-constexpr float MIN_SHUNT = 0.001f, MAX_SHUNT = 0.020f, SHUNT_STEP = 0.00001f;  // 0.01 mOhm
-constexpr float MIN_GAIN = 0.8f, MAX_GAIN = 1.2f, GAIN_STEP = 0.001f;
+constexpr float V_SPAN = 1.0f;   // menu: thresholds within +/-1 V of the preset
+constexpr float MIN_SHUNT = 0.001f, MAX_SHUNT = 0.020f;
+constexpr float MIN_GAIN = 0.8f, MAX_GAIN = 1.2f;
 constexpr float MAX_ZERO_A = 0.1f;
-
-float clampf(float v, float lo, float hi) {
-  if (!(v >= lo)) return lo;   // also NaN
-  return v > hi ? hi : v;
-}
 
 // Round to the step so repeated presses don't accumulate float error.
 float snap(float v, float stepSize) { return roundf(v / stepSize) * stepSize; }
 
-int nearestCapacity(uint32_t mah) {
-  int best = 0;
-  for (int i = 1; i < kNumCapacities; i++) {
-    uint32_t d = mah > kCapacities[i] ? mah - kCapacities[i] : kCapacities[i] - mah;
-    uint32_t b = mah > kCapacities[best] ? mah - kCapacities[best] : kCapacities[best] - mah;
-    if (d < b) best = i;
-  }
-  return best;
+// Next 0.1 V step up within [lo, hi], wrapping to lo.
+float stepWrap(float v, float lo, float hi) {
+  lo = snap(lo, V_STEP);
+  hi = snap(hi, V_STEP);
+  float n = snap(v, V_STEP) + V_STEP;
+  return (n > hi + V_STEP / 2 || n < lo - V_STEP / 2) ? lo : snap(n, V_STEP);
 }
 
 }  // namespace
@@ -98,85 +88,73 @@ bool validate(Settings& s) {
 // ---------------- Menu ----------------
 namespace menu {
 
+const uint32_t CAPACITIES[] = {1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000};
+const int NUM_CAPACITIES = sizeof CAPACITIES / sizeof CAPACITIES[0];
+
 const char* label(int item) {
   static const char* const kLabels[COUNT] = {
-    "Capacity",      "Start charge", "Chemistry",     "Warning",
-    "Critical",      "Shunt",        "Current gain",  "Voltage gain",
-    "Zero current",  "Backlight",    "Auto-dim",      "Graph window",
+    "Backlight", "Graph window", "Capacity", "Start charge", "Chemistry",
+    "Warning",   "Critical",     "Auto-dim", "Reset session", "Exit",
   };
   return item >= 0 && item < COUNT ? kLabels[item] : "";
 }
 
-bool isAction(int item) { return item == Zero; }
+bool isAction(int item) { return item == Reset || item == Exit; }
 
 void format(const Settings& s, int item, char* b, size_t n) {
   switch (item) {
-    case Capacity:  snprintf(b, n, "%lu mAh", (unsigned long)s.capacityMah); break;
-    case StartPct:  snprintf(b, n, "%u %%", s.startPct); break;
-    case Chem:      snprintf(b, n, "%s", chemistryName(s.chemistry)); break;
-    case WarnV:     snprintf(b, n, "%.1f V", s.warnV); break;
-    case CritV:     snprintf(b, n, "%.1f V", s.critV); break;
-    case Shunt:     snprintf(b, n, "%.2f mOhm", s.shuntOhm * 1000.0f); break;
-    case Gain:      snprintf(b, n, "%.3f", s.currentGain); break;
-    case VoltGain:  snprintf(b, n, "%.3f", s.voltGain); break;
-    case Zero:      snprintf(b, n, "%+.1f mA", s.zeroA * 1000.0f); break;
     case Backlight: snprintf(b, n, "%u %%", BL_LEVELS_PCT[s.backlightIndex % sizeof BL_LEVELS_PCT]); break;
-    case AutoDim:   snprintf(b, n, "%s", s.autoDim ? "On" : "Off"); break;
     case GraphWin: {
       static const uint8_t kMin[] = {2, 10, 30};
       snprintf(b, n, "%u min", kMin[s.graphWindow % 3]);
       break;
     }
+    case Capacity:  snprintf(b, n, "%lu mAh", (unsigned long)s.capacityMah); break;
+    case StartPct:  snprintf(b, n, "%u %%", s.startPct); break;
+    case Chem:      snprintf(b, n, "%s", chemistryName(s.chemistry)); break;
+    case WarnV:     snprintf(b, n, "%.1f V", s.warnV); break;
+    case CritV:     snprintf(b, n, "%.1f V", s.critV); break;
+    case AutoDim:   snprintf(b, n, "%s", s.autoDim ? "On" : "Off"); break;
     default: if (n) b[0] = 0;
   }
 }
 
-void step(Settings& s, int item, int dir) {
-  dir = dir < 0 ? -1 : 1;
+void step(Settings& s, int item) {
   switch (item) {
-    case Capacity: {
-      int i = nearestCapacity(s.capacityMah) + dir;
-      if (i < 0) i = 0;
-      if (i >= kNumCapacities) i = kNumCapacities - 1;
-      s.capacityMah = kCapacities[i];
+    case Backlight:
+      s.backlightIndex = (uint8_t)((s.backlightIndex + 1) % sizeof BL_LEVELS_PCT);
+      break;
+    case GraphWin:
+      s.graphWindow = (uint8_t)((s.graphWindow + 1) % 3);
+      break;
+    case Capacity: {   // next listed value above; a value set by serial joins the list there
+      int i = 0;
+      while (i < NUM_CAPACITIES && CAPACITIES[i] <= s.capacityMah) i++;
+      s.capacityMah = CAPACITIES[i < NUM_CAPACITIES ? i : 0];
       break;
     }
-    case StartPct: {
-      int p = (int)s.startPct + 5 * dir;
-      p = (p + 2) / 5 * 5;   // keep on 5 % steps
-      s.startPct = (uint8_t)(p < 5 ? 5 : p > 100 ? 100 : p);
+    case StartPct: {   // 10 % steps, 10-100, wrapping
+      int p = ((int)s.startPct / 10 + 1) * 10;
+      s.startPct = (uint8_t)(p > 100 ? 10 : p);
       break;
     }
-    case Chem: {
-      int c = ((int)s.chemistry + dir + (int)Chemistry::Count) % (int)Chemistry::Count;
-      applyPreset(s, (Chemistry)c);
+    case Chem:
+      applyPreset(s, (Chemistry)(((int)s.chemistry + 1) % (int)Chemistry::Count));
+      break;
+    case WarnV: {      // stays above critical
+      const Preset& p = kPresets[(int)s.chemistry];
+      float lo = fmaxf(p.warnV - V_SPAN, s.critV + V_STEP);
+      s.warnV = stepWrap(s.warnV, lo, fmaxf(p.warnV + V_SPAN, lo));
       break;
     }
-    case WarnV:   // stays above critical
-      s.warnV = clampf(snap(s.warnV + dir * V_STEP, V_STEP), s.critV + V_STEP, MAX_V);
-      break;
-    case CritV:   // stays below warning
-      s.critV = clampf(snap(s.critV + dir * V_STEP, V_STEP), MIN_V, s.warnV - V_STEP);
-      break;
-    case Shunt:
-      s.shuntOhm = clampf(snap(s.shuntOhm + dir * SHUNT_STEP, SHUNT_STEP), MIN_SHUNT, MAX_SHUNT);
-      break;
-    case Gain:
-      s.currentGain = clampf(snap(s.currentGain + dir * GAIN_STEP, GAIN_STEP), MIN_GAIN, MAX_GAIN);
-      break;
-    case VoltGain:
-      s.voltGain = clampf(snap(s.voltGain + dir * GAIN_STEP, GAIN_STEP), MIN_GAIN, MAX_GAIN);
-      break;
-    case Backlight: {
-      int n = sizeof BL_LEVELS_PCT;
-      s.backlightIndex = (uint8_t)((s.backlightIndex + dir + n) % n);
+    case CritV: {      // stays below warning
+      const Preset& p = kPresets[(int)s.chemistry];
+      float hi = fminf(p.critV + V_SPAN, s.warnV - V_STEP);
+      s.critV = stepWrap(s.critV, fminf(p.critV - V_SPAN, hi), hi);
       break;
     }
     case AutoDim:
       s.autoDim = !s.autoDim;
-      break;
-    case GraphWin:
-      s.graphWindow = (uint8_t)((s.graphWindow + dir + 3) % 3);
       break;
     default:
       break;

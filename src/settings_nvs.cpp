@@ -11,7 +11,7 @@ constexpr const char* KEY = "settings";
 constexpr uint16_t VERSION = 2;
 
 constexpr const char* SESSION_KEY = "session";
-constexpr uint16_t SESSION_VERSION = 1;
+constexpr uint16_t SESSION_VERSION = 2;   // v2: flatSleep (before any unit was in use)
 
 struct SessionBlob {
   uint16_t version;

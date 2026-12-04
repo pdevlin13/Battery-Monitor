@@ -13,7 +13,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9 are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
+> **Status:** milestones 1–9 and 11 (single-button controls) are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
 
 > **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
 
@@ -80,18 +80,23 @@ The first boot formats the log storage, which takes a few seconds.
 
 ## Using it
 
-> **Changing:** the controls are moving to a single button (the BOOT button) with single, double and long presses: see CLAUDE.md, Display and controls, and milestone 11. Until that firmware change is made, the two-button controls below still apply.
+Everything is done with the board's BOOT button: a single press, a double press, or a long press (1 s). A single press only counts once the double-press window (about 0.35 s) has passed.
 
-| Button | Short press | Long press (1 s) |
-| --- | --- | --- |
-| A (panel) | Next screen: Main → Graph → Stats → Diagnostics | Stats: reset the session (asks to confirm). Graph: change the window |
-| B (BOOT) | Backlight 25 / 50 / 100 % | Open Settings |
+| Where | Single press | Double press | Long press |
+| --- | --- | --- | --- |
+| Screens | Next screen: Main → Graph → Stats → Diagnostics | Open the menu | – |
+| Menu | – | Next item | Select the item |
+| Editing a value | Step the value (wraps round) | Step twice | Save, back to the menu |
+| Reset confirm | Cancel | Cancel | Reset the session |
+| Power-up prompt | – | Switch between Resume and New | Confirm now |
 
-In Settings, A moves to the next item, B steps the value up, long A steps it down, and long B saves and exits. The items are capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, shunt, current and voltage gain, zero current, backlight, auto-dim and graph window.
+The menu items are backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, auto-dim, reset session and exit. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command only.
+
+At power-up, if there's a saved session, you get 5 s to choose Resume or New. The default is New, or Resume if the monitor last went to sleep on a flat cell. After a low-cell sleep, charge the cell and switch the monitor off and on.
 
 <p>
-  <img src="docs/images/settings_shunt.png" width="320" alt="Settings menu with the shunt value selected">
-  <img src="docs/images/resume_prompt.png" width="320" alt="Power-up prompt to resume the saved session">
+  <img src="docs/images/menu_editing_capacity.png" width="320" alt="Menu editing the battery capacity">
+  <img src="docs/images/resume_prompt.png" width="320" alt="Power-up prompt to resume the saved session, with New highlighted">
 </p>
 
 ### Calibration
@@ -111,11 +116,12 @@ Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has
 Readings:    watch (1 s averages on/off), ina (registers + counters)
 Session:     stats, reset, save (to NVS and flash now)
 Logs:        list, dump <n> (CSV; current if no n), clear (all but current)
-Settings:    settings (show), defaults (restore and save)
+Settings:    settings (show), defaults (restore and save),
+             capacity <mAh>, start <percent>
 Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)
 Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,
              shunt <ohm>, gain <x>, vgain <x>, cal (show)
-Buttons:     a, along, b, blong (same as pressing them)
+Button:      press, double, hold (same as pressing it)
 Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
 Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
 ```

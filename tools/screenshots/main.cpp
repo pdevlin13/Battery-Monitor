@@ -65,9 +65,9 @@ static float rnd() {   // 0..1
   return (rng >> 8) / 16777216.0f;
 }
 
-enum class Mode { Ssb, Cw };
+enum class Op { Ssb, Cw };
 
-static void simulate(GraphHistory& g, Mode mode, uint32_t minutes, uint32_t gapAtS = 0,
+static void simulate(GraphHistory& g, Op mode, uint32_t minutes, uint32_t gapAtS = 0,
                      float voc0 = 13.35f) {
   rng = 12345;
   bool tx = false;
@@ -82,7 +82,7 @@ static void simulate(GraphHistory& g, Mode mode, uint32_t minutes, uint32_t gapA
       if (!tx) {
         amps = 0.42f + (rnd() - 0.5f) * 0.04f;
         element = ms + 500;
-      } else if (mode == Mode::Ssb) {
+      } else if (mode == Op::Ssb) {
         float r = rnd();
         amps = r < 0.3f ? 1.2f : 1.2f + 6.6f * r * r;   // pauses and speech peaks
         element = ms + 120;
@@ -184,7 +184,7 @@ int main(int argc, char** argv) {
     m.cellPct = 0;
     m.cellState = CellState::Flat;
     screens::drawMain(frame, m);
-    widgets::messageBox(frame, 40, 80, col::BAD, "Monitor cell flat", "Saved. Sleeping: charge cell");
+    widgets::messageBox(frame, 40, 80, col::BAD, "Monitor cell flat", "Saved. Charge, then switch off/on");
   });
 
   // Power-up: offer the saved session (drawn over Main, as ui::draw does).
@@ -198,22 +198,33 @@ int main(int argc, char** argv) {
     SessionTotals saved = baseModel().totals;
     widgets::resumePrompt(frame, saved.mAh, saved.elapsedS, 4, false);
   });
-
-  // Settings menu at a few positions.
-  shot("settings_capacity", [] { screens::drawSettings(frame, defaultSettings(), 0, baseModel()); });
-  shot("settings_shunt", [] {
-    Settings s = defaultSettings();
-    s.shuntOhm = 0.00497f;
-    s.currentGain = 1.004f;
-    screens::drawSettings(frame, s, menu::Shunt, baseModel());
-  });
-  shot("settings_zero_measuring", [] {
+  shot("resume_prompt_after_flat_cell", [] {
     UiModel m = baseModel();
-    m.zeroing = true;
-    screens::drawSettings(frame, defaultSettings(), menu::Zero, m);
+    m.totals = {};
+    m.uptimeS = 1;
+    screens::drawMain(frame, m);
+    SessionTotals saved = baseModel().totals;
+    widgets::resumePrompt(frame, saved.mAh, saved.elapsedS, 5, true);
   });
-  shot("settings_last", [] {
-    screens::drawSettings(frame, defaultSettings(), menu::GraphWin, baseModel());
+
+  // Menu: browsing, editing (draft differs from live) and the reset confirm.
+  shot("menu_backlight", [] {
+    Settings s = defaultSettings();
+    screens::drawMenu(frame, s, s, menu::Backlight, false);
+  });
+  shot("menu_editing_capacity", [] {
+    Settings live = defaultSettings(), draft = live;
+    menu::step(draft, menu::Capacity);
+    screens::drawMenu(frame, live, draft, menu::Capacity, true);
+  });
+  shot("menu_reset_confirm", [] {
+    Settings s = defaultSettings();
+    screens::drawMenu(frame, s, s, menu::Reset, false);
+    widgets::confirmReset(frame);
+  });
+  shot("menu_exit", [] {
+    Settings s = defaultSettings();
+    screens::drawMenu(frame, s, s, menu::Exit, false);
   });
 
   // Alarm overlays, drawn exactly as ui::draw does.
@@ -249,14 +260,14 @@ int main(int argc, char** argv) {
   });
 
   static GraphHistory ssb, cw, low, empty;
-  simulate(ssb, Mode::Ssb, 31, 27 * 60);   // 12 s sensor dropout at 27 min
-  simulate(cw, Mode::Cw, 31);
+  simulate(ssb, Op::Ssb, 31, 27 * 60);   // 12 s sensor dropout at 27 min
+  simulate(cw, Op::Cw, 31);
   graphShot("graph_ssb_2min", ssb, 0);
   graphShot("graph_ssb_10min", ssb, 1);
   graphShot("graph_ssb_30min", ssb, 2);
   graphShot("graph_cw_2min", cw, 0);
   graphShot("graph_cw_30min", cw, 2);
-  simulate(low, Mode::Ssb, 31, 0, 12.55f);   // nearly flat: thresholds in range
+  simulate(low, Op::Ssb, 31, 0, 12.55f);   // nearly flat: thresholds in range
   graphShot("graph_low_10min", low, 1);
   shot("graph_empty", [] {
     UiModel m = baseModel();
