@@ -40,11 +40,11 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A |
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
 | 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
-| 12 mm push button | Button A; the board's BOOT button is button B |
+| No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window and printed strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
 
-Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £60).
+Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
 ### Pins
 
@@ -53,7 +53,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 | Display MOSI / SCLK / CS / DC / RST | 23 / 18 / 15 / 2 / 4 (fixed by the board) |
 | Display backlight (PWM) | 32 |
 | INA226 SDA / SCL | 21 / 22 |
-| Button A (panel) / Button B (BOOT) | 33 / 0 |
+| Button (BOOT) | 0 |
 | Monitor cell sense (100 k / 100 k divider) | 34 |
 
 ### Wiring
@@ -79,6 +79,8 @@ pio device monitor                # serial console, 115200 baud; type 'help'
 The first boot formats the log storage, which takes a few seconds.
 
 ## Using it
+
+> **Changing:** the controls are moving to a single button (the BOOT button) with single, double and long presses: see CLAUDE.md, Display and controls, and milestone 11. Until that firmware change is made, the two-button controls below still apply.
 
 | Button | Short press | Long press (1 s) |
 | --- | --- | --- |

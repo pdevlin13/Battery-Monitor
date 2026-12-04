@@ -18,9 +18,9 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Current/voltage sensor | INA226 breakout (I²C, 36 V bus) | Onboard 0.1 Ω R100 shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ, 1 W) in parallel = 5 mΩ, 2 W | High-side, in the positive lead. Full scale about 16 A |
 | Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
-| Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
+| Button | The board's BOOT button (GPIO0), pressed through a flexible tab printed in the case | Single-button UI (see Display and controls). The EN (reset) button is left uncovered: a power cycle restarts the monitor |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
-| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
+| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
 The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
@@ -39,11 +39,10 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | TFT backlight (LEDK) | 32 | PWM dimming. Polarity to confirm: LEDK suggests low = on |
 | INA226 SDA | 21 | Default I²C, 100 kHz |
 | INA226 SCL | 22 | Default I²C |
-| Button A (panel) | 33 | Internal pull-up, active low |
-| Button B | 0 | BOOT button. Must not be held at power-up |
+| Button | 0 | BOOT button, the only button. If it is held at power-up the ESP32 starts in download mode; a power cycle clears it |
 | Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
 
-Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
+GPIO33 is free (it was the panel button in the two-button design). Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
 
 Wiring essentials:
 
@@ -81,7 +80,7 @@ CAL = \frac{0.00512}{I_{LSB} \cdot R_{shunt}} = \frac{0.00512}{0.0005 \cdot 0.00
 
 - Shunt and bus conversion time 1.1 ms, averaging 16: a new reading about every 35 ms (about 28 Hz), continuous shunt + bus mode.
 - Bus voltage LSB 1.25 mV; power LSB 12.5 mW (25 × current LSB).
-- Store shunt resistance and a gain correction factor in settings so calibration against a multimeter is a menu edit, not a recompile.
+- Store shunt resistance and a gain correction factor in settings so calibration against a multimeter is a serial command, not a recompile.
 - On any I²C error, retry, then re-initialise the INA226. RF from the transmitter can upset the bus.
 
 **Charge and energy**
@@ -111,14 +110,23 @@ Four screens in landscape (320×170), high-contrast large digits on black, drawn
 | Main | Large V and A, W, SoC bar with %, time remaining, uptime, cell icon, alarm banner |
 | Graph | Scrolling V (top) and A (bottom) traces with min/max labels; window 2, 10 or 30 min |
 | Stats | mAh, Wh, peak A, min V, max V, average A, uptime |
-| Settings | Capacity, start %, chemistry preset, warning/critical V, shunt value, current and voltage gain, zero current, backlight, auto-dim, graph window |
+| Menu | Backlight, graph window, capacity, start %, chemistry preset, warning V, critical V, auto-dim, reset session, exit. Calibration (shunt, gains, zero) is by serial command only |
 
-**Buttons**
+**Button (single-button controls)**
 
-- Button A (GPIO33): short press = next screen; long press (1 s) on Stats = reset session, with confirm.
-- Button B (GPIO0 / BOOT): short press = cycle backlight level; long press = open Settings.
-- In Settings: A = next item, B = change value (step up), long A = step down, long B = save and exit.
-- Long A on Graph cycles the window (2/10/30 min).
+One button, read with OneButton's click, double-click and long-press events. A single press is recognised only after the double-press window (about 0.35 s) has passed.
+
+| Where | Single press | Double press | Long press (1 s) |
+| --- | --- | --- | --- |
+| Main / Graph / Stats | Next screen | Open the menu | Nothing |
+| Menu | Nothing | Next item | Select the item |
+| Editing a value | Step the value (wraps at the end) | Nothing | Save and return to the menu |
+| Power-up prompt | Nothing | Switch between Resume and New | Confirm straight away |
+
+- With no press for 10 s, the menu or an edit closes and the Main screen returns; an unsaved edit is discarded.
+- Reset session needs a second long press to confirm, so a squashed button can't clear a session.
+- Value steps: capacity from a list (1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000 mAh; any other value by serial command), start % in 10 % steps, voltages in 0.1 V steps, backlight 25/50/100 %, graph window 2/10/30 min, chemistry and auto-dim from their options.
+- Precise settings (shunt, current and voltage gain, zero) stay on the serial commands; they are set once at the bench.
 
 **Alarm display**
 
@@ -146,7 +154,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 **Session persistence**
 
 - Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving Settings and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
-- At power-up, offer "Resume session / New session" for 5 s, defaulting to New (A = resume, B = new). After waking from a low-cell sleep the default is Resume, so pressing A to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
+- At power-up, offer "Resume session / New session" for 5 s with the default highlighted: a double press switches choice, a long press confirms at once, otherwise the highlighted choice is taken when the 5 s ends. The default is New, except after waking from a low-cell sleep, when it is Resume. A single press does nothing at the prompt, so a press just to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
 
 **Logging**
 
@@ -217,7 +225,7 @@ Keep measurement and statistics free of display code so they can be unit-tested 
 
 Build in this order, each milestone working on the hardware before the next starts.
 
-1. **Bring-up:** display test pattern with the board's pins, backlight PWM and its polarity confirmed, both buttons tested.
+1. **Bring-up:** display test pattern with the board's pins, backlight PWM and its polarity confirmed, button tested.
 2. **Sensor:** INA226 configured and calibrated; raw V, A, W on screen; I²C error recovery.
 3. **Statistics:** mAh, Wh, peak, min/max V, average, uptime; host unit tests for the maths.
 4. **Main and Stats screens** with button navigation and session reset.
@@ -227,6 +235,7 @@ Build in this order, each milestone working on the hardware before the next star
 8. **Monitor cell:** voltage icon, low-cell save and deep sleep.
 9. **Logging:** LittleFS CSV, session resume, serial export.
 10. **Field test** on a real activation and tune averaging and thresholds.
+11. **Single-button controls:** replace the two-button scheme built in milestones 4–7 with the single-button controls above (menu, value steps, timeout, power-up prompt). Update the serial button-simulation commands, the README's "Using it" section and `docs/field-test.md` to match. GPIO33 is no longer used.
 
 ## Testing and acceptance
 
@@ -253,6 +262,6 @@ Resolve these during bring-up; none blocks starting.
 - [ ] Is the JST socket's polarity (+/− on the silkscreen) correct against the cell's leads? Check with a meter before plugging in.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
-- [ ] Final GPIO for the panel button once the enclosure layout is known.
+- [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves.
 - [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits).
 - [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
