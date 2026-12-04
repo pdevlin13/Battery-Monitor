@@ -14,6 +14,7 @@ const Preset kPresets[(int)Chemistry::Count] = {
   {"LiFePO4 4S", 12.4f, 12.0f},   // brief defaults
   {"Li-ion 3S",  10.8f, 10.2f},   // 3.6 / 3.4 V per cell
   {"SLA 12V",    12.0f, 11.7f},   // about 50 % / 20 % at light load
+  {"LiPo 3S",    10.8f, 10.5f},   // 3.6 / 3.5 V per cell: LiPo packs swell if run lower
 };
 
 constexpr float MIN_V = 8.0f, MAX_V = 15.0f, V_STEP = 0.1f;

@@ -12,7 +12,7 @@ tools = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, tools)
 import monitor_link as link  # noqa: E402
 
-PRESETS = {"lifepo4": (12.4, 12.0), "liion3s": (10.8, 10.2), "sla": (12.0, 11.7)}
+PRESETS = {"lifepo4": (12.4, 12.0), "liion3s": (10.8, 10.2), "sla": (12.0, 11.7), "lipo3s": (10.8, 10.5)}
 
 
 class FakeMonitor:
@@ -64,7 +64,7 @@ class FakeMonitor:
             self.say("alarm cleared (filtered 13.100 V)")   # noise before the reply
             if key.endswith(".chem"):
                 if value not in PRESETS:
-                    return self.say(f"# err {key}: chem: lifepo4, liion3s or sla")
+                    return self.say(f"# err {key}: chem: lifepo4, liion3s, sla or lipo3s")
                 self.cfg[key] = value
                 self.cfg[key[:-4] + "alarm"] = "%.2f,%.2f" % PRESETS[value]
             elif key.endswith(".alarm"):

@@ -92,7 +92,7 @@ Everything is done with the board's BOOT button: a single press, a double press,
 | Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | – | Switch between Resume and New | Confirm now |
 
-The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
+The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
 
 **Choosing a battery:** the first menu item picks Bat 1 to Bat 4. While you step through them, the rows below show that battery's capacity and alarms. Saving a different battery starts a new session, because the charge used so far belongs to the old one; the last session is still in the log. The choice is remembered across power cycles.
 
@@ -144,7 +144,7 @@ Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
 Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
 ```
 
-`config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s` or `sla`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
+`config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 
 ## Getting the logs off
 

@@ -6,7 +6,7 @@
 //   active=1                      battery in use, 1-4
 //   bat1.name=Bat 1               1-10 printable characters
 //   bat1.capacity=2500            mAh, 100-100000
-//   bat1.chem=lifepo4             lifepo4 | liion3s | sla (setting it loads
+//   bat1.chem=lifepo4             lifepo4 | liion3s | sla | lipo3s (setting it loads
 //                                 that chemistry's alarm thresholds)
 //   bat1.alarm=12.40,12.00        warning,critical V; warning > critical
 //   ... bat2 to bat4 ...

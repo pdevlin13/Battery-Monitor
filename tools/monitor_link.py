@@ -24,6 +24,7 @@ NUM_BATTERIES = 4
 CHEMISTRIES = {
     "lifepo4": ("LiFePO4 4S", 12.4, 12.0),
     "liion3s": ("Li-ion 3S", 10.8, 10.2),
+    "lipo3s": ("LiPo 3S", 10.8, 10.5),
     "sla": ("SLA 12V", 12.0, 11.7),
 }
 BACKLIGHT_LEVELS = ("25", "50", "100")

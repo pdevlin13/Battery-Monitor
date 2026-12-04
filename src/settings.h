@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum class Chemistry : uint8_t { LiFePO4_4S, LiIon_3S, SLA_12V, Count };
+enum class Chemistry : uint8_t { LiFePO4_4S, LiIon_3S, SLA_12V, LiPo_3S, Count };
 
 constexpr int NUM_BATTERIES = 4;
 constexpr int BATTERY_NAME_LEN = 11;   // 10 characters + terminator

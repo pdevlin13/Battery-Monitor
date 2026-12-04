@@ -147,7 +147,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 - Four battery profiles, each with a name (up to 10 characters), capacity, chemistry and warning / critical voltage. Defaults: "Bat 1" to "Bat 4", 2500 mAh, LiFePO4 4S, 12.4 V / 12.0 V
 - Active battery (default 1), remembered across power cycles; start charge: 100 %
-- Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S and SLA presets
+- Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S, LiPo 3S and SLA presets
 - Shunt resistance: 0.005 Ω; current gain: 1.000; voltage gain: 1.000; zero offset: 0 mA (measured with no load)
 - Calibration changed over serial (`calA`, `calV`, `zero`, `shunt`, `gain`, `vgain`) is saved straight away
 - Backlight level, auto-dim on/off, graph window
@@ -158,7 +158,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 **Configuration protocol and desktop tool**
 
-- `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
+- `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `lipo3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
 - `tools/config_gui.py` (Python + Tkinter) reads the config, edits it in a form, saves and loads JSON files, and writes back only what changed: a battery's alarm after its chemistry, and `active` last, after asking, since it starts a new session. It shares the serial code in `tools/monitor_link.py` with `download.py` and opens the port without toggling DTR/RTS.
 
 **Session persistence**

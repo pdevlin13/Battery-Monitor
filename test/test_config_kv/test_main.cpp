@@ -67,6 +67,9 @@ static void test_round_trip() {
 
 static void test_chem_loads_preset_thresholds() {
   Settings s = defaultSettings();
+  TEST_ASSERT_TRUE(set(s, "bat2.chem=lipo3s"));
+  TEST_ASSERT_EQUAL(Chemistry::LiPo_3S, s.bat[1].chemistry);
+  TEST_ASSERT_EQUAL_FLOAT(10.5f, s.bat[1].critV);
   TEST_ASSERT_TRUE(set(s, "bat1.chem=liion3s"));
   TEST_ASSERT_EQUAL_FLOAT(10.8f, s.bat[0].warnV);
   TEST_ASSERT_EQUAL_FLOAT(10.2f, s.bat[0].critV);

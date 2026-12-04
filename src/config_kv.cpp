@@ -9,7 +9,7 @@
 
 namespace {
 
-const char* const kChemTokens[(int)Chemistry::Count] = {"lifepo4", "liion3s", "sla"};
+const char* const kChemTokens[(int)Chemistry::Count] = {"lifepo4", "liion3s", "sla", "lipo3s"};
 const uint8_t kGraphMin[] = {2, 10, 30};
 
 bool parseFloat(const char* v, float* out) {
@@ -101,7 +101,7 @@ bool configSet(Settings& s, const char* key, const char* value, char* err, size_
     } else if (!strcmp(field, "chem")) {
       int c = 0;
       while (c < (int)Chemistry::Count && strcmp(value, kChemTokens[c])) c++;
-      if (c == (int)Chemistry::Count) return fail(err, n, "chem: lifepo4, liion3s or sla"), false;
+      if (c == (int)Chemistry::Count) return fail(err, n, "chem: lifepo4, liion3s, sla or lipo3s"), false;
       applyPreset(b, (Chemistry)c);
     } else if (!strcmp(field, "alarm")) {
       alarmKey = true;

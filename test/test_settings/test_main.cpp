@@ -28,6 +28,10 @@ static void test_chemistry_step_applies_preset_and_wraps() {
   TEST_ASSERT_EQUAL_FLOAT(10.2f, s.bat[0].critV);
   menu::step(s, menu::Chem);
   TEST_ASSERT_EQUAL(Chemistry::SLA_12V, s.bat[0].chemistry);
+  menu::step(s, menu::Chem);
+  TEST_ASSERT_EQUAL(Chemistry::LiPo_3S, s.bat[0].chemistry);
+  TEST_ASSERT_EQUAL_FLOAT(10.8f, s.bat[0].warnV);
+  TEST_ASSERT_EQUAL_FLOAT(10.5f, s.bat[0].critV);
   menu::step(s, menu::Chem);   // wraps
   TEST_ASSERT_EQUAL(Chemistry::LiFePO4_4S, s.bat[0].chemistry);
   TEST_ASSERT_EQUAL_FLOAT(12.4f, s.bat[0].warnV);
