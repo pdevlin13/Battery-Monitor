@@ -229,7 +229,7 @@ void drawStats(TFT_eSprite& s, const UiModel& m) {
 
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::LABEL, col::BG);
-  s.drawString("Hold A: reset session", 4, 152, 2);
+  s.drawString("Double: menu, then Reset session", 4, 152, 2);
   if (t.gapS >= 1.0) {
     snprintf(b, sizeof b, "gaps %.0f s", t.gapS);
     s.setTextDatum(TR_DATUM);
