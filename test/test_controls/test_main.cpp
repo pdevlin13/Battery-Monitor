@@ -25,13 +25,13 @@ static void test_double_opens_menu_and_moves_items() {
   Controls c;
   c.press(Press::Double, live, 0);
   TEST_ASSERT_EQUAL(Mode::Menu, c.mode());
-  TEST_ASSERT_EQUAL(menu::Backlight, c.item());
+  TEST_ASSERT_EQUAL(menu::BatteryItem, c.item());   // first: the one used in the field
   c.press(Press::Single, live, 0);   // nothing in the menu
-  TEST_ASSERT_EQUAL(menu::Backlight, c.item());
+  TEST_ASSERT_EQUAL(menu::BatteryItem, c.item());
   c.press(Press::Double, live, 0);
-  TEST_ASSERT_EQUAL(menu::GraphWin, c.item());
+  TEST_ASSERT_EQUAL(menu::Backlight, c.item());
   for (int i = 0; i < menu::COUNT - 1; i++) c.press(Press::Double, live, 0);
-  TEST_ASSERT_EQUAL(menu::Backlight, c.item());   // wraps
+  TEST_ASSERT_EQUAL(menu::BatteryItem, c.item());   // wraps
 }
 
 static void test_edit_steps_and_long_saves() {
@@ -40,11 +40,11 @@ static void test_edit_steps_and_long_saves() {
   for (int i = 0; i < menu::Capacity; i++) c.press(Press::Double, live, 0);
   c.press(Press::Long, live, 0);                 // select Capacity
   TEST_ASSERT_EQUAL(Mode::Edit, c.mode());
-  TEST_ASSERT_EQUAL_UINT32(2500, c.draft().capacityMah);
+  TEST_ASSERT_EQUAL_UINT32(2500, c.draft().bat[0].capacityMah);
   c.press(Press::Single, live, 0);
-  TEST_ASSERT_EQUAL_UINT32(3000, c.draft().capacityMah);
+  TEST_ASSERT_EQUAL_UINT32(3000, c.draft().bat[0].capacityMah);
   c.press(Press::Double, live, 0);               // two steps
-  TEST_ASSERT_EQUAL_UINT32(5000, c.draft().capacityMah);
+  TEST_ASSERT_EQUAL_UINT32(5000, c.draft().bat[0].capacityMah);
   TEST_ASSERT_EQUAL(Action::SaveSetting, c.press(Press::Long, live, 0));
   TEST_ASSERT_EQUAL(Mode::Menu, c.mode());
   TEST_ASSERT_EQUAL(menu::Capacity, c.item());   // back on the same item
@@ -52,7 +52,8 @@ static void test_edit_steps_and_long_saves() {
 
 static void test_backlight_edit_previews() {
   Controls c;
-  c.press(Press::Double, live, 0);   // menu, item 0 = Backlight
+  c.press(Press::Double, live, 0);   // menu
+  c.press(Press::Double, live, 0);   // Backlight
   c.press(Press::Long, live, 0);
   TEST_ASSERT_EQUAL(Action::PreviewBacklight, c.press(Press::Single, live, 0));
   TEST_ASSERT_EQUAL_UINT8((live.backlightIndex + 1) % 3, c.draft().backlightIndex);

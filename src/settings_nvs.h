@@ -10,6 +10,7 @@ struct SessionRecord {
   uint32_t      id;         // log file number (sNNNN.csv)
   float         startPct;   // start charge the SoC is counted from
   bool          flatSleep;  // saved just before a low-cell sleep: offer Resume by default
+  uint8_t       battery;    // Settings::active when saved: Resume selects it again
   SessionTotals totals;
 };
 

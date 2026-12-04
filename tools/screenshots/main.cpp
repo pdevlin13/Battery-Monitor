@@ -45,6 +45,7 @@ static UiModel baseModel() {
   m.totals.readings = 79310;
   m.avgA = 0.66f;
   m.capacityMah = 2500;
+  m.batteryName = "Bat 1";
   m.socPct = socPct(2500, 100, m.totals.mAh);
   m.hoursLeft = hoursRemaining(2500, 100, m.totals.mAh, 0.66f);
   m.uptimeS = 47 * 60 + 12;
@@ -211,6 +212,18 @@ int main(int argc, char** argv) {
   shot("menu_backlight", [] {
     Settings s = defaultSettings();
     screens::drawMenu(frame, s, s, menu::Backlight, false);
+  });
+  shot("menu_choosing_battery", [] {
+    Settings live = defaultSettings();
+    const char* names[] = {"LiFePO4 6A", "Bioenno 3A", "Li-ion 3S", "Yuasa 7Ah"};
+    const uint32_t caps[] = {6000, 3000, 2600, 7000};
+    for (int i = 0; i < NUM_BATTERIES; i++) {
+      snprintf(live.bat[i].name, BATTERY_NAME_LEN, "%s", names[i]);
+      live.bat[i].capacityMah = caps[i];
+    }
+    Settings draft = live;
+    menu::step(draft, menu::BatteryItem);
+    screens::drawMenu(frame, live, draft, menu::BatteryItem, true);
   });
   shot("menu_editing_capacity", [] {
     Settings live = defaultSettings(), draft = live;

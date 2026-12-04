@@ -20,46 +20,18 @@ import re
 import sys
 import time
 
-try:
-    import serial
-except ImportError:
+import monitor_link as link
+from monitor_link import command, open_port, read_line
+
+if link.serial is None:
     sys.exit("pyserial is needed: pip install pyserial")
 
-BAUD = 115200
 LIST_RE = re.compile(r"^\s*(\d+)\s+(s\d+\.csv)\s+(\d+)(\s+current)?\s*$")
 BEGIN_RE = re.compile(r"^# begin (s\d+\.csv) (\d+) bytes$")
 END_RE = re.compile(r"^# end (s\d+\.csv) (\d+) bytes (\d+) lines$")
 HEADER = "t_s,V,A,W,mAh,alarm"
 # t_s, then V, A, W (all empty when there were no readings), mAh, alarm.
 ROW_RE = re.compile(r"^\d+,(-?[\d.]+,-?[\d.]+,-?[\d.]+|,,),-?[\d.]+,\d$")
-
-
-def open_port(name):
-    port = serial.Serial()
-    port.port = name
-    port.baudrate = BAUD
-    port.timeout = 0.5
-    # Set before open(): pyserial applies them as the port opens, so the
-    # auto-reset circuit never sees a pulse.
-    port.dtr = False
-    port.rts = False
-    port.open()
-    time.sleep(0.2)
-    port.reset_input_buffer()
-    return port
-
-
-def read_line(port, deadline):
-    while time.monotonic() < deadline:
-        raw = port.readline()
-        if raw:
-            return raw.decode("ascii", errors="replace").rstrip("\r\n")
-    raise TimeoutError("no reply from the monitor")
-
-
-def command(port, text):
-    port.write((text + "\n").encode("ascii"))
-    port.flush()
 
 
 def list_sessions(port):

@@ -110,7 +110,7 @@ Four screens in landscape (320×170), high-contrast large digits on black, drawn
 | Main | Large V and A, W, SoC bar with %, time remaining, uptime, cell icon, alarm banner |
 | Graph | Scrolling V (top) and A (bottom) traces with min/max labels; window 2, 10 or 30 min |
 | Stats | mAh, Wh, peak A, min V, max V, average A, uptime |
-| Menu | Backlight, graph window, capacity, start %, chemistry preset, warning V, critical V, auto-dim, reset session, exit. Calibration (shunt, gains, zero) is by serial command only |
+| Menu | Battery (1–4), backlight, graph window, capacity, start %, chemistry preset, warning V, critical V, auto-dim, reset session, exit. Capacity, chemistry and the alarm voltages are the active battery's. Calibration (shunt, gains, zero) is by serial command or the desktop tool only |
 
 **Button (single-button controls)**
 
@@ -126,7 +126,7 @@ One button, read with OneButton's click, double-click and long-press events. A s
 
 - With no press for 10 s, the menu or an edit closes and the Main screen returns; an unsaved edit is discarded.
 - Reset session needs a second long press to confirm, so a squashed button can't clear a session.
-- Value steps: capacity from a list (1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000 mAh; any other value by serial command), start % in 10 % steps, voltages in 0.1 V steps, backlight 25/50/100 %, graph window 2/10/30 min, chemistry and auto-dim from their options.
+- Value steps: battery 1 → 2 → 3 → 4 (shown with its name; while choosing, the rows below preview that battery's values), capacity from a list (1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000 mAh; any other value by serial command), start % in 10 % steps, voltages in 0.1 V steps, backlight 25/50/100 %, graph window 2/10/30 min, chemistry and auto-dim from their options.
 - Precise settings (shunt, current and voltage gain, zero) stay on the serial commands; they are set once at the bench.
 
 **Alarm display**
@@ -145,16 +145,25 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 **Settings (NVS), with defaults**
 
-- Battery capacity: 2500 mAh; start charge: 100 %
+- Four battery profiles, each with a name (up to 10 characters), capacity, chemistry and warning / critical voltage. Defaults: "Bat 1" to "Bat 4", 2500 mAh, LiFePO4 4S, 12.4 V / 12.0 V
+- Active battery (default 1), remembered across power cycles; start charge: 100 %
 - Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S and SLA presets
-- Warning / critical voltage: 12.4 V / 12.0 V
 - Shunt resistance: 0.005 Ω; current gain: 1.000; voltage gain: 1.000; zero offset: 0 mA (measured with no load)
 - Calibration changed over serial (`calA`, `calV`, `zero`, `shunt`, `gain`, `vgain`) is saved straight away
 - Backlight level, auto-dim on/off, graph window
 
+**Battery profiles**
+
+- In the field the user picks Bat 1 to Bat 4 from the menu. Saving a different battery starts a new session (the totals belong to the battery they were drawn from; the old session stays in the log). The session record stores the battery index, and Resume restores it.
+
+**Configuration protocol and desktop tool**
+
+- `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
+- `tools/config_gui.py` (Python + Tkinter) reads the config, edits it in a form, saves and loads JSON files, and writes back only what changed: a battery's alarm after its chemistry, and `active` last, after asking, since it starts a new session. It shares the serial code in `tools/monitor_link.py` with `download.py` and opens the port without toggling DTR/RTS.
+
 **Session persistence**
 
-- Save running totals (mAh, Wh, peak, min V, max V, session time, start %) to NVS every 60 seconds, on session reset, on leaving the menu and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
+- Save running totals (mAh, Wh, peak, min V, max V, session time, start %, battery) to NVS every 60 seconds, on session reset, on leaving the menu and before low-cell sleep. NVS is wear-levelled, so a small record every minute is safe for years. At most the last minute is lost on a power cut.
 - At power-up, offer "Resume session / New session" for 5 s with the default highlighted: a double press switches choice, a long press confirms at once, otherwise the highlighted choice is taken when the 5 s ends. The default is New, except after a low-cell sleep, when it is Resume (the last save before sleeping sets a flag in the session record; any later save clears it). A single press does nothing at the prompt, so a press just to check a still-flat cell can't replace the saved session with an empty one. Nothing is saved until the choice is made, and readings taken while the prompt is up count towards whichever session is chosen.
 
 **Logging**
@@ -215,7 +224,9 @@ src/
   stats.*         coulomb counting, peaks, averages, SoC, time remaining
   alarm.*         filtered voltage, thresholds, hysteresis
   cell.*          monitor cell ADC, low-cell sleep
-  settings.*      NVS load/save, presets
+  settings.*      NVS load/save, battery profiles, presets
+  config_kv.*     key=value settings protocol (config / set)
+  controls.*      single-button state machine
   logger.*        LittleFS CSV, serial commands
   ui/             screens (main, graph, stats, settings), widgets, backlight
 ```
@@ -237,6 +248,7 @@ Build in this order, each milestone working on the hardware before the next star
 9. **Logging:** LittleFS CSV, session resume, serial export.
 10. **Field test** on a real activation and tune averaging and thresholds.
 11. **Single-button controls:** replace the two-button scheme built in milestones 4–7 with the single-button controls above (menu, value steps, timeout, power-up prompt). Update the serial button-simulation commands, the README's "Using it" section and `docs/field-test.md` to match. GPIO33 is no longer used.
+12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and `tools/config_gui.py`.
 
 ## Testing and acceptance
 
@@ -253,6 +265,8 @@ The firmware is done when every check below passes on the built unit.
 | RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
+| Battery profiles | Choose another battery from the menu; power cycle | New session on the new battery's capacity and alarms; the choice survives the power cycle |
+| Desktop tool | Read, edit, write and read back with `config_gui.py`; save and load a file | Values match; no reset of the board |
 
 ## Open questions
 

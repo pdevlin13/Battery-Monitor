@@ -21,6 +21,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 - **Live readings:** volts (2 decimals), amps (2 decimals below 10 A) and watts (1 decimal), updated 4 times a second.
 - **Session statistics:** mAh and Wh used, peak current, min and max voltage, average current and session time, all resettable.
+- **Four battery profiles:** each has its own name, capacity, chemistry and alarm voltages. Pick Bat 1 to Bat 4 from the menu in the field; the monitor remembers the last one.
 - **State of charge** from coulomb counting against your battery's capacity and starting charge. It doesn't use voltage, because LiFePO4 is too flat for that.
 - **Time remaining** from the remaining capacity and a 3-minute moving average of current, so bursty SSB and CW don't make it jump about.
 - **Graphs:** scrolling voltage and current over 2, 10 or 30 minutes.
@@ -28,7 +29,8 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it with the scripts in `tools/`.
-- **Calibration from the menu or over serial** against a multimeter, with no recompiling.
+- **Desktop configuration:** a small Windows program reads the settings over USB, lets you edit them, saves them to a file and writes them back.
+- **Calibration over serial** against a multimeter, with no recompiling.
 - **Radio friendly:** Wi-Fi and Bluetooth are never switched on. I²C runs at 100 kHz and recovers from errors, in case RF upsets the bus. The firmware never switches the radio's supply.
 
 ## Hardware
@@ -90,12 +92,14 @@ Everything is done with the board's BOOT button: a single press, a double press,
 | Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | – | Switch between Resume and New | Confirm now |
 
-The menu items are backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, auto-dim, reset session and exit. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command only.
+The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
+
+**Choosing a battery:** the first menu item picks Bat 1 to Bat 4. While you step through them, the rows below show that battery's capacity and alarms. Saving a different battery starts a new session, because the charge used so far belongs to the old one; the last session is still in the log. The choice is remembered across power cycles.
 
 At power-up, if there's a saved session, you get 5 s to choose Resume or New. The default is New, or Resume if the monitor last went to sleep on a flat cell. After a low-cell sleep, charge the cell and switch the monitor off and on.
 
 <p>
-  <img src="docs/images/menu_editing_capacity.png" width="320" alt="Menu editing the battery capacity">
+  <img src="docs/images/menu_choosing_battery.png" width="320" alt="Menu choosing battery 2, Bioenno 3A, with its 3000 mAh capacity shown below">
   <img src="docs/images/resume_prompt.png" width="320" alt="Power-up prompt to resume the saved session, with New highlighted">
 </p>
 
@@ -110,6 +114,20 @@ Calibrate with a bench supply, a load and a multimeter:
 
 Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
 
+### Desktop configuration
+
+`tools/config_gui.py` sets up the monitor from a PC, which is easier than the button for naming batteries and typing in exact values. It needs Python with `pyserial` (Tkinter comes with Python on Windows).
+
+```sh
+python tools/config_gui.py
+```
+
+Choose the port and press **Read from monitor**. Edit the four batteries (name up to 10 characters, capacity, chemistry and alarm voltages), the display settings and, with care, the calibration. **Write to monitor** checks the form, sends only what has changed and reads the result back. If the battery in use changes, it asks first, because that starts a new session. **Save to file** and **Load from file** keep a copy as JSON, to set up a second unit the same way or to restore after a reset.
+
+<p><img src="docs/images/config_gui.png" width="640" alt="The desktop configuration window with four named batteries"></p>
+
+Like the log download, it opens the port without toggling DTR or RTS, so the monitor isn't reset.
+
 ### Serial commands
 
 ```
@@ -117,7 +135,7 @@ Readings:    watch (1 s averages on/off), ina (registers + counters)
 Session:     stats, reset, save (to NVS and flash now)
 Logs:        list, dump <n> (CSV; current if no n), clear (all but current)
 Settings:    settings (show), defaults (restore and save),
-             capacity <mAh>, start <percent>
+             config (every setting as key=value), set <key>=<value>
 Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)
 Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,
              shunt <ohm>, gain <x>, vgain <x>, cal (show)
@@ -125,6 +143,8 @@ Button:      press, double, hold (same as pressing it)
 Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
 Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
 ```
+
+`config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s` or `sla`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 
 ## Getting the logs off
 
@@ -147,10 +167,16 @@ The download script opens the port without toggling DTR or RTS, so it doesn't re
 
 ## Tests
 
-The measurement, statistics, alarm, settings, cell and log code has no Arduino dependencies, so it's unit-tested on the PC. You need a host C++ compiler, such as MinGW-w64 on Windows.
+The measurement, statistics, alarm, settings, configuration, controls, cell and log code has no Arduino dependencies, so it's unit-tested on the PC. You need a host C++ compiler, such as MinGW-w64 on Windows.
 
 ```sh
 pio test -e native
+```
+
+The PC tools are tested against a simulated monitor that speaks the firmware's serial protocol, so no hardware is needed:
+
+```sh
+python tools/test_monitor_link.py
 ```
 
 ### Screenshots
@@ -173,11 +199,14 @@ src/
   graph_data.*      graph history for the three windows
   alarm.*           filtered voltage, thresholds, hysteresis
   cell.*, power.*   monitor cell and deep sleep
-  settings*.*       settings, presets, NVS storage
+  settings*.*       settings, battery profiles, presets, NVS storage
+  config_kv.*       key=value settings protocol for config / set
+  controls.*        single-button state machine
   logfmt.*, logger.*  CSV format and LittleFS logging
   ui/               screens, widgets, backlight
 test/               host unit tests
-tools/              download.py, plot.py, screenshot renderer
+tools/              config_gui.py, download.py, plot.py, monitor_link.py
+                    (shared serial code), screenshot renderer
 docs/               bill of materials, field-test checklist, README images
 ```
 

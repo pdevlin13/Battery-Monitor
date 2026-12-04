@@ -36,12 +36,17 @@ float stepWrap(float v, float lo, float hi) {
 }  // namespace
 
 Settings defaultSettings() {
-  Settings s;
-  s.capacityMah    = (uint32_t)DEFAULT_CAPACITY_MAH;
+  Settings s = {};
+  for (int i = 0; i < NUM_BATTERIES; i++) {
+    Battery& b = s.bat[i];
+    snprintf(b.name, sizeof b.name, "Bat %d", i + 1);
+    b.capacityMah = (uint32_t)DEFAULT_CAPACITY_MAH;
+    b.chemistry   = Chemistry::LiFePO4_4S;
+    b.warnV       = DEFAULT_WARN_V;
+    b.critV       = DEFAULT_CRIT_V;
+  }
+  s.active         = 0;
   s.startPct       = (uint8_t)DEFAULT_START_PCT;
-  s.chemistry      = Chemistry::LiFePO4_4S;
-  s.warnV          = DEFAULT_WARN_V;
-  s.critV          = DEFAULT_CRIT_V;
   s.shuntOhm       = DEFAULT_SHUNT_OHM;
   s.currentGain    = DEFAULT_GAIN;
   s.zeroA          = DEFAULT_ZERO_A;
@@ -57,11 +62,23 @@ const char* chemistryName(Chemistry c) {
   return (int)c < (int)Chemistry::Count ? kPresets[(int)c].name : "?";
 }
 
-void applyPreset(Settings& s, Chemistry c) {
+void presetThresholds(Chemistry c, float* warnV, float* critV) {
   if ((int)c >= (int)Chemistry::Count) c = Chemistry::LiFePO4_4S;
-  s.chemistry = c;
-  s.warnV = kPresets[(int)c].warnV;
-  s.critV = kPresets[(int)c].critV;
+  *warnV = kPresets[(int)c].warnV;
+  *critV = kPresets[(int)c].critV;
+}
+
+void applyPreset(Battery& b, Chemistry c) {
+  if ((int)c >= (int)Chemistry::Count) c = Chemistry::LiFePO4_4S;
+  b.chemistry = c;
+  presetThresholds(c, &b.warnV, &b.critV);
+}
+
+bool validName(const char* n) {
+  size_t len = 0;
+  for (; len < BATTERY_NAME_LEN && n[len]; len++)
+    if (n[len] < 0x20 || n[len] > 0x7E) return false;
+  return len >= 1 && len < BATTERY_NAME_LEN;
 }
 
 bool validate(Settings& s) {
@@ -69,12 +86,18 @@ bool validate(Settings& s) {
   auto fixf = [&](float& v, float lo, float hi, float def) {
     if (!(v >= lo && v <= hi)) { v = def; ok = false; }
   };
-  if (s.capacityMah < 100 || s.capacityMah > 100000) { s.capacityMah = (uint32_t)DEFAULT_CAPACITY_MAH; ok = false; }
+  for (int i = 0; i < NUM_BATTERIES; i++) {
+    Battery& b = s.bat[i];
+    b.name[BATTERY_NAME_LEN - 1] = 0;
+    if (!validName(b.name)) { snprintf(b.name, sizeof b.name, "Bat %d", i + 1); ok = false; }
+    if (b.capacityMah < 100 || b.capacityMah > 100000) { b.capacityMah = (uint32_t)DEFAULT_CAPACITY_MAH; ok = false; }
+    if ((int)b.chemistry >= (int)Chemistry::Count) { b.chemistry = Chemistry::LiFePO4_4S; ok = false; }
+    fixf(b.warnV, MIN_V, MAX_V, kPresets[(int)b.chemistry].warnV);
+    fixf(b.critV, MIN_V, MAX_V, kPresets[(int)b.chemistry].critV);
+    if (!(b.critV < b.warnV)) { applyPreset(b, b.chemistry); ok = false; }
+  }
+  if (s.active >= NUM_BATTERIES) { s.active = 0; ok = false; }
   if (s.startPct < 1 || s.startPct > 100) { s.startPct = (uint8_t)DEFAULT_START_PCT; ok = false; }
-  if ((int)s.chemistry >= (int)Chemistry::Count) { s.chemistry = Chemistry::LiFePO4_4S; ok = false; }
-  fixf(s.warnV, MIN_V, MAX_V, kPresets[(int)s.chemistry].warnV);
-  fixf(s.critV, MIN_V, MAX_V, kPresets[(int)s.chemistry].critV);
-  if (!(s.critV < s.warnV)) { applyPreset(s, s.chemistry); ok = false; }
   fixf(s.shuntOhm, MIN_SHUNT, MAX_SHUNT, DEFAULT_SHUNT_OHM);
   fixf(s.currentGain, MIN_GAIN, MAX_GAIN, DEFAULT_GAIN);
   fixf(s.voltGain, MIN_GAIN, MAX_GAIN, DEFAULT_VOLT_GAIN);
@@ -93,7 +116,7 @@ const int NUM_CAPACITIES = sizeof CAPACITIES / sizeof CAPACITIES[0];
 
 const char* label(int item) {
   static const char* const kLabels[COUNT] = {
-    "Backlight", "Graph window", "Capacity", "Start charge", "Chemistry",
+    "Battery", "Backlight", "Graph window", "Capacity", "Start charge", "Chemistry",
     "Warning",   "Critical",     "Auto-dim", "Reset session", "Exit",
   };
   return item >= 0 && item < COUNT ? kLabels[item] : "";
@@ -109,18 +132,23 @@ void format(const Settings& s, int item, char* b, size_t n) {
       snprintf(b, n, "%u min", kMin[s.graphWindow % 3]);
       break;
     }
-    case Capacity:  snprintf(b, n, "%lu mAh", (unsigned long)s.capacityMah); break;
+    case BatteryItem: snprintf(b, n, "%u: %s", s.active % NUM_BATTERIES + 1, activeBattery(s).name); break;
+    case Capacity:  snprintf(b, n, "%lu mAh", (unsigned long)activeBattery(s).capacityMah); break;
     case StartPct:  snprintf(b, n, "%u %%", s.startPct); break;
-    case Chem:      snprintf(b, n, "%s", chemistryName(s.chemistry)); break;
-    case WarnV:     snprintf(b, n, "%.1f V", s.warnV); break;
-    case CritV:     snprintf(b, n, "%.1f V", s.critV); break;
+    case Chem:      snprintf(b, n, "%s", chemistryName(activeBattery(s).chemistry)); break;
+    case WarnV:     snprintf(b, n, "%.1f V", activeBattery(s).warnV); break;
+    case CritV:     snprintf(b, n, "%.1f V", activeBattery(s).critV); break;
     case AutoDim:   snprintf(b, n, "%s", s.autoDim ? "On" : "Off"); break;
     default: if (n) b[0] = 0;
   }
 }
 
 void step(Settings& s, int item) {
+  Battery& bat = activeBattery(s);
   switch (item) {
+    case BatteryItem:
+      s.active = (uint8_t)((s.active + 1) % NUM_BATTERIES);
+      break;
     case Backlight:
       s.backlightIndex = (uint8_t)((s.backlightIndex + 1) % sizeof BL_LEVELS_PCT);
       break;
@@ -129,8 +157,8 @@ void step(Settings& s, int item) {
       break;
     case Capacity: {   // next listed value above; a value set by serial joins the list there
       int i = 0;
-      while (i < NUM_CAPACITIES && CAPACITIES[i] <= s.capacityMah) i++;
-      s.capacityMah = CAPACITIES[i < NUM_CAPACITIES ? i : 0];
+      while (i < NUM_CAPACITIES && CAPACITIES[i] <= bat.capacityMah) i++;
+      bat.capacityMah = CAPACITIES[i < NUM_CAPACITIES ? i : 0];
       break;
     }
     case StartPct: {   // 10 % steps, 10-100, wrapping
@@ -139,18 +167,18 @@ void step(Settings& s, int item) {
       break;
     }
     case Chem:
-      applyPreset(s, (Chemistry)(((int)s.chemistry + 1) % (int)Chemistry::Count));
+      applyPreset(bat, (Chemistry)(((int)bat.chemistry + 1) % (int)Chemistry::Count));
       break;
     case WarnV: {      // stays above critical
-      const Preset& p = kPresets[(int)s.chemistry];
-      float lo = fmaxf(p.warnV - V_SPAN, s.critV + V_STEP);
-      s.warnV = stepWrap(s.warnV, lo, fmaxf(p.warnV + V_SPAN, lo));
+      const Preset& p = kPresets[(int)bat.chemistry];
+      float lo = fmaxf(p.warnV - V_SPAN, bat.critV + V_STEP);
+      bat.warnV = stepWrap(bat.warnV, lo, fmaxf(p.warnV + V_SPAN, lo));
       break;
     }
     case CritV: {      // stays below warning
-      const Preset& p = kPresets[(int)s.chemistry];
-      float hi = fminf(p.critV + V_SPAN, s.warnV - V_STEP);
-      s.critV = stepWrap(s.critV, fminf(p.critV - V_SPAN, hi), hi);
+      const Preset& p = kPresets[(int)bat.chemistry];
+      float hi = fminf(p.critV + V_SPAN, bat.warnV - V_STEP);
+      bat.critV = stepWrap(bat.critV, fminf(p.critV - V_SPAN, hi), hi);
       break;
     }
     case AutoDim:

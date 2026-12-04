@@ -48,6 +48,8 @@ Do these in order; each is saved straight away.
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA) |
 | Log export | `python tools/download.py COMx` | One CSV per session; `python tools/plot.py logs/*.csv` graphs them |
+| Battery switch | Menu → Battery → Bat 2, hold to save; then power off and on | "Bat 2: new session"; Main shows Bat 2's name and capacity; after the power cycle Bat 2 is still in use |
+| Desktop tool | `python tools/config_gui.py`: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |
 
 Monitor cell run: also note whether the board browns out before 3.3 V
 (open question about the regulator). If the screen goes wrong or the board
@@ -62,8 +64,9 @@ resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
 
 ## 5. On a real activation
 
-Before leaving: charge the monitor cell, set capacity and start % in
-Settings, `reset` (or New at power-up).
+Before leaving: charge the monitor cell, choose the battery you're taking
+(Menu → Battery; set up its name, capacity and alarms beforehand with
+`tools/config_gui.py`), set start %, and `reset` (or New at power-up).
 
 During: just operate. Note roughly when you change mode or band.
 
@@ -84,7 +87,8 @@ Look for:
   (halves how many hours fit in the log storage).
 - **Battery used vs SoC shown at the end**: if the pack ran out at a
   different % than the screen said, the capacity setting is off: real
-  usable capacity ≈ mAh used when it hit the critical alarm.
+  usable capacity ≈ mAh used when it hit the critical alarm. Put the
+  corrected figure into that battery's profile.
 
 ## Results
 

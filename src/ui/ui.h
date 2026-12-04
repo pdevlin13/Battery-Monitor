@@ -25,7 +25,8 @@ struct UiModel {
   float         avgA;          // session average
   float         socPct;
   float         hoursLeft;     // < 0 = unknown, shown as --:--
-  float         capacityMah;
+  float         capacityMah;   // of the selected battery
+  const char*   batteryName;
 
   uint32_t      uptimeS;
   float         cellV;         // monitor cell, smoothed

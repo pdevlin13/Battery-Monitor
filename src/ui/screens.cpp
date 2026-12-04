@@ -79,7 +79,7 @@ void drawMain(TFT_eSprite& s, const UiModel& m) {
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::TEXT, col::BG);
   s.drawString(b, 4, 148, 2);
-  snprintf(b, sizeof b, "of %.0f mAh", m.capacityMah);
+  snprintf(b, sizeof b, "%s, %.0f mAh", m.batteryName ? m.batteryName : "", m.capacityMah);
   s.setTextDatum(TR_DATUM);
   s.setTextColor(col::LABEL, col::BG);
   s.drawString(b, 316, 148, 2);
@@ -268,7 +268,7 @@ void drawMenu(TFT_eSprite& s, const Settings& live, const Settings& draft, int i
     s.setTextColor(sel ? col::TEXT : col::LABEL, bg);
     s.drawString(menu::label(i), 6, y + ROW_H / 2, 2);
 
-    menu::format(sel && editing ? draft : live, i, b, sizeof b);
+    menu::format(editing ? draft : live, i, b, sizeof b);   // draft: a battery choice previews its own rows
     s.setTextDatum(MR_DATUM);
     s.setTextColor(sel ? col::WATTS : col::TEXT, bg);
     int w = s.drawString(b, 310, y + ROW_H / 2, 4);   // font 4 is 26 px: fills the row

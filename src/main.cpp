@@ -22,6 +22,7 @@
 #include "cell.h"
 #include "power.h"
 #include "config.h"
+#include "config_kv.h"
 #include "graph_data.h"
 #include "ina226_math.h"
 #include "logger.h"
@@ -60,11 +61,15 @@ static SessionRecord saved = {};   // from NVS at power-up
 static bool     sessionLive = false;
 static uint32_t sessionId = 0;
 
+static void applySettings();   // below, with the other settings code
+static void saveSettings();
+
 // flatSleep: about to sleep on a flat cell, so the next power-up offers
 // Resume by default. Every ordinary save clears it.
 static void saveSession(bool flatSleep = false) {
   if (!sessionLive) return;
-  SessionRecord r = {sessionId, (float)settings.startPct, flatSleep, session.totals()};
+  SessionRecord r = {sessionId, (float)settings.startPct, flatSleep, settings.active,
+                     session.totals()};
   if (!settings_nvs::saveSession(r)) Serial.println("session: NVS save FAILED");
   logger::flush();
 }
@@ -76,6 +81,11 @@ static void beginSession(bool resume, uint32_t startMs) {
     session.merge(saved.totals);
     sessionId = saved.id;
     settings.startPct = (uint8_t)lroundf(saved.startPct);   // as the session began
+    if (saved.battery < NUM_BATTERIES && saved.battery != settings.active) {
+      settings.active = saved.battery;   // the battery the session was counting
+      applySettings();
+      saveSettings();
+    }
     logger::startSession(sessionId, (uint32_t)saved.totals.elapsedS, startMs);
   } else {
     uint32_t last = max(max(saved.id, sessionId), logger::lastFileId());
@@ -146,18 +156,19 @@ static void alarmUpdate() {
   }
 }
 
-static void resetSession() {
+static void resetSession(const char* toast = "Session reset") {
   if (!sessionLive) { Serial.println("answer the Resume prompt first"); return; }
   session.reset();
   beginSession(false, millis());   // new log file too
-  ui::toast("Session reset");
+  ui::toast(toast);
 }
 
 // ---------------- Settings ----------------
 // Push the settings out to every module that uses them.
 static void applySettings() {
   sensor::setCalibration({settings.shuntOhm, settings.currentGain, settings.zeroA, settings.voltGain});
-  battAlarm.setConfig({settings.warnV, settings.critV, ALARM_HYSTERESIS_V, ALARM_HOLD_MS});
+  const Battery& bat = activeBattery(settings);
+  battAlarm.setConfig({bat.warnV, bat.critV, ALARM_HYSTERESIS_V, ALARM_HOLD_MS});
   backlight::setLevelIndex(settings.backlightIndex);
   backlight::setAutoDim(settings.autoDim);
 }
@@ -177,30 +188,34 @@ static void syncCalibration() {
   saveSettings();
 }
 
-static void printSettings() {
-  char b[24];
-  for (int i = 0; i < menu::COUNT; i++) {
-    if (menu::isAction(i)) continue;
-    menu::format(settings, i, b, sizeof b);
-    Serial.printf("  %-13s %s\n", menu::label(i), b);
+static void printLine(const char* line, void*) { Serial.println(line); }
+
+// The same key=value lines the desktop tool reads (see config_kv.h).
+static void printSettings() { configLines(settings, printLine, nullptr); }
+
+// Settings changed (menu, 'set' or 'defaults'): apply and save them. A
+// different battery starts a new session, so the charge used and the log
+// always belong to one battery.
+static void changeSettings(const Settings& next) {
+  uint8_t was = settings.active;
+  settings = next;
+  validate(settings);
+  applySettings();
+  saveSettings();
+  if (settings.active != was && sessionLive) {
+    char b[32];
+    snprintf(b, sizeof b, "%s: new session", activeBattery(settings).name);
+    resetSession(b);
   }
-  Serial.printf("  %-13s %.6f ohm, gain %.5f, vgain %.5f, zero %+.2f mA, cell gain %.4f\n",
-                "Calibration", settings.shuntOhm, settings.currentGain, settings.voltGain,
-                settings.zeroA * 1000.0f, settings.cellGain);
 }
 
 static void doAction(Action a) {
   switch (a) {
     case Action::ResetSession: resetSession(); break;
     case Action::SaveSetting: {
-      Settings d = ui::draft();
-      validate(d);
-      settings = d;
-      applySettings();
-      saveSettings();
-      ui::toast("Saved");
-      Serial.println("settings saved:");
-      printSettings();
+      bool newBattery = ui::draft().active != settings.active;
+      changeSettings(ui::draft());
+      if (!newBattery) ui::toast("Saved");
       break;
     }
     case Action::PreviewBacklight:
@@ -234,9 +249,11 @@ static UiModel buildModel() {
   m.sensorStats  = sensor::stats();
   m.totals       = t;
   m.avgA         = session.avgA();
-  m.capacityMah  = settings.capacityMah;
-  m.socPct       = socPct(settings.capacityMah, settings.startPct, t.mAh);
-  m.hoursLeft    = hoursRemaining(settings.capacityMah, settings.startPct, t.mAh, session.emaA());
+  const Battery& bat = activeBattery(settings);
+  m.capacityMah  = bat.capacityMah;
+  m.batteryName  = bat.name;
+  m.socPct       = socPct(bat.capacityMah, settings.startPct, t.mAh);
+  m.hoursLeft    = hoursRemaining(bat.capacityMah, settings.startPct, t.mAh, session.emaA());
   m.uptimeS      = millis() / 1000;
   m.cellV        = cellMon.volts();
   m.cellPct      = cellMon.percent();
@@ -244,8 +261,8 @@ static UiModel buildModel() {
   m.graph        = &graph.trace(settings.graphWindow);
   m.graphMinutes = GraphHistory::WINDOW_MIN[settings.graphWindow];
   m.settings     = &settings;
-  m.warnV        = settings.warnV;
-  m.critV        = settings.critV;
+  m.warnV        = bat.warnV;
+  m.critV        = bat.critV;
   m.alarm        = alarmLevel();
   m.filteredV    = battAlarm.filteredV();
   m.flashOn      = (millis() / 500) % 2;
@@ -264,16 +281,17 @@ static void printStats() {
   char el[16], up[16], rem[8];
   formatHms((uint32_t)t.elapsedS, el, sizeof el);
   formatHms(millis() / 1000, up, sizeof up);
-  formatRemaining(hoursRemaining(settings.capacityMah, settings.startPct, t.mAh, session.emaA()),
+  const Battery& bat = activeBattery(settings);
+  formatRemaining(hoursRemaining(bat.capacityMah, settings.startPct, t.mAh, session.emaA()),
                   rem, sizeof rem);
   Serial.printf("session %s (uptime %s, sensor gaps %.1f s)\n", el, up, t.gapS);
   Serial.printf("  used    %.1f mAh  %.3f Wh\n", t.mAh, t.Wh);
   if (t.readings)
     Serial.printf("  peak    %.2f A   min %.2f V  max %.2f V\n", t.peakA, t.minV, t.maxV);
   Serial.printf("  average %.3f A (session)  %.3f A (3 min)\n", session.avgA(), session.emaA());
-  Serial.printf("  SoC     %.1f %% (started %u %% of %lu mAh), %s left\n",
-                socPct(settings.capacityMah, settings.startPct, t.mAh), settings.startPct,
-                (unsigned long)settings.capacityMah, rem);
+  Serial.printf("  SoC     %.1f %% (started %u %% of %s, %lu mAh), %s left\n",
+                socPct(bat.capacityMah, settings.startPct, t.mAh), settings.startPct, bat.name,
+                (unsigned long)bat.capacityMah, rem);
 }
 
 static void printHelp() {
@@ -281,8 +299,8 @@ static void printHelp() {
     "Readings:    watch (1 s averages on/off), ina (registers + counters)\n"
     "Session:     stats, reset, save (to NVS and flash now)\n"
     "Logs:        list, dump <n> (CSV; current if no n), clear (all but current)\n"
-    "Settings:    settings (show), defaults (restore and save),\n"
-    "             capacity <mAh>, start <percent>\n"
+    "Settings:    settings or config (all as key=value), set <key>=<value>,\n"
+    "             defaults (restore and save). Keys: see config_kv.h\n"
     "Cell:        cell (status), calCell <meter V>, sleep (test deep sleep)\n"
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
@@ -367,7 +385,7 @@ static void handleCommand(String cmd) {
   } else if (cmd == "settings") {
     printSettings();
   } else if (cmd == "defaults") {
-    settings = defaultSettings(); applySettings(); saveSettings();
+    changeSettings(defaultSettings());
     Serial.println("defaults restored and saved"); printSettings();
   } else if (cmd == "cal") {
     printCal();
@@ -381,17 +399,24 @@ static void handleCommand(String cmd) {
     onPress(Press::Double);
   } else if (cmd == "hold") {
     onPress(Press::Long);
-  } else if (cmd.startsWith("capacity ") || cmd.startsWith("start ")) {
-    bool cap = cmd.startsWith("capacity ");
-    long v = cmd.substring(cmd.indexOf(' ') + 1).toInt();
-    Settings trial = settings;
-    if (cap) trial.capacityMah = (uint32_t)(v > 0 ? v : 0);
-    else trial.startPct = (uint8_t)(v > 0 && v <= 255 ? v : 0);
-    if (!validate(trial)) { Serial.println("out of range: capacity 100-100000 mAh, start 1-100 %"); return; }
-    settings = trial;
-    saveSettings();
-    saveSession();   // the start % is part of the session record
+  } else if (cmd == "config") {
+    Serial.println("# begin config");
     printSettings();
+    Serial.println("# end config");
+  } else if (cmd.startsWith("set ")) {
+    // One key=value per command; replies "# ok key=value" or "# err key: why".
+    char line[100], err[64];
+    snprintf(line, sizeof line, "%s", cmd.c_str() + 4);
+    char *key, *value;
+    Settings next = settings;
+    if (!splitKeyValue(line, &key, &value)) {
+      Serial.println("# err usage: set key=value");
+    } else if (!configSet(next, key, value, err, sizeof err)) {
+      Serial.printf("# err %s: %s\n", key, err);
+    } else {
+      changeSettings(next);
+      Serial.printf("# ok %s=%s\n", key, value);
+    }
   } else if (cmd == "pol") {
     backlight::togglePolarity();
     Serial.printf("backlight %s\n", backlight::activeLow() ? "active-low" : "active-high");
@@ -431,7 +456,7 @@ static void pollSerial() {
     if (c == '\n' || c == '\r') {
       if (buf.length()) handleCommand(buf);
       buf = "";
-    } else if (buf.length() < 40) {
+    } else if (buf.length() < 100) {   // 'set bat1.name=...' fits
       buf += c;
     }
   }
