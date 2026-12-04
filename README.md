@@ -1,6 +1,6 @@
 # Inline Battery Monitor
 
-ESP32 firmware for a small inline battery monitor. It sits between a 12 V battery and a portable HF transceiver (up to 30 W) on SOTA activations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
+ESP32 firmware for a small inline battery monitor. It sits between a 12 V battery and a portable HF or 2 m transceiver (up to 30 W) on SOTA activations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
 <p>
   <img src="docs/images/main_transmit.png" width="320" alt="Main screen while transmitting: 12.71 V, 7.84 A, 99.6 W, 3 h 19 m left, 88 %">
@@ -39,7 +39,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
 | 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
 | 12 mm push button | Button A; the board's BOOT button is button B |
-| Anderson Powerpole 30 A | Battery in, radio out, on flying leads with ferrites, 2.5 mm² wire |
+| Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window and printed strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
 
 Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £60).

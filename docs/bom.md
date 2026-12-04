@@ -18,7 +18,7 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Push button | 12 mm momentary panel push button | 1 | 1.50 | Button A. The board's BOOT button is button B |
 | Main current connectors | Anderson Powerpole 30 A housing + contact | 4 | 1.00 | One red/black pair in (battery), one pair out (radio) |
 | Main current wiring | 2.5 mm² (14 AWG) silicone wire, red + black | 2 m | 2.00 | Wire straight to the shunt pads; don't run 10 A along stripboard tracks |
-| RF suppression | Snap-on ferrite, mix 31 | 2 | 3.00 | One on each lead pair where it leaves the case |
+| RF suppression | Clip-on ferrite, mix 43 or similar | 2 | 3.00 | One on each lead pair where it leaves the case. Good on 2 m and upper HF; add mix 31 for 80–40 m or a UHF-rated mix (e.g. 61) for 70 cm if needed (see CLAUDE.md, VHF and UHF use) |
 | Enclosure | 3D-printed PETG case with printed strain relief for the leads | 1 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
 | Enclosure lining | Copper foil tape, conductive adhesive, about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point |
 | Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |

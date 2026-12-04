@@ -4,7 +4,7 @@ Dec 2, 2026 · @Paul
 
 ## Purpose
 
-Build firmware for a small inline battery monitor that sits between a 12 V battery and a portable HF transceiver (30 W maximum) on SOTA activations. It shows live voltage, current and power, counts charge used, graphs voltage and current, estimates time remaining and gives a visual low-voltage alarm.
+Build firmware for a small inline battery monitor that sits between a 12 V battery and a portable HF or 2 m (145 MHz) transceiver (30 W maximum) on SOTA activations. It shows live voltage, current and power, counts charge used, graphs voltage and current, estimates time remaining and gives a visual low-voltage alarm.
 
 The hardware is ordered. This brief is for Claude Code: it defines the hardware, pin map, behaviour and milestones so development can start once the parts arrive.
 
@@ -21,7 +21,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Buttons | Board BOOT button + one 12 mm panel push button | Two-button UI |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
 | Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
-| Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, ferrites on both flying leads where they leave the case |
+| Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
 The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
 
@@ -164,6 +164,25 @@ The monitor must not interfere with the receiver and must run all day on its own
 - **Safety of the radio path:** firmware never switches or interrupts the main current; a firmware crash must not affect the radio.
 - **Strapping pins:** do not drive GPIO0 at boot; leave GPIO12 unused.
 
+## VHF and UHF use
+
+The monitor is used on HF and 2 m (145 MHz). It isn't used on 70 cm here, but builders who want UHF should read the last list.
+
+**2 m (145 MHz)**
+
+- Mix 43 ferrites work well at 145 MHz. On the low HF bands (80–40 m) mix 31 is more effective, so if HF RF gets into the unit there, add a mix 31 clip-on as well.
+- FM draws full current for the whole over, unlike bursty SSB. Long overs pull the 10 s alarm average down and could raise a warning early. If the field test shows this, lengthen `ALARM_FILTER_S` or judge the alarm on receive-current readings only.
+- ESP32 clock harmonics fall at 120 and 160 MHz (40 MHz crystal and SPI clock, 80 MHz CPU), close to but not on 2 m. If a birdie lands on a frequency in use, change the display SPI clock in `platformio.ini` to move it.
+
+**Notes for 70 cm (433 MHz) builders**
+
+- Mix 43 is weak at 433 MHz: add a UHF-rated clip-on (mix 61 or similar) to each lead.
+- The 100 nF filter capacitor has little effect at UHF. Fit a 100 pF or 1 nF ceramic in parallel with it, and across the INA226 supply pins.
+- Keep openings in the copper lining under about 7 cm (a tenth of a wavelength) and overlap the joins well.
+- Keep the I²C wires short and twisted with ground; if the bus errors on transmit, add 100 Ω in series with SDA and SCL.
+- The 40 MHz clock's 11th harmonic is 440 MHz, the top edge of the UK 70 cm band: listen for it, and move the SPI clock if it matters.
+- The case sits closer to a handheld's antenna than to an HF antenna, so test RF immunity at full power with the antenna in its normal place.
+
 ## Toolchain and structure
 
 PlatformIO with the Arduino framework, board `esp32dev`, kept in a git repo with this brief as `CLAUDE.md`.
@@ -218,8 +237,8 @@ The firmware is done when every check below passes on the built unit.
 | Charge counting | Known constant load for 1 hour | mAh within ±2 % of current × time |
 | Alarm | Lower PSU through thresholds; pulse load to mimic TX | Triggers after 5 s below threshold; no trigger from 6 A TX pulses; clears with hysteresis |
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
-| RF quiet | Monitor on and off while listening on 80–10 m | No new birdies or raised noise floor |
-| RF immunity | Transmit 30 W SSB and CW for 10 min next to the unit | No resets, I²C lock-ups or display corruption |
+| RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
+| RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
 

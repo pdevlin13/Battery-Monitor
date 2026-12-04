@@ -57,8 +57,8 @@ resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
 
 | Check | How | Pass |
 | --- | --- | --- |
-| RF quiet | Listen on 80–10 m, monitor switched on and off, at each band's quiet spot | No new birdies, no raised noise floor. If there are: note the frequencies; the SPI clock (40 MHz) and backlight PWM (5 kHz) are the first suspects |
-| RF immunity | 30 W SSB then CW, 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
+| RF quiet | Listen on 80–10 m and 2 m, monitor switched on and off, at each band's quiet spot | No new birdies, no raised noise floor. If there are: note the frequencies; the SPI clock (40 MHz) and backlight PWM (5 kHz) are the first suspects |
+| RF immunity | 30 W SSB then CW on HF, then FM on 2 m, 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
 
 ## 5. On a real activation
 
