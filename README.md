@@ -15,6 +15,8 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 > **Status:** milestones 1–9 are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
 
+> **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
+
 ## Features
 
 - **Live readings:** volts (2 decimals), amps (2 decimals below 10 A) and watts (1 decimal), updated 4 times a second.

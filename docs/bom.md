@@ -1,6 +1,6 @@
 # Bill of materials
 
-Everything needed to build one monitor, about **£60** in parts (Dec 2026, UK). Prices are rough estimates: check suppliers before ordering.
+Everything needed to build one monitor, about **£60** in parts (Dec 2026, UK). Prices are rough estimates: check suppliers before ordering. This is a project for experienced builders, not a kit: see [Who this is for](../README.md) in the README.
 
 Not included: the inline fuse on the battery lead. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused near the battery.
 
