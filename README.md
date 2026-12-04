@@ -40,9 +40,9 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
 | 12 mm push button | Button A; the board's BOOT button is button B |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with ferrites, 2.5 mm² wire |
-| Diecast aluminium box | About 112 × 60 × 31 mm, with a display window |
+| 3D-printed PETG case | Display window and printed strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
 
-Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak.
+Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £60).
 
 ### Pins
 
@@ -166,9 +166,11 @@ src/
   ui/               screens, widgets, backlight
 test/               host unit tests
 tools/              download.py, plot.py, screenshot renderer
-docs/               field-test checklist, README images
+docs/               bill of materials, field-test checklist, README images
 ```
 
 ## Licence
 
-MIT: see [LICENSE](LICENSE). Use it, change it, build your own.
+Copyright (C) 2026 Paul Devlin, MW0PDV.
+
+GNU General Public License v3.0: see [LICENSE](LICENSE). Use it, change it, build your own, sell what you build: but if you share a modified version, or a device running one, you must share its source under the same licence so improvements stay open to everyone.
