@@ -15,6 +15,8 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 > **Status:** milestones 1–9 are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
 
+> **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
+
 ## Features
 
 - **Live readings:** volts (2 decimals), amps (2 decimals below 10 A) and watts (1 decimal), updated 4 times a second.
@@ -55,6 +57,8 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 | Monitor cell sense (100 k / 100 k divider) | 34 |
 
 ### Wiring
+
+First remove the INA226 module's onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. See [CLAUDE.md](CLAUDE.md) for how.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative lead goes straight through.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to IN−, so it reads the voltage the radio sees.

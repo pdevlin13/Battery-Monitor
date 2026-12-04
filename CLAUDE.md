@@ -47,6 +47,8 @@ Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
 
 Wiring essentials:
 
+Before wiring, prepare the INA226 module: remove its onboard shunt, the large black 2512 resistor marked R100 (0.1 Ω) between the IN+ and IN− terminals. Left in place it sits across the sense inputs: with the 10 Ω filter resistors in series it shorts out almost all of the shunt signal, and without them it takes about 5 % of the load current through the thin sense wires. Either way the current readings are wrong. Use hot air, or two irons (or plenty of fresh solder across both ends) to lift it cleanly without tearing the pads. Leave the pads empty: the new shunt goes off the module, not in R100's place. Check with a meter afterwards that IN+ and IN− are no longer shorted together (a few ohms or less means something is still bridging them). Also check whether the module's VBS pin is already joined to IN− on the board; if not, wire it as in step 2.
+
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. Negative passes straight through unbroken.
 2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
 3. INA226 VCC from the board's 3.3 V; INA226 GND, ESP32 GND and main battery negative all joined.
