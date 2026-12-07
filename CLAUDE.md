@@ -40,7 +40,7 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | INA226 SDA | 21 | Default I²C, 100 kHz |
 | INA226 SCL | 22 | Default I²C |
 | Button | 0 | BOOT button, the only button. If it is held at power-up the ESP32 starts in download mode; a power cycle clears it. Not used to wake from deep sleep for the same reason |
-| Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
+| Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from the cell + on the board side of the power switch, 100 nF to GND (wiring step 6) |
 
 GPIO33 is free (it was the panel button in the two-button design). Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
 
@@ -50,11 +50,12 @@ Wiring essentials:
 
 Before wiring, prepare the INA226 module: remove its onboard shunt, the large black 2512 resistor marked R100 (0.1 Ω) between the IN+ and IN− terminals. Left in place it sits across the sense inputs: with the 10 Ω filter resistors in series it shorts out almost all of the shunt signal, and without them it takes about 5 % of the load current through the thin sense wires. Either way the current readings are wrong. Use hot air, or two irons (or plenty of fresh solder across both ends) to lift it cleanly without tearing the pads. Leave the pads empty: the new shunt goes off the module, not in R100's place. Check with a meter afterwards that IN+ and IN− are no longer shorted together (a few ohms or less means something is still bridging them). Also check whether the module's VBS pin is already joined to IN− on the board; if not, wire it as in step 2.
 
-1. Battery + → Powerpole in → shunt → Powerpole out → radio +. Negative passes straight through unbroken.
+1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative is never broken: inside the case the battery − and radio − leads are joined at one solid point, either a soldered splice or a pad on the shunt board sized for 10 A. This ground point is tapped (step 3); it is the monitor's only connection to the main negative.
 2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
-3. INA226 VCC from the board's 3.3 V; INA226 GND, ESP32 GND and main battery negative all joined.
+3. INA226 VCC from the board's 3.3 V. A thin wire (0.25 mm² is plenty: it carries only the monitor's signal currents) runs from the ground point in step 1 to INA226 GND, and on from there to an ESP32 GND pin. The copper lining (step 5) bonds to the same ground point. Don't make a second connection between the main negative and the ESP32 by another route. With the radio also tied to earthed equipment (a mains PSU, or a PC over a CAT lead), plugging the monitor's USB into a PC makes a ground loop through this thin wire: unplug USB while the radio is in use.
 4. Input filter on IN+/IN− per the INA226 datasheet: a 10 Ω resistor in series with each input and a 100 nF ceramic capacitor across IN+ to IN−, on the INA226 side of the resistors and close to its pins. The value isn't critical: 100 nF to 1 µF works (corner about 80 kHz down to 8 kHz). Use ceramic (X7R or C0G): it works well at RF, and the voltage across it reverses when the battery is being charged, which rules out polarised electrolytic and tantalum parts. The capacitor alone does almost nothing, because the 5 mΩ shunt drives it from almost no source resistance. Keep both resistors 10 Ω or less. Use two of the same type, picked as a close pair on a meter, and mount them side by side so they stay at the same temperature. Any mismatch only adds a small steady offset, which `zero` removes, so 5 % parts are fine. Redo `zero` after fitting the filter, and `calA` takes out any small gain error.
 5. Enclosure lining: bond the copper foil to the common ground (main battery negative / ESP32 GND) at one point with a short wire, and overlap the strips so the joins conduct (the adhesive on most foil tape doesn't). Cover all of it with Kapton so nothing on the boards, the shunt or the Powerpole leads can touch it, paying particular attention to cut edges around the display window, button and lead exits.
+6. Monitor cell sense: two 100 kΩ resistors (1 %) in series from the cell's + to GND, with the midpoint to GPIO34 and a 100 nF ceramic from GPIO34 to GND at the board. Take the + from the board side of the power switch (the JST socket's + pin), so the divider draws nothing when the monitor is switched off; its 18 µA when on is negligible. At 4.2 V the midpoint is 2.1 V, inside the ESP32 ADC's range at 11 dB attenuation. Use the board GND pin next to it, not the main ground point. `calCell` trims any resistor error against a meter.
 
 ## Functional requirements
 
