@@ -17,7 +17,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | MCU + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C USB), 1.9" 170×320 ST7789 IPS | Classic ESP32 with DevKit V1 pinout, not S3. Use PlatformIO board `esp32dev` |
 | Current/voltage sensor | INA226 breakout (I²C, 36 V bus) | Onboard 0.1 Ω R100 shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ, 1 W) in parallel = 5 mΩ, 2 W | High-side, in the positive lead. Full scale about 16 A |
-| Monitor power | 3.7 V Li-ion cell into the board's onboard JST socket | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
+| Monitor power | 3.7 V LiPo pouch cell (33 × 56 × 9 mm) into the board's onboard JST socket (1.25 mm pitch) | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Button | The board's BOOT button (GPIO0), pressed through a flexible tab printed in the case | Single-button UI (see Display and controls). The EN (reset) button is left uncovered: a power cycle restarts the monitor |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
 | Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
@@ -43,6 +43,8 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | Cell voltage sense | 34 | ADC1, input only. 100 kΩ / 100 kΩ divider from cell + |
 
 GPIO33 is free (it was the panel button in the two-button design). Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
+
+The board's headers come pre-soldered and point down at the cell. A pin pressed into a LiPo pouch can short it and start a fire, so trim the header pins to about 1–2 mm with flush cutters (wires are soldered straight to the few pins used: 21, 22, 34, 3V3 and GND), cover the stubs with Kapton, and print a 1 mm PETG divider in the case between the board and the cell, supported by the case walls on all four sides. Give the cell about 1 mm of clearance all round and a thin foam pad, not a tight clamp: pouch cells swell slightly with age and heat.
 
 Wiring essentials:
 
@@ -274,9 +276,10 @@ Resolve these during bring-up; none blocks starting.
 
 - [ ] Backlight polarity on GPIO32 (LEDK): is low = on?
 - [x] Does the board's JST socket include a USB charger? Yes, confirmed from the product photo.
+- [x] JST socket size: 1.25 mm pitch (a 1.25 mm lead fits).
 - [ ] Is the JST socket's polarity (+/− on the silkscreen) correct against the cell's leads? Check with a meter before plugging in.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
 - [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves.
-- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits).
+- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits). Measured stack with trimmed pins resting on the cell: 19 mm; with the 1 mm divider, 0.5 mm pin gap, 1 mm swelling space, 1 mm foam and about 1 mm for lining and display clearance, about 23.5 mm inside. First estimate of the inside footprint: 95 × 37 mm.
 - [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
