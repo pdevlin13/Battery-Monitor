@@ -41,7 +41,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | INA226 breakout | Onboard 0.1 Ω shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A |
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
-| 3.7 V Li-ion cell | Powers the monitor only, through a toggle switch |
+| 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a printed divider, with the header pins trimmed |
 | No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window and printed strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
