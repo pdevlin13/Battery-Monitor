@@ -44,7 +44,7 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 
 GPIO33 is free (it was the panel button in the two-button design). Avoid GPIO12 (boot strapping) and GPIO1/3 (USB serial).
 
-The board's headers come pre-soldered and point down at the cell. A pin pressed into a LiPo pouch can short it and start a fire, so trim the header pins to about 1–2 mm with flush cutters (wires are soldered straight to the few pins used: 21, 22, 34, 3V3 and GND), cover the stubs with Kapton, and print a 1–1.5 mm divider in the case between the board and the cell. Give the cell about 1 mm of clearance all round and a thin foam pad, not a tight clamp: pouch cells swell slightly with age and heat.
+The board's headers come pre-soldered and point down at the cell. A pin pressed into a LiPo pouch can short it and start a fire, so trim the header pins to about 1–2 mm with flush cutters (wires are soldered straight to the few pins used: 21, 22, 34, 3V3 and GND), cover the stubs with Kapton, and print a 1 mm PETG divider in the case between the board and the cell, supported by the case walls on all four sides. Give the cell about 1 mm of clearance all round and a thin foam pad, not a tight clamp: pouch cells swell slightly with age and heat.
 
 Wiring essentials:
 
@@ -281,5 +281,5 @@ Resolve these during bring-up; none blocks starting.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
 - [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves.
-- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits).
+- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits). Measured stack with trimmed pins resting on the cell: 19 mm; with the 1 mm divider, 0.5 mm pin gap, 1 mm swelling space, 1 mm foam and about 1 mm for lining and display clearance, about 23.5 mm inside. First estimate of the inside footprint: 95 × 37 mm.
 - [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
