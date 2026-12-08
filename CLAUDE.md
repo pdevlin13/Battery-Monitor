@@ -36,7 +36,7 @@ Display pins are fixed by the board (from its silkscreen); the rest are proposed
 | TFT CS | 15 | Fixed by board (strapping pin, already handled by board design) |
 | TFT DC (RS) | 2 | Fixed by board (strapping pin). The board's GPIO2 indicator LED is on this line, so it flickers as the display updates |
 | TFT RST | 4 | Fixed by board |
-| TFT backlight (LEDK) | 32 | PWM dimming. Polarity to confirm: LEDK suggests low = on |
+| TFT backlight (LEDK) | 32 | PWM dimming. Active-high (high = on), confirmed at bring-up despite the LEDK label |
 | INA226 SDA | 21 | Default I²C, 100 kHz |
 | INA226 SCL | 22 | Default I²C |
 | Button | 0 | BOOT button, the only button. If it is held at power-up the ESP32 starts in download mode; a power cycle clears it. Not used to wake from deep sleep for the same reason |
@@ -48,7 +48,7 @@ The board's headers come pre-soldered and point down at the cell. A pin pressed 
 
 Wiring essentials:
 
-Before wiring, prepare the INA226 module: remove its onboard shunt, the large black 2512 resistor marked R100 (0.1 Ω) between the IN+ and IN− terminals. Left in place it sits across the sense inputs: with the 10 Ω filter resistors in series it shorts out almost all of the shunt signal, and without them it takes about 5 % of the load current through the thin sense wires. Either way the current readings are wrong. Use hot air, or two irons (or plenty of fresh solder across both ends) to lift it cleanly without tearing the pads. Leave the pads empty: the new shunt goes off the module, not in R100's place. Check with a meter afterwards that IN+ and IN− are no longer shorted together (a few ohms or less means something is still bridging them). Also check whether the module's VBS pin is already joined to IN− on the board; if not, wire it as in step 2.
+Before wiring, check the INA226 module works, then prepare it. First connect only VCC (3.3 V), GND, SDA (GPIO21) and SCL (GPIO22), with R100 still fitted and nothing on IN+, IN− or VBS, and run `i2c`: it must show `0x40 (INA226)`, and `reinit` then `ina` should read about 0 V and 0 A with MFG_ID 0x5449. That separates a faulty module from damage done while modifying it. Then remove its onboard shunt, the large black 2512 resistor marked R100 (0.1 Ω) between the IN+ and IN− terminals. Left in place it sits across the sense inputs: with the 10 Ω filter resistors in series it shorts out almost all of the shunt signal, and without them it takes about 5 % of the load current through the thin sense wires. Either way the current readings are wrong. Use two irons, or flood both ends with plenty of fresh solder and lift it, so it comes off cleanly without tearing the pads. Avoid hot air: the INA226 is a few millimetres away and can be killed by heat with no visible sign (the first module at bring-up stopped answering on I²C after R100 came off with hot air). If hot air is the only option, cover the chip with Kapton tape and keep the nozzle on R100. Run the `i2c` check again afterwards. Leave the pads empty: the new shunt goes off the module, not in R100's place. Check with a meter afterwards that IN+ and IN− are no longer shorted together (a few ohms or less means something is still bridging them). Also check whether the module's VBS pin is already joined to IN− on the board; if not, wire it as in step 2.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative is never broken: inside the case the battery − and radio − leads are joined at one solid point, either a soldered splice or a pad on the shunt board sized for 10 A. This ground point is tapped (step 3); it is the monitor's only connection to the main negative.
 2. INA226 IN+ to the battery side of the shunt, IN− to the radio side, taken at the resistor bodies (Kelvin). VBUS to IN− so it reads the voltage the radio sees.
@@ -127,7 +127,7 @@ One button, read with OneButton's click, double-click and long-press events. A s
 | Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | Nothing | Switch between Resume and New | Confirm straight away |
 
-- With no press for 10 s, the menu or an edit closes and the Main screen returns; an unsaved edit is discarded.
+- With no press for 10 s in the menu, or 30 s while editing a value, the menu closes and the Main screen returns; an unsaved edit is discarded. Editing gets longer so there's time to read the screen and count steps (found at bring-up: 10 s was too short).
 - Reset session needs a second long press to confirm, so a squashed button can't clear a session.
 - Value steps: battery 1 → 2 → 3 → 4 (shown with its name; while choosing, the rows below preview that battery's values), capacity from a list (1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000 mAh; any other value by serial command), start % in 10 % steps, voltages in 0.1 V steps, backlight 25/50/100 %, graph window 2/10/30 min, chemistry and auto-dim from their options.
 - Precise settings (shunt, current and voltage gain, zero) stay on the serial commands; they are set once at the bench.
@@ -275,12 +275,12 @@ The firmware is done when every check below passes on the built unit.
 
 Resolve these during bring-up; none blocks starting.
 
-- [ ] Backlight polarity on GPIO32 (LEDK): is low = on?
+- [x] Backlight polarity on GPIO32 (LEDK): high = on (active-high), confirmed on the board.
 - [x] Does the board's JST socket include a USB charger? Yes, confirmed from the product photo.
 - [x] JST socket size: 1.25 mm pitch (a 1.25 mm lead fits).
 - [ ] Is the JST socket's polarity (+/− on the silkscreen) correct against the cell's leads? Check with a meter before plugging in.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
-- [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves.
+- [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves. EN (reset) sits close to BOOT on this board and was pressed by mistake at bring-up, restarting the monitor and starting a new session each time: keep the tab clearly apart from EN, and recess or shield EN so a gloved finger can't reach it.
 - [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits). Measured stack with trimmed pins resting on the cell: 19 mm; with the 1 mm divider, 0.5 mm pin gap, 1 mm swelling space, 1 mm foam and about 1 mm for lining and display clearance, about 23.5 mm inside. First estimate of the inside footprint: 95 × 37 mm.
-- [ ] Screen orientation (USB end left or right) to suit how the box sits in use.
+- [x] Screen orientation: rotation 1, USB end on the right, reads the right way up. Display colours correct with no inversion.

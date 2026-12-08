@@ -60,7 +60,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 
 ### Wiring
 
-First remove the INA226 module's onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. See [CLAUDE.md](CLAUDE.md) for how.
+First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. See [CLAUDE.md](CLAUDE.md) for how.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative isn't broken: battery − and radio − are joined at one solid point inside the case.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to IN−, so it reads the voltage the radio sees.
@@ -101,7 +101,7 @@ Everything is done with the board's BOOT button: a single press, a double press,
 | Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | – | Switch between Resume and New | Confirm now |
 
-The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
+The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes (30 s while you're editing a value), and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
 
 <p>
   <img src="docs/images/menu_choosing_battery.png" width="320" alt="Menu choosing battery 2, Bioenno 3A, with its 3000 mAh capacity shown below">
