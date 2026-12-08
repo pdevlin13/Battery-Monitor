@@ -49,6 +49,7 @@ BOOT_DEPTH = 1.5                        # button top below the display surface  
 BOOT_TOP = IN_H - BOOT_DEPTH            # lid underside is flush with the display
 # USB-C opening (centre on the board's width, at the receptacle)
 USB_W, USB_H, USB_ZC = 12.5, 7.0, PCB_TOP + 1.6
+USB_DROP = 2.0                          # fourth fit: opening 2 mm lower for the plug's plastic body
 
 # Cell bay and divider support rib
 CELL_BAY_L = 58.5                       # cell is 56 long; rib at 58.5-60
@@ -106,7 +107,7 @@ for x, y in BOSS_XY:
 # USB-C opening in the USB end wall
 ucy = BRD_Y0 + BRD_W / 2
 # open to the top edge: the lid closes it from above
-base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2, 1, ucy + USB_W / 2, IN_H + 1)
+base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2 - USB_DROP, 1, ucy + USB_W / 2, IN_H + 1)
 # lead notches in the far end wall
 nx0, nx1 = NOTCH_X - NOTCH_W / 2, NOTCH_X + NOTCH_W / 2
 base -= box(nx0, -WALL - 1, NOTCH_BOT, nx1, 1, IN_H + 1)               # front wall
@@ -136,6 +137,8 @@ sk -= box(nx0 - 1, -1, IN_H - SKIRT_H - 1, nx1 + 1, 3, IN_H + 1)          # clea
 sk -= box(-1, ucy - USB_W / 2 - 1, IN_H - SKIRT_H - 1, 3, ucy + USB_W / 2 + 1, IN_H + 1)  # clear the USB plug
 sk -= box(nx0 - 1, IN_W - 3, IN_H - SKIRT_H - 1, nx1 + 1, IN_W + 1, IN_H + 1)
 lid += sk
+# notch in the lid's USB-end edge so the plug's plastic body clears the lid
+lid -= box(-WALL - 1, ucy - USB_W / 2, IN_H - 1, CLR + SKIRT_T + 0.2, ucy + USB_W / 2, IN_H + TOP + 1)
 # display window, chamfered outwards
 wx, wy = board_xy(WIN_CX, WIN_CY)
 win = CrossSection.square([WIN_L, WIN_W], center=True)

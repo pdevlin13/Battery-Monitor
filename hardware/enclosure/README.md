@@ -13,7 +13,7 @@ Print the working case in PETG (4 perimeters on the lid, so the tab hinge is str
 ## Features
 
 - **Base:** USB-C opening at one end, open to the top edge (the lid closes it); lead notch in each long wall, opposite each other over the shunt (one lead in, one out); 6.2 mm switch hole in the far end wall; thin shelves above the cell bay that carry the divider, with a cross rib closing the bay; two posts for the board's far-end mounting holes; two bosses for M2.5 self-tapping screws.
-- **Lid:** chamfered display window; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; two posts that hold the board down; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
+- **Lid:** chamfered display window; notch in the USB-end edge for the plug body; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; two posts that hold the board down; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
 - **Divider:** 1 mm plate with two standoffs for the board's USB-end mounting holes, and a 3 × 3 mm wire pass centred on each end for routing the cell lead. The end shelf and the cross rib have matching gaps.
 
 The vertical stack, from the floor: foam 1 mm, cell 9 mm, swelling gap 2 mm, divider 1 mm, board standoff 6.5 mm (the board rests on its trimmed header pins and their plastic spacer, measured on the PLA test fit), PCB 1.6 mm, display and parts 6.4 mm, clearance 1 mm. Outside height with the lid: 26.5 mm.
@@ -23,6 +23,8 @@ PLA test fit (8 Dec 2026): the cell height and divider were right; the board sto
 Second PLA fit (8 Dec 2026): the lid's window bezel sat 6 mm above the display, so the inside height dropped 6 mm and the lid now sits flush on the display; the USB-C opening is open to the top edge; the BOOT tab and nub moved 3 mm (one nub diameter) towards the centre to line up with the button. `BOOT_DEPTH` (button top below the display surface, 1.5 mm assumed) sets how far the nub reaches: measure it.
 
 Third PLA fit: the two divider standoffs were 2 mm too tall and are now 2 mm shorter (`DIV_POST_DROP`). Only `divider.stl` changed.
+
+Fourth fit: the USB-C plug's metal shell fitted but its plastic body didn't. The base opening now reaches 2 mm lower (`USB_DROP`), and the lid has a matching notch in its USB-end edge, the width of the opening, so the plug body clears the lid.
 
 ## Check before printing the final case
 
