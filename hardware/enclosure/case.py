@@ -19,7 +19,8 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 28.5    # inside length, width, height (+5 mm after the PLA test fit)
+IN_L, IN_W, IN_H = 95.0, 37.0, 22.5    # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
+                                        # underside (the window bezel) sits flush on the display
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
@@ -43,8 +44,9 @@ HOLE_D = 2.0
 WIN_CX, WIN_CY = 35.0, 15.75
 WIN_L, WIN_W = 44.0, 24.0
 # BOOT button centre from board edges, and its top height     (MEASURE)
-BOOT_X, BOOT_Y = 4.5, 5.0
-BOOT_TOP = PCB_TOP + 2.0
+BOOT_X, BOOT_Y = 4.5, 8.0              # second PLA fit: moved 3 mm (one nub diameter) towards the centre
+BOOT_DEPTH = 1.5                        # button top below the display surface      (MEASURE)
+BOOT_TOP = IN_H - BOOT_DEPTH            # lid underside is flush with the display
 # USB-C opening (centre on the board's width, at the receptacle)
 USB_W, USB_H, USB_ZC = 12.5, 7.0, PCB_TOP + 1.6
 
@@ -102,7 +104,8 @@ for x, y in BOSS_XY:
     base -= cyl(x, y, IN_H - 10, IN_H + 1, PILOT_D)
 # USB-C opening in the USB end wall
 ucy = BRD_Y0 + BRD_W / 2
-base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2, 1, ucy + USB_W / 2, USB_ZC + USB_H / 2)
+# open to the top edge: the lid closes it from above
+base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2, 1, ucy + USB_W / 2, IN_H + 1)
 # lead notches in the far end wall
 nx0, nx1 = NOTCH_X - NOTCH_W / 2, NOTCH_X + NOTCH_W / 2
 base -= box(nx0, -WALL - 1, NOTCH_BOT, nx1, 1, IN_H + 1)               # front wall
@@ -128,6 +131,7 @@ sk -= box(CLR + SKIRT_T, CLR + SKIRT_T, IN_H - SKIRT_H - 1, IN_L - CLR - SKIRT_T
 for x, y in BOSS_XY:                       # clear the screw bosses
     sk -= cyl(x, y, IN_H - SKIRT_H - 1, IN_H + 1, BOSS_D + 2 * CLR + 0.4)
 sk -= box(nx0 - 1, -1, IN_H - SKIRT_H - 1, nx1 + 1, 3, IN_H + 1)          # clear the lead notches
+sk -= box(-1, ucy - USB_W / 2 - 1, IN_H - SKIRT_H - 1, 3, ucy + USB_W / 2 + 1, IN_H + 1)  # clear the USB plug
 sk -= box(nx0 - 1, IN_W - 3, IN_H - SKIRT_H - 1, nx1 + 1, IN_W + 1, IN_H + 1)
 lid += sk
 # display window, chamfered outwards
@@ -156,7 +160,7 @@ lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x0, t_y1, zhi)          # US
 lid -= box(t_x1, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y1, zhi)          # window-side slot
 lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y0, zhi)  # free end
 lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)           # thin the tongue from below, top stays flush
-lid += cyl(bx, by, BOOT_TOP + 0.5, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
+lid += cyl(bx, by, BOOT_TOP + 0.4, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
 
 # ---------------- export (each part placed flat for printing) ----------------
 def export(m, name, flip=False):
