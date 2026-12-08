@@ -40,6 +40,11 @@ BRD_Y0 = (IN_W - BRD_W) / 2             # centred: 2.75
 # Board mounting holes, from the board's USB-end / front edge  (MEASURE)
 HOLES = [(2.5, 2.05), (2.5, 29.45), (61.2, 2.05), (61.2, 29.45)]
 HOLE_D = 2.0
+# Board posts (fourth fit: one snapped at its base when the USB plug was pushed in)
+POST_D = 5.5                            # post diameter (was 4.0)
+PIN_D = HOLE_D - 0.2                    # locating pin (was HOLE_D - 0.4)
+FILLET = 2.0                            # flared foot where each post meets its floor
+STOP_T = 2.5                            # end stop behind the board takes the USB plug's push
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
 WIN_L, WIN_W = 44.0, 24.0
@@ -79,6 +84,13 @@ def box(x0, y0, z0, x1, y1, z1):
 def cyl(x, y, z0, z1, d, seg=48):
     return Manifold.cylinder(z1 - z0, d / 2, d / 2, seg).translate([x, y, z0])
 
+def post(x, y, z0, z1):
+    """Board post with a flared foot and a locating pin on top."""
+    m = cyl(x, y, z0, z1, POST_D)
+    m += Manifold.cylinder(min(FILLET, z1 - z0), POST_D / 2 + FILLET, POST_D / 2, 48).translate([x, y, z0])
+    m += cyl(x, y, z1, z1 + 1.4, PIN_D)
+    return m
+
 def board_xy(bx, by):
     return BRD_X0 + bx, BRD_Y0 + by
 
@@ -98,8 +110,11 @@ base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + 
 # floor posts for the two board holes beyond the divider
 for hx, hy in HOLES[2:]:
     x, y = board_xy(hx, hy)
-    base += cyl(x, y, 0, PCB_BOT, 4.0)
-    base += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+    base += post(x, y, 0, PCB_BOT)
+# end stop behind the board's far edge: pushing the USB plug in loads the
+# case floor here, not the posts
+sx0 = BRD_X0 + BRD_L + CLR
+base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, PCB_TOP)
 # lid screw bosses
 for x, y in BOSS_XY:
     base += cyl(x, y, 0, IN_H, BOSS_D)
@@ -123,8 +138,8 @@ for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
 for hx, hy in HOLES[:2]:
     x, y = board_xy(hx, hy)
     top = PCB_BOT - DIV_POST_DROP
-    divider += cyl(x, y, DIV_Z + DIV_T, top, 4.0)
-    divider += cyl(x, y, top, top + 1.4, HOLE_D - 0.4)
+    # trim the flared foot to the plate so it can't foul the case walls
+    divider += post(x, y, DIV_Z + DIV_T, top) ^ box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, top + 2)
 
 # ---------------- lid ----------------
 lid = box(-WALL, -WALL, IN_H, IN_L + WALL, IN_W + WALL, IN_H + TOP)

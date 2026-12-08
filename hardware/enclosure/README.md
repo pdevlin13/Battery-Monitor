@@ -26,6 +26,8 @@ Third PLA fit: the two divider standoffs were 2 mm too tall and are now 2 mm sho
 
 Fourth fit: the USB-C plug's metal shell fitted but its plastic body didn't. The base opening now reaches 2 mm lower (`USB_DROP`), and the lid has a matching notch in its USB-end edge, the width of the opening, so the plug body clears the lid.
 
+A post snapped at its base when the USB plug was pushed in. The board posts are now 5.5 mm across (was 4 mm) with a 2 mm flared foot and 1.8 mm locating pins, and a 2.5 mm end stop on the base floor behind the board's far edge takes the plug's push, so the posts only locate the board.
+
 ## Check before printing the final case
 
 Positions marked `MEASURE` in `case.py` were taken from photos:
