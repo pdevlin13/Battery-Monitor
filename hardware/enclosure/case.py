@@ -19,15 +19,17 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 23.5    # inside length, width, height
+IN_L, IN_W, IN_H = 95.0, 37.0, 27.5    # inside length, width, height (+4 mm after the PLA test fit)
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
 # Vertical stack (from floor): foam 1, cell 9, swell gap 1, divider 1,
-# pin gap 0.5, trimmed stubs 2, PCB 1.6, display/parts 6.4, gap 1
+# board standoff 6.5 (the board rests on its trimmed header pins and their
+# plastic spacer: measured on the PLA test fit), PCB 1.6, display/parts 6.4, gap 1
 DIV_Z = 11.0                            # top of the ledges = underside of divider
 DIV_T = 1.0
-PCB_BOT = DIV_Z + DIV_T + 2.5           # 14.5
+PIN_STANDOFF = 6.5                      # divider top to board underside
+PCB_BOT = DIV_Z + DIV_T + PIN_STANDOFF  # 18.5
 PCB_T = 1.6
 PCB_TOP = PCB_BOT + PCB_T               # 16.1
 
@@ -52,7 +54,9 @@ RIB_T = 1.5
 LEDGE_W = 1.0
 
 # Lead exits: one pair through each long wall, in line across the case       (MEASURE)
-NOTCH_W, NOTCH_BOT = 9.0, 15.5          # width, bottom of the notch
+NOTCH_W = 9.0                           # lead notch width
+NOTCH_BOT = IN_H - 8.0                  # notch is 8 mm deep from the rim
+ROUTE = 3.0                             # 3 x 3 mm wire passes in the divider
 NOTCH_X = 76.0                          # leads cross the case: one in each long wall
 CLAMP_GAP = 4.2                         # opening left for each wire pair
 # Power switch: hole in the far end wall
@@ -83,8 +87,10 @@ LEDGE_Z0 = DIV_Z - 1.2
 base += box(0, 0, LEDGE_Z0, CELL_BAY_L, LEDGE_W, DIV_Z)
 base += box(0, IN_W - LEDGE_W, LEDGE_Z0, CELL_BAY_L, IN_W, DIV_Z)
 base += box(0, 0, LEDGE_Z0, LEDGE_W, IN_W, DIV_Z)
+base -= box(-0.1, IN_W / 2 - ROUTE / 2, LEDGE_Z0 - 0.1, LEDGE_W + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # gap in the end shelf at the pass
 # cross rib closing the cell bay (supports the divider's fourth edge)
 base += box(CELL_BAY_L, 0, 0, CELL_BAY_L + RIB_T, IN_W, DIV_Z)
+base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + RIB_T + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # slot in the rib at the pass
 # floor posts for the two board holes beyond the divider
 for hx, hy in HOLES[2:]:
     x, y = board_xy(hx, hy)
@@ -106,6 +112,9 @@ base -= Manifold.cylinder(WALL + 2, SW_D / 2, SW_D / 2, 48).rotate([0, 90, 0]).t
 
 # ---------------- divider ----------------
 divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
+# 3 x 3 mm wire passes centred on each end of the divider
+for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
+    divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
 for hx, hy in HOLES[:2]:
     x, y = board_xy(hx, hy)
     divider += cyl(x, y, DIV_Z + DIV_T, PCB_BOT, 4.0)
