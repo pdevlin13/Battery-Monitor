@@ -138,7 +138,7 @@ sk -= box(-1, ucy - USB_W / 2 - 1, IN_H - SKIRT_H - 1, 3, ucy + USB_W / 2 + 1, I
 sk -= box(nx0 - 1, IN_W - 3, IN_H - SKIRT_H - 1, nx1 + 1, IN_W + 1, IN_H + 1)
 lid += sk
 # notch in the lid's USB-end edge so the plug's plastic body clears the lid
-lid -= box(-WALL - 1, ucy - USB_W / 2, IN_H - 1, CLR + SKIRT_T + 0.2, ucy + USB_W / 2, IN_H + TOP + 1)
+lid -= box(-WALL - 1, ucy - USB_W / 2, IN_H - 1, 0.5, ucy + USB_W / 2, IN_H + TOP + 1)   # wall thickness only, clear of the BOOT tab
 # display window, chamfered outwards
 wx, wy = board_xy(WIN_CX, WIN_CY)
 win = CrossSection.square([WIN_L, WIN_W], center=True)
