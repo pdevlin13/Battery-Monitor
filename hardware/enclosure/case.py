@@ -19,14 +19,14 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 27.5    # inside length, width, height (+4 mm after the PLA test fit)
+IN_L, IN_W, IN_H = 95.0, 37.0, 28.5    # inside length, width, height (+5 mm after the PLA test fit)
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
-# Vertical stack (from floor): foam 1, cell 9, swell gap 1, divider 1,
+# Vertical stack (from floor): foam 1, cell 9, swell gap 2, divider 1,
 # board standoff 6.5 (the board rests on its trimmed header pins and their
 # plastic spacer: measured on the PLA test fit), PCB 1.6, display/parts 6.4, gap 1
-DIV_Z = 11.0                            # top of the ledges = underside of divider
+DIV_Z = 12.0                            # top of the ledges = underside of divider (cell bay +1 mm after the test fit)
 DIV_T = 1.0
 PIN_STANDOFF = 6.5                      # divider top to board underside
 PCB_BOT = DIV_Z + DIV_T + PIN_STANDOFF  # 18.5
