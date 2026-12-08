@@ -22,6 +22,8 @@ PLA test fit (8 Dec 2026): the cell height and divider were right; the board sto
 
 Second PLA fit (8 Dec 2026): the lid's window bezel sat 6 mm above the display, so the inside height dropped 6 mm and the lid now sits flush on the display; the USB-C opening is open to the top edge; the BOOT tab and nub moved 3 mm (one nub diameter) towards the centre to line up with the button. `BOOT_DEPTH` (button top below the display surface, 1.5 mm assumed) sets how far the nub reaches: measure it.
 
+Third PLA fit: the two divider standoffs were 2 mm too tall and are now 2 mm shorter (`DIV_POST_DROP`). Only `divider.stl` changed.
+
 ## Check before printing the final case
 
 Positions marked `MEASURE` in `case.py` were taken from photos:

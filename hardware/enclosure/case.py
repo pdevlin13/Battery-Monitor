@@ -58,6 +58,7 @@ LEDGE_W = 1.0
 # Lead exits: one pair through each long wall, in line across the case       (MEASURE)
 NOTCH_W = 9.0                           # lead notch width
 NOTCH_BOT = IN_H - 8.0                  # notch is 8 mm deep from the rim
+DIV_POST_DROP = 2.0                     # divider standoffs 2 mm lower than the board line (third fit)
 ROUTE = 3.0                             # 3 x 3 mm wire passes in the divider
 NOTCH_X = 76.0                          # leads cross the case: one in each long wall
 CLAMP_GAP = 4.2                         # opening left for each wire pair
@@ -120,8 +121,9 @@ for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
 for hx, hy in HOLES[:2]:
     x, y = board_xy(hx, hy)
-    divider += cyl(x, y, DIV_Z + DIV_T, PCB_BOT, 4.0)
-    divider += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+    top = PCB_BOT - DIV_POST_DROP
+    divider += cyl(x, y, DIV_Z + DIV_T, top, 4.0)
+    divider += cyl(x, y, top, top + 1.4, HOLE_D - 0.4)
 
 # ---------------- lid ----------------
 lid = box(-WALL, -WALL, IN_H, IN_L + WALL, IN_W + WALL, IN_H + TOP)
