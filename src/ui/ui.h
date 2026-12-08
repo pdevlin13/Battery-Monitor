@@ -55,6 +55,8 @@ void draw(const UiModel& m);
 // One button: single, double and long presses (OneButton events).
 Action press(Press p, const Settings& live);
 const Settings& draft();   // the value being edited: read it on SaveSetting
+// Where the controls are now, for the serial log, e.g. "edit: Capacity = 3000 mAh".
+void describe(char* buf, size_t n);
 
 void toast(const char* msg);
 bool inMenu();             // menu, an edit or the reset confirm is showing

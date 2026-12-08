@@ -109,12 +109,34 @@ static void test_menu_times_out_to_main() {
 }
 
 static void test_edit_times_out_unsaved() {
-  Controls c(10000);
+  Controls c(10000, 30000);
   c.press(Press::Double, live, 0);
   c.press(Press::Long, live, 0);
   c.press(Press::Single, live, 5000);           // presses restart the timer
-  TEST_ASSERT_EQUAL(Action::None, c.tick(14999));
-  TEST_ASSERT_EQUAL(Action::MenuClosed, c.tick(15000));   // not SaveSetting
+  TEST_ASSERT_EQUAL(Action::None, c.tick(34999));   // editing: 30 s, not 10
+  TEST_ASSERT_EQUAL(Action::MenuClosed, c.tick(35000));   // not SaveSetting
+}
+
+static void test_menu_timeout_short_again_after_saving() {
+  Controls c(10000, 30000);
+  c.press(Press::Double, live, 0);
+  c.press(Press::Long, live, 0);                       // edit
+  TEST_ASSERT_EQUAL(Action::SaveSetting, c.press(Press::Long, live, 20000));
+  TEST_ASSERT_EQUAL(Action::None, c.tick(29999));      // browsing: 10 s
+  TEST_ASSERT_EQUAL(Action::MenuClosed, c.tick(30000));
+}
+
+// The loop reads the time, then handles the button: the press can be stamped
+// a millisecond after the `now` that tick() gets. Found at bring-up: the
+// menu closed as soon as it opened.
+static void test_press_after_now_does_not_time_out() {
+  Controls c(10000, 30000);
+  c.press(Press::Double, live, 5001);            // menu, stamped 5001
+  TEST_ASSERT_EQUAL(Action::None, c.tick(5000)); // loop's now was 5000
+  TEST_ASSERT_EQUAL(Mode::Menu, c.mode());
+  c.press(Press::Long, live, 6002);              // edit
+  TEST_ASSERT_EQUAL(Action::None, c.tick(6000));
+  TEST_ASSERT_EQUAL(Mode::Edit, c.mode());
 }
 
 static void test_screens_never_time_out() {
@@ -167,6 +189,8 @@ int main() {
   RUN_TEST(test_reset_cancelled_by_other_presses);
   RUN_TEST(test_menu_times_out_to_main);
   RUN_TEST(test_edit_times_out_unsaved);
+  RUN_TEST(test_menu_timeout_short_again_after_saving);
+  RUN_TEST(test_press_after_now_does_not_time_out);
   RUN_TEST(test_screens_never_time_out);
   RUN_TEST(test_prompt_default_new_on_timeout);
   RUN_TEST(test_prompt_double_switches_long_confirms);

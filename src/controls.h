@@ -12,7 +12,8 @@
 //   Power-up prompt    -               switch choice     confirm now
 //
 // With no press for the timeout, the menu (or an unsaved edit) closes and
-// the Main screen returns.
+// the Main screen returns. Editing a value gets longer than browsing, so
+// there's time to read the screen and count steps.
 
 #include <stdint.h>
 
@@ -36,7 +37,8 @@ class Controls {
  public:
   static constexpr uint8_t SCREENS = 4;   // Main, Graph, Stats, Diagnostics
 
-  explicit Controls(uint32_t menuTimeoutMs = 10000) : timeout_(menuTimeoutMs) {}
+  explicit Controls(uint32_t menuTimeoutMs = 10000, uint32_t editTimeoutMs = 30000)
+      : timeout_(menuTimeoutMs), editTimeout_(editTimeoutMs) {}
 
   void startPrompt(bool defaultResume, uint32_t now, uint32_t timeoutMs);
 
@@ -55,7 +57,7 @@ class Controls {
  private:
   Action closeMenu(uint8_t toScreen);
 
-  uint32_t timeout_;
+  uint32_t timeout_, editTimeout_;
   Mode     mode_ = Mode::Screens;
   uint8_t  screen_ = 0, before_ = 0;   // before_: where the menu was opened
   uint8_t  item_ = 0;

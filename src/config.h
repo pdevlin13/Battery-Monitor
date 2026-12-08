@@ -15,7 +15,7 @@ constexpr int PIN_CELL_SENSE  = 34;  // ADC1, 100k/100k divider from cell +
 // ---------------- Backlight ----------------
 // OPEN QUESTION: LEDK suggests low = on. Confirm in bring-up (B long-press
 // toggles polarity at runtime) and set this to match.
-constexpr bool     BL_ACTIVE_LOW   = false;
+constexpr bool     BL_ACTIVE_LOW   = false;   // confirmed on the board: high = on
 constexpr int      BL_PWM_CHANNEL  = 0;
 constexpr uint32_t BL_PWM_FREQ_HZ  = 5000;
 constexpr uint8_t  BL_PWM_BITS     = 8;
@@ -28,6 +28,7 @@ constexpr uint32_t BL_AUTODIM_MS   = 60000;
 // OPEN QUESTION: USB end left or right. 1 or 3 (landscape); 'rot' toggles.
 constexpr uint8_t  SCREEN_ROTATION = 1;
 constexpr uint32_t MENU_TIMEOUT_MS = 10000;    // no press: menu closes, Main returns
+constexpr uint32_t EDIT_TIMEOUT_MS = 30000;    // the same while editing a value
 constexpr uint32_t TOAST_MS        = 1500;
 constexpr uint8_t  DEFAULT_GRAPH_WINDOW = 0;   // 0 = 2 min, 1 = 10 min, 2 = 30 min
 

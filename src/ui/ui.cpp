@@ -12,7 +12,7 @@ namespace {
 TFT_eSPI    tft;
 TFT_eSprite frame(&tft);   // whole screen, 8-bit colour (54 KB)
 
-Controls controls(MENU_TIMEOUT_MS);
+Controls controls(MENU_TIMEOUT_MS, EDIT_TIMEOUT_MS);
 uint8_t  rotation_ = SCREEN_ROTATION;
 bool     inverted_ = true;   // matches TFT_INVERSION_ON
 bool     pattern_  = false;
@@ -88,6 +88,30 @@ Action press(Press p, const Settings& live) {
 }
 
 const Settings& draft() { return controls.draft(); }
+
+void describe(char* buf, size_t n) {
+  static const char* const screens[] = {"Main", "Graph", "Stats", "Diagnostics"};
+  char value[24];
+  const int item = controls.item();
+  switch (controls.mode()) {
+    case Mode::Screens:
+      snprintf(buf, n, "screen: %s", screens[controls.screen() % Controls::SCREENS]);
+      break;
+    case Mode::Menu:
+      snprintf(buf, n, "menu: %s", menu::label(item));
+      break;
+    case Mode::Edit:
+      menu::format(controls.draft(), item, value, sizeof value);
+      snprintf(buf, n, "edit: %s = %s", menu::label(item), value);
+      break;
+    case Mode::ConfirmReset:
+      snprintf(buf, n, "reset confirm");
+      break;
+    case Mode::Prompt:
+      snprintf(buf, n, "prompt: %s", controls.promptResume() ? "Resume" : "New");
+      break;
+  }
+}
 
 bool inMenu() {
   Mode m = controls.mode();

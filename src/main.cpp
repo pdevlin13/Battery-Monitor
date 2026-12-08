@@ -126,8 +126,27 @@ static void cellUpdate(uint32_t now) {
   if (after == CellState::Flat) startSleep(now, "Saved. Charge, then switch off/on");
 }
 
+// Idle I2C lines sit high through the module's pull-ups. With the ESP32's
+// weak pull-down on, a line still reads high only if a pull-up is really there.
+static void i2cLines() {
+  Wire.end();
+  const int pins[] = {PIN_I2C_SDA, PIN_I2C_SCL};
+  const char* const names[] = {"SDA", "SCL"};
+  for (int i = 0; i < 2; i++) {
+    pinMode(pins[i], INPUT_PULLDOWN);
+    delayMicroseconds(200);
+    bool high = digitalRead(pins[i]);
+    Serial.printf("  %s (GPIO%d): %s\n", names[i], pins[i],
+                  high ? "high: pull-up present" : "low: no pull-up (module unpowered or not connected?)");
+  }
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_FREQ_HZ);
+  Wire.setTimeOut(I2C_TIMEOUT_MS);
+}
+
 static void i2cScan() {
   int found = 0;
+  Serial.println("I2C lines:");
+  i2cLines();
   Serial.println("I2C scan:");
   for (uint8_t a = 1; a < 127; a++) {
     Wire.beginTransmission(a);
@@ -237,7 +256,13 @@ static void doAction(Action a) {
   }
 }
 
-static void onPress(Press p) { doAction(ui::press(p, settings)); }
+static void onPress(Press p) {
+  static const char* const names[] = {"single", "double", "long"};
+  doAction(ui::press(p, settings));
+  char where[48];
+  ui::describe(where, sizeof where);
+  Serial.printf("button: %s -> %s\n", names[(int)p], where);
+}
 
 static UiModel buildModel() {
   UiModel m;
@@ -544,7 +569,7 @@ void loop() {
 
   button.tick();
   pollSerial();
-  doAction(ui::tick(now));   // the Resume prompt's default when it times out
+  doAction(ui::tick(millis()));   // after the button and serial: the prompt default, menu timeout
 
   Reading r;
   if (sensor::poll(&r)) {

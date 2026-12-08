@@ -31,7 +31,7 @@ void begin() {
 }
 
 void tick(uint32_t now) {
-  if (autoDim_ && !forced_ && !dimmed_ && now - lastPress_ >= BL_AUTODIM_MS) {
+  if (autoDim_ && !forced_ && !dimmed_ && (int32_t)(now - lastPress_) >= (int32_t)BL_AUTODIM_MS) {
     dimmed_ = true;
     apply();
   }

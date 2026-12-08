@@ -33,7 +33,7 @@ bool load(Settings& out) {
   Preferences p;
   if (!p.begin(NS, true)) return false;
   Record r;
-  size_t n = p.getBytesLength(KEY) == sizeof r ? p.getBytes(KEY, &r, sizeof r) : 0;
+  size_t n = p.isKey(KEY) && p.getBytesLength(KEY) == sizeof r ? p.getBytes(KEY, &r, sizeof r) : 0;
   p.end();
   if (n != sizeof r || r.version != VERSION || r.size != sizeof(Settings)) return false;
   out = r.s;
@@ -62,7 +62,7 @@ bool loadSession(SessionRecord& out) {
   Preferences p;
   if (!p.begin(NS, true)) return false;
   SessionBlob b;
-  size_t n = p.getBytesLength(SESSION_KEY) == sizeof b ? p.getBytes(SESSION_KEY, &b, sizeof b) : 0;
+  size_t n = p.isKey(SESSION_KEY) && p.getBytesLength(SESSION_KEY) == sizeof b ? p.getBytes(SESSION_KEY, &b, sizeof b) : 0;
   p.end();
   if (n != sizeof b || b.version != SESSION_VERSION || b.size != sizeof(SessionRecord)) return false;
   if (!validTotals(b.r.totals) || !(b.r.startPct >= 0 && b.r.startPct <= 100)) return false;

@@ -75,6 +75,8 @@ Action Controls::tick(uint32_t now) {
     mode_ = Mode::Screens;
     return resume_ ? Action::ResumeSession : Action::NewSession;
   }
-  if (mode_ != Mode::Screens && now - lastPress_ >= timeout_) return closeMenu(0);
+  uint32_t limit = mode_ == Mode::Edit ? editTimeout_ : timeout_;
+  // Signed: a press handled after `now` was read is in the "future", not 49 days ago.
+  if (mode_ != Mode::Screens && (int32_t)(now - lastPress_) >= (int32_t)limit) return closeMenu(0);
   return Action::None;
 }

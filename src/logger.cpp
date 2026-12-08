@@ -140,13 +140,14 @@ void flush() {
   makeRoom();
   char p[20];
   pathFor(id_, p, sizeof p);
-  bool fresh = !LittleFS.exists(p);
+  // Not LittleFS.exists(): in this core it opens the file to check and
+  // logs an error when it isn't there yet.
   File f = LittleFS.open(p, FILE_APPEND);
   if (!f) {
     Serial.printf("log: can't open %s\n", p);
     return;
   }
-  if (fresh) f.printf("%s\n", LOG_HEADER);
+  if (f.size() == 0) f.printf("%s\n", LOG_HEADER);
   size_t n = f.write((const uint8_t*)buf_, used_);
   f.close();
   if (n != used_) Serial.printf("log: write failed (%u of %u bytes): flash full?\n", n, used_);
