@@ -248,6 +248,7 @@ tools/
   test_monitor_link.py  tests the tools against a simulated monitor
   screenshots/      renders the screens to PNG on the PC
 docs/               bill of materials, field-test checklist, README images
+hardware/enclosure/ 3D-printed case: STLs and the script that generates them
 ```
 
 ## Licence

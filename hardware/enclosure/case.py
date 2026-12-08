@@ -1,0 +1,164 @@
+"""Parametric case for the inline battery monitor (first draft).
+
+Three parts, printed in PETG:
+  base.stl     tray with USB-C cut-out, lead notches, switch hole,
+               divider ledges, board posts and lid screw bosses
+  lid.stl      top with display window, BOOT-button flex tab,
+               board hold-down posts and lead-clamp tongues
+  divider.stl  1 mm plate between the board and the LiPo cell,
+               with two board standoffs
+
+Coordinates: inside of the base, origin at the inside floor corner
+at the USB end. X along the length (USB end = 0), Y across the
+width, Z up from the inside floor. All sizes in mm.
+
+Positions marked MEASURE were taken from photos: check them against
+the real board before printing.
+"""
+from manifold3d import Manifold, CrossSection
+import numpy as np, trimesh
+
+# ---------------- main dimensions ----------------
+IN_L, IN_W, IN_H = 95.0, 37.0, 23.5    # inside length, width, height
+WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
+CLR = 0.2                               # fit clearance
+
+# Vertical stack (from floor): foam 1, cell 9, swell gap 1, divider 1,
+# pin gap 0.5, trimmed stubs 2, PCB 1.6, display/parts 6.4, gap 1
+DIV_Z = 11.0                            # top of the ledges = underside of divider
+DIV_T = 1.0
+PCB_BOT = DIV_Z + DIV_T + 2.5           # 14.5
+PCB_T = 1.6
+PCB_TOP = PCB_BOT + PCB_T               # 16.1
+
+# Board (63.7 x 31.5) position inside the case
+BRD_X0, BRD_L, BRD_W = 1.0, 63.7, 31.5
+BRD_Y0 = (IN_W - BRD_W) / 2             # centred: 2.75
+# Board mounting holes, from the board's USB-end / front edge  (MEASURE)
+HOLES = [(2.5, 2.05), (2.5, 29.45), (61.2, 2.05), (61.2, 29.45)]
+HOLE_D = 2.0
+# Display window centre and size, from board edges            (MEASURE)
+WIN_CX, WIN_CY = 35.0, 15.75
+WIN_L, WIN_W = 44.0, 24.0
+# BOOT button centre from board edges, and its top height     (MEASURE)
+BOOT_X, BOOT_Y = 4.5, 5.0
+BOOT_TOP = PCB_TOP + 2.0
+# USB-C opening (centre on the board's width, at the receptacle)
+USB_W, USB_H, USB_ZC = 12.5, 7.0, PCB_TOP + 1.6
+
+# Cell bay and divider support rib
+CELL_BAY_L = 58.5                       # cell is 56 long; rib at 58.5-60
+RIB_T = 1.5
+LEDGE_W = 1.0
+
+# Lead exits: one pair through each long wall, in line across the case       (MEASURE)
+NOTCH_W, NOTCH_BOT = 9.0, 15.5          # width, bottom of the notch
+NOTCH_X = 76.0                          # leads cross the case: one in each long wall
+CLAMP_GAP = 4.2                         # opening left for each wire pair
+# Power switch: hole in the far end wall
+SW_D, SW_Y, SW_Z = 6.2, IN_W / 2, 6.0
+# Lid screws: M2.5 self-tappers into corner bosses at the far end
+BOSS_D, PILOT_D, SCREW_CLR = 6.0, 2.2, 2.8
+BOSS_XY = [(IN_L - 2.8, 2.8), (IN_L - 2.8, IN_W - 2.8)]   # overlap the walls slightly
+# Lid locating skirt
+SKIRT_T, SKIRT_H = 1.2, 2.0
+# BOOT flex tab
+TAB_W, TAB_L, TAB_SLOT, TAB_THIN = 7.0, 11.0, 0.8, 0.8
+
+def box(x0, y0, z0, x1, y1, z1):
+    return Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+
+def cyl(x, y, z0, z1, d, seg=48):
+    return Manifold.cylinder(z1 - z0, d / 2, d / 2, seg).translate([x, y, z0])
+
+def board_xy(bx, by):
+    return BRD_X0 + bx, BRD_Y0 + by
+
+# ---------------- base ----------------
+base = box(-WALL, -WALL, -FLOOR, IN_L + WALL, IN_W + WALL, IN_H)
+base -= box(0, 0, 0, IN_L, IN_W, IN_H + 1)
+# divider ledges: thin shelves just above the cell on both long walls and
+# the USB end, so the cell bay keeps the full inside width below them
+LEDGE_Z0 = DIV_Z - 1.2
+base += box(0, 0, LEDGE_Z0, CELL_BAY_L, LEDGE_W, DIV_Z)
+base += box(0, IN_W - LEDGE_W, LEDGE_Z0, CELL_BAY_L, IN_W, DIV_Z)
+base += box(0, 0, LEDGE_Z0, LEDGE_W, IN_W, DIV_Z)
+# cross rib closing the cell bay (supports the divider's fourth edge)
+base += box(CELL_BAY_L, 0, 0, CELL_BAY_L + RIB_T, IN_W, DIV_Z)
+# floor posts for the two board holes beyond the divider
+for hx, hy in HOLES[2:]:
+    x, y = board_xy(hx, hy)
+    base += cyl(x, y, 0, PCB_BOT, 4.0)
+    base += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+# lid screw bosses
+for x, y in BOSS_XY:
+    base += cyl(x, y, 0, IN_H, BOSS_D)
+    base -= cyl(x, y, IN_H - 10, IN_H + 1, PILOT_D)
+# USB-C opening in the USB end wall
+ucy = BRD_Y0 + BRD_W / 2
+base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2, 1, ucy + USB_W / 2, USB_ZC + USB_H / 2)
+# lead notches in the far end wall
+nx0, nx1 = NOTCH_X - NOTCH_W / 2, NOTCH_X + NOTCH_W / 2
+base -= box(nx0, -WALL - 1, NOTCH_BOT, nx1, 1, IN_H + 1)               # front wall
+base -= box(nx0, IN_W - 1, NOTCH_BOT, nx1, IN_W + WALL + 1, IN_H + 1)  # back wall
+# switch hole in the far end wall
+base -= Manifold.cylinder(WALL + 2, SW_D / 2, SW_D / 2, 48).rotate([0, 90, 0]).translate([IN_L - 1, SW_Y, SW_Z])
+
+# ---------------- divider ----------------
+divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
+for hx, hy in HOLES[:2]:
+    x, y = board_xy(hx, hy)
+    divider += cyl(x, y, DIV_Z + DIV_T, PCB_BOT, 4.0)
+    divider += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+
+# ---------------- lid ----------------
+lid = box(-WALL, -WALL, IN_H, IN_L + WALL, IN_W + WALL, IN_H + TOP)
+# locating skirt just inside the walls
+sk = box(CLR, CLR, IN_H - SKIRT_H, IN_L - CLR, IN_W - CLR, IN_H)
+sk -= box(CLR + SKIRT_T, CLR + SKIRT_T, IN_H - SKIRT_H - 1, IN_L - CLR - SKIRT_T, IN_W - CLR - SKIRT_T, IN_H + 1)
+for x, y in BOSS_XY:                       # clear the screw bosses
+    sk -= cyl(x, y, IN_H - SKIRT_H - 1, IN_H + 1, BOSS_D + 2 * CLR + 0.4)
+sk -= box(nx0 - 1, -1, IN_H - SKIRT_H - 1, nx1 + 1, 3, IN_H + 1)          # clear the lead notches
+sk -= box(nx0 - 1, IN_W - 3, IN_H - SKIRT_H - 1, nx1 + 1, IN_W + 1, IN_H + 1)
+lid += sk
+# display window, chamfered outwards
+wx, wy = board_xy(WIN_CX, WIN_CY)
+win = CrossSection.square([WIN_L, WIN_W], center=True)
+lid -= Manifold.extrude(win, TOP + 0.02, scale_top=[(WIN_L + 2 * TOP) / WIN_L, (WIN_W + 2 * TOP) / WIN_W]).translate([wx, wy, IN_H - 0.01])
+# screw clearance holes with a countersink-style recess
+for x, y in BOSS_XY:
+    lid -= cyl(x, y, IN_H - 1, IN_H + TOP + 1, SCREW_CLR)
+    lid -= Manifold.cylinder(1.2, SCREW_CLR / 2, 2.6, 48).translate([x, y, IN_H + TOP - 1.2 + 0.01])
+# hold-down posts on the two label-end board holes
+for hx, hy in HOLES[2:]:
+    x, y = board_xy(hx, hy)
+    lid += cyl(x, y, PCB_TOP + CLR, IN_H, 4.0)
+# clamp tongues that drop into the lead notches
+lid += box(nx0 + CLR, -WALL, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, -CLR, IN_H)
+lid += box(nx0 + CLR, IN_W + CLR, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, IN_W + WALL, IN_H)
+# BOOT flex tab: U-shaped slot, thinned tongue, nub over the button
+bx, by = board_xy(BOOT_X, BOOT_Y)
+# tongue runs across the width: free end at the front wall, hinge towards the middle
+t_x0, t_x1 = bx - TAB_W / 2, bx + TAB_W / 2
+t_y0 = max(by - 4.0, CLR + SKIRT_T + 0.6)
+t_y1 = t_y0 + TAB_L
+zlo, zhi = IN_H - 1, IN_H + TOP + 1
+lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x0, t_y1, zhi)          # USB-end slot
+lid -= box(t_x1, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y1, zhi)          # window-side slot
+lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y0, zhi)  # free end
+lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)           # thin the tongue from below, top stays flush
+lid += cyl(bx, by, BOOT_TOP + 0.5, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
+
+# ---------------- export (each part placed flat for printing) ----------------
+def export(m, name, flip=False):
+    mesh = m.to_mesh()
+    t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts))
+    if flip:
+        t.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [1, 0, 0]))
+    t.apply_translation(-t.bounds[0])
+    t.export(name)
+    print(f"{name}: {t.extents.round(1)} mm, watertight={t.is_watertight}, {len(t.faces)} faces")
+
+export(base, "base.stl")
+export(lid, "lid.stl", flip=True)      # print top face down
+export(divider, "divider.stl")
