@@ -13,7 +13,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. The hardware hasn't arrived yet, so nothing has run on the board. Bring-up and the field test (milestone 10) are next. Expect pin and polarity details to change once the board is in hand.
+> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. Bring-up on the real board has started: the display, backlight, button, menu, settings and logging work on the hardware. The first INA226 module failed (see [If the INA226 isn't found](#if-the-ina226-isnt-found)) and a replacement is on order, so current and voltage readings, calibration and the field test (milestone 10) are still to come.
 
 > **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
 
@@ -44,7 +44,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a printed divider, with the header pins trimmed |
 | No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
-| 3D-printed PETG case | Display window and printed strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. Size to be optimised around the built hardware |
+| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. First draft in [hardware/enclosure](hardware/enclosure/README.md) |
 
 Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
@@ -53,7 +53,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 | Function | GPIO |
 | --- | --- |
 | Display MOSI / SCLK / CS / DC / RST | 23 / 18 / 15 / 2 / 4 (fixed by the board) |
-| Display backlight (PWM) | 32 |
+| Display backlight (PWM, high = on) | 32 |
 | INA226 SDA / SCL | 21 / 22 |
 | Button (BOOT) | 0 |
 | Monitor cell sense (100 k / 100 k divider) | 34 |
@@ -146,6 +146,23 @@ Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has
 4. If it's not the battery you used last, double press to open the menu, long press on Battery, single press to step to the right one, and long press to save.
 5. Operate. Press to move between Main, Graph and Stats.
 6. At home, download the session with `tools/download.py` and graph it with `tools/plot.py`.
+
+### If the INA226 isn't found
+
+The Main screen says the sensor is missing, and `i2c` lists nothing. The `i2c` command first reports whether each line idles high, which tells you how far to look:
+
+```
+I2C lines:
+  SDA (GPIO21): high: pull-up present
+  SCL (GPIO22): high: pull-up present
+I2C scan:
+  0x40  (INA226)
+```
+
+- **A line reads low:** the module isn't powered or that wire isn't connected. Check 3.3 V between the module's VCC and GND, and the joints.
+- **Both high, nothing found:** check that the module's SDA goes to GPIO21 and SCL to GPIO22. Ignore the "SDA D23 / SCL D18" printed by the display connector: those are the display's SPI lines. Then check for 3.3 V across the chip's own supply pins (pin 6 VS, pin 7 GND) and continuity from the SDA and SCL pads to chip pins 4 and 5. If all of that passes and nothing answers at any address, the chip is dead. That's what happened to the first module here, after R100 came off with hot air.
+
+The firmware keeps retrying in the background and finds the INA226 as soon as it answers, with no reflash or restart. `ina` shows the registers and the retry counters.
 
 ### Desktop configuration
 
