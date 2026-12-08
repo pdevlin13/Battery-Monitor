@@ -19,15 +19,18 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 23.5    # inside length, width, height
+IN_L, IN_W, IN_H = 95.0, 37.0, 22.5    # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
+                                        # underside (the window bezel) sits flush on the display
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
-# Vertical stack (from floor): foam 1, cell 9, swell gap 1, divider 1,
-# pin gap 0.5, trimmed stubs 2, PCB 1.6, display/parts 6.4, gap 1
-DIV_Z = 11.0                            # top of the ledges = underside of divider
+# Vertical stack (from floor): foam 1, cell 9, swell gap 2, divider 1,
+# board standoff 6.5 (the board rests on its trimmed header pins and their
+# plastic spacer: measured on the PLA test fit), PCB 1.6, display/parts 6.4, gap 1
+DIV_Z = 12.0                            # top of the ledges = underside of divider (cell bay +1 mm after the test fit)
 DIV_T = 1.0
-PCB_BOT = DIV_Z + DIV_T + 2.5           # 14.5
+PIN_STANDOFF = 6.5                      # divider top to board underside
+PCB_BOT = DIV_Z + DIV_T + PIN_STANDOFF  # 18.5
 PCB_T = 1.6
 PCB_TOP = PCB_BOT + PCB_T               # 16.1
 
@@ -37,14 +40,21 @@ BRD_Y0 = (IN_W - BRD_W) / 2             # centred: 2.75
 # Board mounting holes, from the board's USB-end / front edge  (MEASURE)
 HOLES = [(2.5, 2.05), (2.5, 29.45), (61.2, 2.05), (61.2, 29.45)]
 HOLE_D = 2.0
+# Board posts (fourth fit: one snapped at its base when the USB plug was pushed in)
+POST_D = 5.5                            # post diameter (was 4.0)
+PIN_D = HOLE_D - 0.2                    # locating pin (was HOLE_D - 0.4)
+FILLET = 2.0                            # flared foot where each post meets its floor
+STOP_T = 2.5                            # end stop behind the board takes the USB plug's push
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
 WIN_L, WIN_W = 44.0, 24.0
 # BOOT button centre from board edges, and its top height     (MEASURE)
-BOOT_X, BOOT_Y = 4.5, 5.0
-BOOT_TOP = PCB_TOP + 2.0
+BOOT_X, BOOT_Y = 4.5, 8.0              # second PLA fit: moved 3 mm (one nub diameter) towards the centre
+BOOT_DEPTH = 1.5                        # button top below the display surface      (MEASURE)
+BOOT_TOP = IN_H - BOOT_DEPTH            # lid underside is flush with the display
 # USB-C opening (centre on the board's width, at the receptacle)
 USB_W, USB_H, USB_ZC = 12.5, 7.0, PCB_TOP + 1.6
+USB_DROP = 2.0                          # fourth fit: opening 2 mm lower for the plug's plastic body
 
 # Cell bay and divider support rib
 CELL_BAY_L = 58.5                       # cell is 56 long; rib at 58.5-60
@@ -52,7 +62,10 @@ RIB_T = 1.5
 LEDGE_W = 1.0
 
 # Lead exits: one pair through each long wall, in line across the case       (MEASURE)
-NOTCH_W, NOTCH_BOT = 9.0, 15.5          # width, bottom of the notch
+NOTCH_W = 9.0                           # lead notch width
+NOTCH_BOT = IN_H - 8.0                  # notch is 8 mm deep from the rim
+DIV_POST_DROP = 2.0                     # divider standoffs 2 mm lower than the board line (third fit)
+ROUTE = 3.0                             # 3 x 3 mm wire passes in the divider
 NOTCH_X = 76.0                          # leads cross the case: one in each long wall
 CLAMP_GAP = 4.2                         # opening left for each wire pair
 # Power switch: hole in the far end wall
@@ -71,6 +84,13 @@ def box(x0, y0, z0, x1, y1, z1):
 def cyl(x, y, z0, z1, d, seg=48):
     return Manifold.cylinder(z1 - z0, d / 2, d / 2, seg).translate([x, y, z0])
 
+def post(x, y, z0, z1):
+    """Board post with a flared foot and a locating pin on top."""
+    m = cyl(x, y, z0, z1, POST_D)
+    m += Manifold.cylinder(min(FILLET, z1 - z0), POST_D / 2 + FILLET, POST_D / 2, 48).translate([x, y, z0])
+    m += cyl(x, y, z1, z1 + 1.4, PIN_D)
+    return m
+
 def board_xy(bx, by):
     return BRD_X0 + bx, BRD_Y0 + by
 
@@ -83,20 +103,26 @@ LEDGE_Z0 = DIV_Z - 1.2
 base += box(0, 0, LEDGE_Z0, CELL_BAY_L, LEDGE_W, DIV_Z)
 base += box(0, IN_W - LEDGE_W, LEDGE_Z0, CELL_BAY_L, IN_W, DIV_Z)
 base += box(0, 0, LEDGE_Z0, LEDGE_W, IN_W, DIV_Z)
+base -= box(-0.1, IN_W / 2 - ROUTE / 2, LEDGE_Z0 - 0.1, LEDGE_W + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # gap in the end shelf at the pass
 # cross rib closing the cell bay (supports the divider's fourth edge)
 base += box(CELL_BAY_L, 0, 0, CELL_BAY_L + RIB_T, IN_W, DIV_Z)
+base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + RIB_T + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # slot in the rib at the pass
 # floor posts for the two board holes beyond the divider
 for hx, hy in HOLES[2:]:
     x, y = board_xy(hx, hy)
-    base += cyl(x, y, 0, PCB_BOT, 4.0)
-    base += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+    base += post(x, y, 0, PCB_BOT)
+# end stop behind the board's far edge: pushing the USB plug in loads the
+# case floor here, not the posts
+sx0 = BRD_X0 + BRD_L + CLR
+base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, PCB_TOP)
 # lid screw bosses
 for x, y in BOSS_XY:
     base += cyl(x, y, 0, IN_H, BOSS_D)
     base -= cyl(x, y, IN_H - 10, IN_H + 1, PILOT_D)
 # USB-C opening in the USB end wall
 ucy = BRD_Y0 + BRD_W / 2
-base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2, 1, ucy + USB_W / 2, USB_ZC + USB_H / 2)
+# open to the top edge: the lid closes it from above
+base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2 - USB_DROP, 1, ucy + USB_W / 2, IN_H + 1)
 # lead notches in the far end wall
 nx0, nx1 = NOTCH_X - NOTCH_W / 2, NOTCH_X + NOTCH_W / 2
 base -= box(nx0, -WALL - 1, NOTCH_BOT, nx1, 1, IN_H + 1)               # front wall
@@ -106,10 +132,14 @@ base -= Manifold.cylinder(WALL + 2, SW_D / 2, SW_D / 2, 48).rotate([0, 90, 0]).t
 
 # ---------------- divider ----------------
 divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
+# 3 x 3 mm wire passes centred on each end of the divider
+for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
+    divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
 for hx, hy in HOLES[:2]:
     x, y = board_xy(hx, hy)
-    divider += cyl(x, y, DIV_Z + DIV_T, PCB_BOT, 4.0)
-    divider += cyl(x, y, PCB_BOT, PCB_BOT + 1.4, HOLE_D - 0.4)
+    top = PCB_BOT - DIV_POST_DROP
+    # trim the flared foot to the plate so it can't foul the case walls
+    divider += post(x, y, DIV_Z + DIV_T, top) ^ box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, top + 2)
 
 # ---------------- lid ----------------
 lid = box(-WALL, -WALL, IN_H, IN_L + WALL, IN_W + WALL, IN_H + TOP)
@@ -119,8 +149,11 @@ sk -= box(CLR + SKIRT_T, CLR + SKIRT_T, IN_H - SKIRT_H - 1, IN_L - CLR - SKIRT_T
 for x, y in BOSS_XY:                       # clear the screw bosses
     sk -= cyl(x, y, IN_H - SKIRT_H - 1, IN_H + 1, BOSS_D + 2 * CLR + 0.4)
 sk -= box(nx0 - 1, -1, IN_H - SKIRT_H - 1, nx1 + 1, 3, IN_H + 1)          # clear the lead notches
+sk -= box(-1, ucy - USB_W / 2 - 1, IN_H - SKIRT_H - 1, 3, ucy + USB_W / 2 + 1, IN_H + 1)  # clear the USB plug
 sk -= box(nx0 - 1, IN_W - 3, IN_H - SKIRT_H - 1, nx1 + 1, IN_W + 1, IN_H + 1)
 lid += sk
+# notch in the lid's USB-end edge so the plug's plastic body clears the lid
+lid -= box(-WALL - 1, ucy - USB_W / 2, IN_H - 1, 0.5, ucy + USB_W / 2, IN_H + TOP + 1)   # wall thickness only, clear of the BOOT tab
 # display window, chamfered outwards
 wx, wy = board_xy(WIN_CX, WIN_CY)
 win = CrossSection.square([WIN_L, WIN_W], center=True)
@@ -147,7 +180,7 @@ lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x0, t_y1, zhi)          # US
 lid -= box(t_x1, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y1, zhi)          # window-side slot
 lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y0, zhi)  # free end
 lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)           # thin the tongue from below, top stays flush
-lid += cyl(bx, by, BOOT_TOP + 0.5, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
+lid += cyl(bx, by, BOOT_TOP + 0.4, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
 
 # ---------------- export (each part placed flat for printing) ----------------
 def export(m, name, flip=False):
