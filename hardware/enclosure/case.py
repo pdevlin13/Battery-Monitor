@@ -45,10 +45,12 @@ POST_D = 5.5                            # post diameter (was 4.0)
 PIN_D = HOLE_D - 0.2                    # locating pin (was HOLE_D - 0.4)
 FILLET = 2.0                            # flared foot where each post meets its floor
 STOP_T = 2.5                            # end stop behind the board takes the USB plug's push
-# Fifth fit, measured with calipers from the inside face of the USB-end wall:
-BRD_END_X = 65.0                        # far end of the board
-FAR_POST_X = 61.8                       # centre of the far-end mounting holes
-FAR_POST_PITCH = 26.6                   # far-end hole spacing across the board
+# Fifth fit, measured with calipers from the inside face of the USB-end wall
+# with the board in place:
+BRD_END_X = 66.0                        # far end of the board
+NEAR_POST_X = 4.0                       # centre of the USB-end mounting holes (divider posts)
+FAR_POST_X = 62.2                       # centre of the far-end mounting holes (base posts)
+POST_PITCH = 26.6                       # hole spacing across the board, both ends
 SCREW_PILOT, SCREW_DEPTH = 1.6, 6.0     # pilot for an M2 self-tapping screw
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
@@ -116,7 +118,7 @@ base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + 
 # far-end board posts: screw-fixed (M2 self-tapper), same top as the divider
 # posts, which the test fits showed is where the board's underside really sits
 far_top = PCB_BOT - DIV_POST_DROP
-for fy in (IN_W / 2 - FAR_POST_PITCH / 2, IN_W / 2 + FAR_POST_PITCH / 2):
+for fy in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
     base += cyl(FAR_POST_X, fy, 0, far_top, POST_D)
     base += Manifold.cylinder(FILLET, POST_D / 2 + FILLET, POST_D / 2, 48).translate([FAR_POST_X, fy, 0])
     base -= cyl(FAR_POST_X, fy, far_top - SCREW_DEPTH, far_top + 1, SCREW_PILOT)
@@ -144,8 +146,8 @@ divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
 # 3 x 3 mm wire passes centred on each end of the divider
 for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
-for hx, hy in HOLES[:2]:
-    x, y = board_xy(hx, hy)
+for y in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
+    x = NEAR_POST_X
     top = PCB_BOT - DIV_POST_DROP
     # trim the flared foot to the plate so it can't foul the case walls
     divider += post(x, y, DIV_Z + DIV_T, top) ^ box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, top + 2)

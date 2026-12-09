@@ -28,7 +28,7 @@ Fourth fit: the USB-C plug's metal shell fitted but its plastic body didn't. The
 
 A post snapped at its base when the USB plug was pushed in. The board posts are now 5.5 mm across (was 4 mm) with a 2 mm flared foot and 1.8 mm locating pins, and a 2.5 mm end stop on the base floor behind the board's far edge takes the plug's push, so the posts only locate the board.
 
-Fifth fit, measured with calipers from the inside face of the USB-end wall: the board's far end is at 65 mm and its far-end mounting holes are centred at 61.8 mm, 26.6 mm apart. The far posts moved to match, lost their locating pins for 1.6 mm pilot holes (6 mm deep) for M2 self-tapping screws, and were lowered 2 mm to the same height as the divider posts. The end stop moved to 65.3 mm so it sits behind the board, not under it. The lid's hold-down posts are gone, since the screws hold the board.
+Fifth fit, measured with calipers from the inside face of the USB-end wall with the board in place: USB-end holes at 4 mm, far-end holes at 62.2 mm, board's far end at 66 mm, holes 26.6 mm apart across the board at both ends. The divider posts moved to 4 mm and 26.6 mm apart. The far posts stayed at 62.2 mm, moved to 26.6 mm apart, lost their locating pins for 1.6 mm pilot holes (6 mm deep) for M2 self-tapping screws, and were lowered 2 mm to the divider posts' height. The end stop moved to 66.3 mm so it sits behind the board, not under it. The lid's hold-down posts are gone, since the screws hold the board. The divider can shift 0.5–1 mm in its bay; with the board screwed down at the far end, the divider posts simply follow the board.
 
 ## Check before printing the final case
 
