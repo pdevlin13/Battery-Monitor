@@ -12,8 +12,8 @@ Print the working case in PETG (4 perimeters on the lid, so the tab hinge is str
 
 ## Features
 
-- **Base:** USB-C opening at one end, open to the top edge (the lid closes it); lead notch in each long wall, opposite each other over the shunt (one lead in, one out); 6.2 mm switch hole in the far end wall; thin shelves above the cell bay that carry the divider, with a cross rib closing the bay; two posts for the board's far-end mounting holes; two bosses for M2.5 self-tapping screws.
-- **Lid:** chamfered display window; notch in the USB-end edge for the plug body; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; two posts that hold the board down; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
+- **Base:** USB-C opening at one end, open to the top edge (the lid closes it); lead notch in each long wall, opposite each other over the shunt (one lead in, one out); 6.2 mm switch hole in the far end wall; thin shelves above the cell bay that carry the divider, with a cross rib closing the bay; two screw posts (M2 self-tapper) for the board's far-end mounting holes; an end stop behind the board; two bosses for M2.5 self-tapping screws.
+- **Lid:** chamfered display window; notch in the USB-end edge for the plug body; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
 - **Divider:** 1 mm plate with two standoffs for the board's USB-end mounting holes, and a 3 × 3 mm wire pass centred on each end for routing the cell lead. The end shelf and the cross rib have matching gaps.
 
 The vertical stack, from the floor: foam 1 mm, cell 9 mm, swelling gap 2 mm, divider 1 mm, board standoff 6.5 mm (the board rests on its trimmed header pins and their plastic spacer, measured on the PLA test fit), PCB 1.6 mm, display and parts 6.4 mm, clearance 1 mm. Outside height with the lid: 26.5 mm.
@@ -27,6 +27,8 @@ Third PLA fit: the two divider standoffs were 2 mm too tall and are now 2 mm sho
 Fourth fit: the USB-C plug's metal shell fitted but its plastic body didn't. The base opening now reaches 2 mm lower (`USB_DROP`), and the lid has a matching notch in its USB-end edge, the width of the opening, so the plug body clears the lid.
 
 A post snapped at its base when the USB plug was pushed in. The board posts are now 5.5 mm across (was 4 mm) with a 2 mm flared foot and 1.8 mm locating pins, and a 2.5 mm end stop on the base floor behind the board's far edge takes the plug's push, so the posts only locate the board.
+
+Fifth fit, measured with calipers from the inside face of the USB-end wall: the board's far end is at 65 mm and its far-end mounting holes are centred at 61.8 mm, 26.6 mm apart. The far posts moved to match, lost their locating pins for 1.6 mm pilot holes (6 mm deep) for M2 self-tapping screws, and were lowered 2 mm to the same height as the divider posts. The end stop moved to 65.3 mm so it sits behind the board, not under it. The lid's hold-down posts are gone, since the screws hold the board.
 
 ## Check before printing the final case
 
