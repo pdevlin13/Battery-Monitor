@@ -67,6 +67,8 @@ First check the INA226 module answers on I²C (`i2c` should show `0x40`) before 
 3. The INA226 runs from the board's 3.3 V. A thin wire runs from that negative join to INA226 GND and on to ESP32 GND: the monitor's only link to the main negative. The copper lining bonds to the same point.
 4. Monitor cell sense: 100 kΩ + 100 kΩ in series from the cell + (board side of the power switch) to GND, midpoint to GPIO34, 100 nF from GPIO34 to GND.
 
+In the prototype the two shunt resistors and the two 10 Ω filter resistors sit on a small piece of copper-clad board, its copper cut into pads with a Dremel. The large pads carry the 10 A path and spread the shunt's heat.
+
 [CLAUDE.md](CLAUDE.md) is the full design brief: requirements, measurement maths, alarm logic, the acceptance tests and the open questions for bring-up.
 
 ## Building
