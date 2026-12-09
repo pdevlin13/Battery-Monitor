@@ -22,7 +22,7 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Enclosure | 3D-printed PETG case with printed strain relief for the leads and a flexible tab over the board's BOOT button (the only control) | 1 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
 | Enclosure lining | Copper foil tape, conductive adhesive, about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point |
 | Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
-| Circuit board | Stripboard, or a custom 2-layer PCB (2 oz copper) | 1 | 4.00 | Keep the shunt path short |
+| Circuit board | Small piece of single-sided copper-clad board for the shunt and filter resistors (as built), or a custom PCB | 1 | 4.00 | Cut the copper into pads with a Dremel or knife; the large pads carry 10 A and spread the shunt's heat. Keep the shunt path short |
 | Sundries | Hook-up wire, heatshrink, M3 standoffs and screws, header pins | 1 | 4.00 | |
 | Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | Protects the screen in a rucksack |
 
