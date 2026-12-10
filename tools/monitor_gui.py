@@ -198,17 +198,19 @@ class App:
         self.link_text = tk.StringVar(value="Not connected")
         ttk.Label(top, textvariable=self.link_text, foreground=GREY).pack(side="left")
 
+        # Packed before the tabs, so a short window squeezes the tabs, not this.
+        self.status = tk.StringVar(value="Choose the monitor's port and press Connect.")
+        ttk.Label(root, textvariable=self.status, foreground="#333").pack(
+            side="bottom", fill="x", padx=10, pady=(0, 8))
         self.tabs = ttk.Notebook(root)
         self.tabs.pack(fill="both", expand=True, padx=8, pady=4)
         self.live = LiveTab(self)
         self.settings = SettingsTab(self)
         self.cal = CalTab(self)
         self.logs = LogsTab(self)
+        self.graph = GraphTab(self)
         self.console = ConsoleTab(self)
 
-        self.status = tk.StringVar(value="Choose the monitor's port and press Connect.")
-        ttk.Label(root, textvariable=self.status, foreground="#333").pack(
-            fill="x", padx=10, pady=(0, 8))
 
         self.refresh_ports()
         if threaded:
@@ -342,7 +344,7 @@ class App:
         self.cfg = cfg
         self.settings.monitor_config(cfg)
         self.cal.show()
-        self.logs.config_read(cfg)
+        self.graph.config_read(cfg)
         if self.status.get() in ("Connecting...", ""):
             self.status.set("Connected.")
 
@@ -836,23 +838,11 @@ class LogsTab:
         ttk.Button(b, text="Refresh", command=self.refresh).pack(side="left")
         ttk.Button(b, text="Download new", command=self.download_new).pack(side="left", padx=4)
         ttk.Button(b, text="Download selected", command=self.download_selected).pack(side="left")
+        ttk.Button(b, text="Graph selected", command=self.graph_selected).pack(side="left",
+                                                                                padx=4)
         ttk.Button(b, text="Delete old sessions on the monitor...",
                    command=self.clear).pack(side="right")
 
-        g = ttk.LabelFrame(f, text="Graph", padding=6)
-        g.pack(fill="x")
-        ttk.Label(g, text="Title").grid(row=0, column=0, sticky="w")
-        self.title = tk.StringVar()
-        ttk.Entry(g, textvariable=self.title, width=30).grid(row=0, column=1, padx=4)
-        ttk.Label(g, text="Warning V").grid(row=0, column=2, padx=(8, 0))
-        self.warn = tk.StringVar(value="12.40")
-        ttk.Entry(g, textvariable=self.warn, width=6).grid(row=0, column=3, padx=4)
-        ttk.Label(g, text="Critical V").grid(row=0, column=4)
-        self.crit = tk.StringVar(value="12.00")
-        ttk.Entry(g, textvariable=self.crit, width=6).grid(row=0, column=5, padx=4)
-        ttk.Button(g, text="Graph selected", command=self.graph_selected).grid(row=0, column=6,
-                                                                               padx=(8, 4))
-        ttk.Button(g, text="Graph a file...", command=self.graph_file).grid(row=0, column=7)
 
     # ---- list ----
     def path(self, sid):
@@ -878,11 +868,6 @@ class LogsTab:
 
     def refresh(self):
         self.app.run(link.list_sessions, self.listed, self.list_failed, busy="Listing...")
-
-    def config_read(self, cfg):
-        warn, _, crit = cfg.get(f"bat{cfg.get('active', '1')}.alarm", ",").partition(",")
-        self.warn.set(_fmt_volts(warn))
-        self.crit.set(_fmt_volts(crit))
 
     # ---- download ----
     def download_new(self):
@@ -927,6 +912,7 @@ class LogsTab:
         def done(result):
             saved, failed = result
             self.fill()
+            self.app.graph.refresh()
             msg = f"Downloaded {len(saved)} session(s) to {folder}."
             self.app.status.set(msg if not failed else msg + f" {len(failed)} failed.")
             if failed:
@@ -955,50 +941,16 @@ class LogsTab:
             return
         sid = ids[0]
         if os.path.exists(self.path(sid)) and sid != self.current:
-            self.graph(self.path(sid))
+            self.app.graph.show_file(self.path(sid))
         else:   # not on the PC yet, or still growing: fetch it first
-            self.download([sid], then=lambda saved: self.graph(self.path(sid)))
-
-    def graph_file(self):
-        path = filedialog.askopenfilename(initialdir=self.folder.get(),
-                                          filetypes=[("Session log", "*.csv")])
-        if path:
-            self.graph(path)
-
-    def graph(self, path):
-        try:
-            from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
-            from matplotlib.figure import Figure
-        except ImportError:
-            messagebox.showerror("matplotlib missing", "Install it with:  pip install matplotlib")
-            return
-        try:
-            warn = float(self.warn.get() or 0)
-            crit = float(self.crit.get() or 0)
-        except ValueError:
-            messagebox.showerror("Graph", "Warning and critical must be numbers (0 = no line).")
-            return
-        fig = Figure(figsize=(10, 6))
-        try:
-            name, s = plot.draw(fig, path, self.title.get().strip() or None, warn, crit)
-        except (OSError, ValueError, KeyError) as e:
-            messagebox.showerror("Can't graph", f"{path}: {e}")
-            return
-        win = tk.Toplevel(self.app.root)
-        win.title(name)
-        canvas = FigureCanvasTkAgg(fig, master=win)
-        NavigationToolbar2Tk(canvas, win).update()   # zoom, pan and save as PNG
-        canvas.get_tk_widget().pack(fill="both", expand=True)
-        canvas.draw()
-        ttk.Label(win, text=plot.summary_text(name, s), padding=6).pack(fill="x")
-        self.app.status.set(f"Graphed {path}")
-        return fig
+            self.download([sid], then=lambda saved: self.app.graph.show_file(self.path(sid)))
 
     def browse(self):
         path = filedialog.askdirectory(initialdir=self.folder.get())
         if path:
             self.folder.set(path)
             self.fill()
+            self.app.graph.refresh()
 
     def open_folder(self):
         folder = self.folder.get()
@@ -1009,6 +961,163 @@ class LogsTab:
             import subprocess
             import sys
             subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", folder])
+
+
+# ---------------- Graph ----------------
+class GraphTab:
+    """plot.py in a tab: the session CSVs on this PC, graphed in place."""
+
+    def __init__(self, app):
+        self.app = app
+        self.path = None
+        self.files = []
+        self.fig = self.canvas = None
+        f = ttk.Frame(app.tabs, padding=8)
+        app.tabs.add(f, text="Graph")
+        self.frame = f
+
+        side = ttk.Frame(f)
+        side.pack(side="left", fill="y", padx=(0, 8))
+        ttk.Label(side, text="Sessions on this PC").pack(anchor="w")
+        self.list = tk.Listbox(side, width=22, exportselection=False)
+        self.list.pack(fill="y", expand=True, pady=4)
+        self.list.bind("<<ListboxSelect>>", lambda e: self.picked())
+        ttk.Button(side, text="Refresh", command=self.refresh).pack(fill="x")
+        ttk.Button(side, text="Open file...", command=self.open_file).pack(fill="x", pady=(4, 0))
+
+        main = ttk.Frame(f)
+        main.pack(side="left", fill="both", expand=True)
+        opts = ttk.Frame(main)
+        opts.pack(fill="x")
+        ttk.Label(opts, text="Title").pack(side="left")
+        self.title = tk.StringVar()
+        e = ttk.Entry(opts, textvariable=self.title, width=30)
+        e.pack(side="left", padx=4, fill="x", expand=True)
+        ttk.Label(opts, text="Warning V").pack(side="left", padx=(8, 0))
+        self.warn = tk.StringVar(value="12.40")
+        ttk.Entry(opts, textvariable=self.warn, width=6).pack(side="left", padx=4)
+        ttk.Label(opts, text="Critical V").pack(side="left")
+        self.crit = tk.StringVar(value="12.00")
+        ttk.Entry(opts, textvariable=self.crit, width=6).pack(side="left", padx=4)
+        ttk.Button(opts, text="Redraw", command=self.redraw).pack(side="left", padx=(8, 0))
+        e.bind("<Return>", lambda ev: self.redraw())
+
+        self.plot_area = ttk.Frame(main, relief="sunken", borderwidth=1)
+        self.plot_area.pack(fill="both", expand=True, pady=6)
+        self.hint = ttk.Label(self.plot_area, foreground=GREY,
+                              text="Choose a session on the left. Download them on the Logs tab.")
+        self.hint.pack(expand=True)
+
+        bottom = ttk.Frame(main)
+        bottom.pack(fill="x")
+        self.summary = tk.StringVar()
+        ttk.Label(bottom, textvariable=self.summary, wraplength=560).pack(side="left", fill="x",
+                                                                         expand=True)
+        ttk.Button(bottom, text="Save PNG", command=self.save_png).pack(side="right")
+        ttk.Button(bottom, text="Copy summary", command=self.copy_summary).pack(side="right",
+                                                                                padx=4)
+        self.refresh()
+
+    def config_read(self, cfg):
+        """Alarm lines default to the battery in use."""
+        warn, _, crit = cfg.get(f"bat{cfg.get('active', '1')}.alarm", ",").partition(",")
+        self.warn.set(_fmt_volts(warn))
+        self.crit.set(_fmt_volts(crit))
+
+    def refresh(self):
+        folder = self.app.logs.folder.get()
+        try:
+            names = [n for n in os.listdir(folder) if n.lower().endswith(".csv")]
+        except OSError:
+            names = []
+        self.files = [os.path.join(folder, n) for n in sorted(names, reverse=True)]
+        self.list.delete(0, "end")
+        for path in self.files:
+            self.list.insert("end", os.path.splitext(os.path.basename(path))[0])
+        self.select(self.path)
+
+    def select(self, path):
+        self.list.selection_clear(0, "end")
+        if path in self.files:
+            i = self.files.index(path)
+            self.list.selection_set(i)
+            self.list.see(i)
+
+    def picked(self):
+        sel = self.list.curselection()
+        if sel:
+            self.draw(self.files[sel[0]])
+
+    def open_file(self):
+        path = filedialog.askopenfilename(initialdir=self.app.logs.folder.get(),
+                                          filetypes=[("Session log", "*.csv")])
+        if path:
+            self.draw(os.path.normpath(path))
+
+    def show_file(self, path):
+        """From the Logs tab: graph it and bring this tab forward."""
+        self.refresh()
+        if self.draw(path) is not None:
+            self.app.tabs.select(self.frame)
+
+    def redraw(self):
+        if self.path:
+            self.draw(self.path)
+
+    def draw(self, path):
+        try:
+            from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+            from matplotlib.figure import Figure
+        except ImportError:
+            messagebox.showerror("matplotlib missing", "Install it with:  pip install matplotlib")
+            return None
+        try:
+            warn = float(self.warn.get() or 0)
+            crit = float(self.crit.get() or 0)
+        except ValueError:
+            messagebox.showerror("Graph", "Warning and critical must be numbers (0 = no line).")
+            return None
+        if self.fig is None:
+            self.hint.destroy()
+            self.fig = Figure(figsize=(8, 5))
+            self.canvas = FigureCanvasTkAgg(self.fig, master=self.plot_area)
+            NavigationToolbar2Tk(self.canvas, self.plot_area).update()   # zoom and pan
+            self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        self.fig.clear()
+        try:
+            name, s = plot.draw(self.fig, path, self.title.get().strip() or None, warn, crit)
+        except (OSError, ValueError, KeyError) as e:
+            self.canvas.draw()
+            self.path = None
+            self.summary.set("")
+            messagebox.showerror("Can't graph", f"{path}: {e}")
+            return None
+        self.canvas.draw()
+        self.path = path
+        self.select(path)
+        self.summary.set(plot.summary_text(name, s))
+        self.app.status.set(f"Graphed {path}")
+        return self.fig
+
+    def copy_summary(self):
+        if self.summary.get():
+            self.app.root.clipboard_clear()
+            self.app.root.clipboard_append(self.summary.get())
+            self.app.status.set("Summary copied.")
+
+    def save_png(self, out=None):
+        if not self.path:
+            messagebox.showinfo("Save PNG", "Graph a session first.")
+            return None
+        if out is None:
+            out = filedialog.asksaveasfilename(
+                initialdir=os.path.dirname(self.path),
+                initialfile=os.path.splitext(os.path.basename(self.path))[0] + ".png",
+                defaultextension=".png", filetypes=[("PNG image", "*.png")])
+        if out:
+            self.fig.savefig(out, dpi=150)
+            self.app.status.set(f"Saved {out}")
+        return out
 
 
 # ---------------- Console ----------------

@@ -149,7 +149,7 @@ Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has
 3. On the summit, connect battery → monitor → radio and switch the monitor on. If it offers to resume the last session, let it start New (the default).
 4. If it's not the battery you used last, double press to open the menu, long press on Battery, single press to step to the right one, and long press to save.
 5. Operate. Press to move between Main, Graph and Stats.
-6. At home, download the session and graph it on the desktop app's Logs tab.
+6. At home, download the session on the desktop app's Logs tab and graph it on the Graph tab.
 
 ### If the INA226 isn't found
 
@@ -181,7 +181,8 @@ Choose the port and press **Connect**. It opens the port without toggling DTR or
 - **Live:** volts, amps and watts every second, the session's charge used and time left, the alarm and the monitor's own cell.
 - **Settings:** the four batteries (name up to 10 characters, capacity, chemistry and alarm voltages) and the display settings. **Write to monitor** checks the form, sends only what has changed and reads the result back. If the battery in use changes, it asks first, because that starts a new session. **Save to file** and **Load from file** keep a copy as JSON, to set up a second unit the same way or to restore after a reset.
 - **Calibration:** the four steps in order, each with a box for the meter reading and the monitor's own reading alongside. It asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range.
-- **Logs:** the sessions on the monitor. Download the new ones, graph one (zoom, pan and save as PNG), or delete the old ones from the monitor.
+- **Logs:** the sessions on the monitor. Download the new ones, or delete the old ones from the monitor. **Graph selected** downloads a session if needed and opens it on the Graph tab.
+- **Graph:** the sessions already on the PC, no monitor needed. Pick one to graph voltage (with the alarm lines and any alarm periods shaded) above current, with zoom and pan. Add a title, **Copy summary** (duration, mAh, Wh, average and peak current) for a write-up, and **Save PNG**.
 - **Console:** type any serial command.
 
 <p>
@@ -191,6 +192,9 @@ Choose the port and press **Connect**. It opens the port without toggling DTR or
 <p>
   <img src="docs/images/monitor_gui_settings.png" width="400" alt="Settings tab with four named batteries">
   <img src="docs/images/monitor_gui_logs.png" width="400" alt="Logs tab listing three sessions">
+</p>
+<p>
+  <img src="docs/images/monitor_gui_graph.png" width="600" alt="Graph tab: a 45-minute SSB session, voltage above current, with the summary below">
 </p>
 
 ### Serial commands
@@ -227,7 +231,7 @@ t_s,V,A,W,mAh,alarm
 
 V, A and W are 10 s averages, empty if there were no readings. The alarm column is 0 for none, 1 for warning and 2 for critical.
 
-The desktop app's Logs tab is the easy way. The same is available from the command line, for scripts:
+The desktop app's Logs and Graph tabs are the easy way. The same is available from the command line, for scripts:
 
 ```sh
 python tools/download.py COM5            # new sessions into ./logs (Linux: /dev/ttyUSB0)

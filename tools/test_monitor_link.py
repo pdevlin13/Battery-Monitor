@@ -257,7 +257,7 @@ check(fake.cfg["bat3.alarm"] == "11.90,11.70" and fake.cfg["bat3.capacity"] == "
       "Bat 3 written, custom warning kept after chemistry")
 check(fake.sets[-1] == "active" and fake.new_sessions == 1, "battery changed last, one new session")
 check("Written" in app.status.get(), f"status: {app.status.get()}")
-check(app.logs.warn.get() == "11.90", "graph lines follow the battery in use")
+check(app.graph.warn.get() == "11.90", "graph lines follow the battery in use")
 
 fake.sets.clear()
 st.write()
@@ -325,11 +325,23 @@ got = open(os.path.join(logs_dir, "session_0001.csv"), newline="").read()
 check(got == fake.files[1] and os.path.exists(os.path.join(logs_dir, "session_0003.csv")),
       "download new saves every session")
 check(app.logs.tree.item("1")["values"][2] == "yes", "list shows it's on the PC")
-fig = app.logs.graph(os.path.join(logs_dir, "session_0001.csv"))
-check(fig is not None and len(fig.axes) == 2, "graph draws V and A")
-for w in root.winfo_children():
-    if isinstance(w, tk.Toplevel):
-        w.destroy()
+check(app.graph.list.get(0, "end") == ("session_0003", "session_0001"),
+      "graph tab lists the downloaded sessions, newest first")
+app.logs.tree.selection_set("1")
+app.logs.graph_selected()
+fig = app.graph.fig
+check(fig is not None and len(fig.axes) == 2 and app.tabs.index("current") == 4,
+      "graph selected draws V and A on the Graph tab")
+check(app.graph.list.curselection() == (1,) and "2.8" not in app.graph.summary.get()
+      and app.graph.summary.get().startswith("session_0001: 0:00:20"),
+      f"graph tab shows the summary: {app.graph.summary.get()}")
+app.graph.title.set("G/SP-012")
+app.graph.redraw()
+check("G/SP-012" in app.graph.fig._suptitle.get_text(), "redraw uses the title")
+png = app.graph.save_png(os.path.join(logs_dir, "out.png"))
+check(os.path.getsize(png) > 1000, "save PNG")
+app.graph.copy_summary()
+check(root.clipboard_get() == app.graph.summary.get(), "copy summary")
 app.logs.clear()
 check(list(fake.files) == [3] and app.logs.tree.get_children() == ("3",), "clear keeps the current")
 
