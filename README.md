@@ -25,7 +25,7 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 - **Session statistics:** mAh and Wh used, peak current, min and max voltage, average current and session time, all resettable.
 - **Four battery profiles:** each has its own name, capacity, chemistry and alarm voltages. Pick Bat 1 to Bat 4 from the menu in the field; the monitor remembers the last one. Presets for LiFePO4 4S, Li-ion 3S, LiPo 3S and SLA.
 - **State of charge** from coulomb counting against your battery's capacity and starting charge. It doesn't use voltage, because LiFePO4 is too flat for that.
-- **Time remaining** from the remaining capacity and a 3-minute moving average of current, so bursty SSB and CW don't make it jump about.
+- **Time remaining** from the remaining capacity and a 3-minute moving average of current, so SSB peaks or CW won't make it jump about.
 - **Graphs:** scrolling voltage and current over 2, 10 or 30 minutes.
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
