@@ -50,7 +50,8 @@ STOP_T = 2.5                            # end stop behind the board takes the US
 BRD_END_X = 66.0                        # far end of the board
 NEAR_POST_X = 4.0                       # centre of the USB-end mounting holes (divider posts)
 FAR_POST_X = 62.2                       # centre of the far-end mounting holes (base posts)
-POST_PITCH = 26.6                       # hole spacing across the board, both ends
+POST_PITCH = 26.6                       # hole spacing across the board, far end (screw posts)
+NEAR_PITCH = 28.4                       # hole spacing across the board, USB end (divider posts), sixth fit
 SCREW_PILOT, SCREW_DEPTH = 1.6, 6.0     # pilot for an M2 self-tapping screw
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
@@ -146,7 +147,7 @@ divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
 # 3 x 3 mm wire passes centred on each end of the divider
 for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
-for y in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
+for y in (IN_W / 2 - NEAR_PITCH / 2, IN_W / 2 + NEAR_PITCH / 2):
     x = NEAR_POST_X
     top = PCB_BOT - DIV_POST_DROP
     # trim the flared foot to the plate so it can't foul the case walls
