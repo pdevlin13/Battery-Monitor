@@ -16,73 +16,19 @@ Needs pyserial:  pip install pyserial
 
 import argparse
 import os
-import re
 import sys
-import time
 
 import monitor_link as link
-from monitor_link import command, open_port, read_line
-
-if link.serial is None:
-    sys.exit("pyserial is needed: pip install pyserial")
-
-LIST_RE = re.compile(r"^\s*(\d+)\s+(s\d+\.csv)\s+(\d+)(\s+current)?\s*$")
-BEGIN_RE = re.compile(r"^# begin (s\d+\.csv) (\d+) bytes$")
-END_RE = re.compile(r"^# end (s\d+\.csv) (\d+) bytes (\d+) lines$")
-HEADER = "t_s,V,A,W,mAh,alarm"
-# t_s, then V, A, W (all empty when there were no readings), mAh, alarm.
-ROW_RE = re.compile(r"^\d+,(-?[\d.]+,-?[\d.]+,-?[\d.]+|,,),-?[\d.]+,\d$")
+from monitor_link import MonitorError, clear_old, dump_session, list_sessions, open_port
 
 
-def list_sessions(port):
-    command(port, "list")
-    deadline = time.monotonic() + 5
-    sessions, current = [], None
-    while True:
-        line = read_line(port, deadline)
-        if line == "# end list":
-            return sessions, current
-        if line.startswith("# no log"):
-            sys.exit("the monitor has no log file system")
-        m = LIST_RE.match(line)
-        if m:
-            sid, size = int(m.group(1)), int(m.group(3))
-            sessions.append((sid, m.group(2), size))
-            if m.group(4):
-                current = sid
+def session_path(folder, sid):
+    return os.path.join(folder, f"session_{sid:04d}.csv")
 
 
-def dump_session(port, sid, size):
-    """Returns the CSV text, checked against the monitor's byte count."""
-    command(port, f"dump {sid}")
-    # 115200 baud is ~11 KB/s; allow plenty for the loop's pacing.
-    deadline = time.monotonic() + 10 + size / 2000
-    while True:
-        line = read_line(port, deadline)
-        if line.startswith("# no session"):
-            raise RuntimeError(line)
-        if line.startswith("# busy"):
-            raise RuntimeError("the monitor is busy with another dump")
-        if BEGIN_RE.match(line):
-            break
-    lines, skipped = [], 0
-    while True:
-        line = read_line(port, deadline)
-        m = END_RE.match(line)
-        if m:
-            sent_bytes, sent_lines = int(m.group(2)), int(m.group(3))
-            break
-        if line == HEADER or ROW_RE.match(line):
-            lines.append(line)
-        else:
-            skipped += 1   # a status message printed between lines
-    got = sum(len(l) + 1 for l in lines)
-    if len(lines) != sent_lines or got != sent_bytes:
-        raise RuntimeError(f"incomplete: got {len(lines)} lines / {got} bytes, "
-                           f"sent {sent_lines} / {sent_bytes}")
-    if skipped:
-        print(f"  ({skipped} status lines skipped)")
-    return "\n".join(lines) + "\n"
+def save_csv(path, text):
+    with open(path, "w", newline="\n") as f:
+        f.write(text)
 
 
 def main():
@@ -95,12 +41,17 @@ def main():
     ap.add_argument("--clear", action="store_true",
                     help="after a good download, delete all but the current session")
     args = ap.parse_args()
+    if link.serial is None:
+        sys.exit("pyserial is needed: pip install pyserial")
     if args.clear and args.session is not None:
         ap.error("--clear deletes every other session: use it without --session")
 
     port = open_port(args.port)
     try:
-        sessions, current = list_sessions(port)
+        try:
+            sessions, current = list_sessions(port)
+        except MonitorError as e:
+            sys.exit(str(e))
         if args.list or not sessions:
             for sid, name, size in sessions:
                 print(f"{sid:6d}  {name:12s} {size:8d}{'  current' if sid == current else ''}")
@@ -113,32 +64,28 @@ def main():
         for sid, name, size in sessions:
             if args.session is not None and sid != args.session:
                 continue
-            path = os.path.join(args.out, f"session_{sid:04d}.csv")
+            path = session_path(args.out, sid)
             # The current session is still growing: always fetch it.
             if os.path.exists(path) and not args.all and sid != current and args.session is None:
                 continue
             print(f"session {sid} ({size} bytes){' - current' if sid == current else ''}")
             try:
                 text = dump_session(port, sid, size)
-            except (RuntimeError, TimeoutError) as e:
+            except (MonitorError, TimeoutError) as e:
                 print(f"  FAILED: {e}")
                 failed += 1
                 continue
-            with open(path, "w", newline="\n") as f:
-                f.write(text)
+            save_csv(path, text)
             print(f"  saved {path} ({text.count(chr(10)) - 1} rows)")
 
         if args.clear:
             if failed:
                 print("not clearing: some downloads failed")
             else:
-                command(port, "clear")
-                deadline = time.monotonic() + 5
-                while True:
-                    line = read_line(port, deadline)
-                    if line.startswith(("# cleared", "# busy", "# no log")):
-                        print(line.lstrip("# "))
-                        break
+                try:
+                    print(clear_old(port))
+                except MonitorError as e:
+                    print(e)
     finally:
         port.close()
 

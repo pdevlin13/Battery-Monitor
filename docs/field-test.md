@@ -47,9 +47,9 @@ Do these in order; each is saved straight away.
 | Resume | Run 3 min, `stats`, power off, on, double press to Resume, long press | Totals back to within 60 s |
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA) |
-| Log export | `python tools/download.py COMx` | One CSV per session; `python tools/plot.py logs/*.csv` graphs them |
+| Log export | Desktop app, Logs tab: Download new, then Graph selected (or `python tools/download.py COMx` and `python tools/plot.py logs/*.csv`) | One CSV per session; each graphs |
 | Battery switch | Menu → Battery → Bat 2, hold to save; then power off and on | "Bat 2: new session"; Main shows Bat 2's name and capacity; after the power cycle Bat 2 is still in use |
-| Desktop tool | `python tools/config_gui.py`: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |
+| Desktop app | `python tools/monitor_gui.py`, Connect, Settings tab: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |
 
 Monitor cell run: also note whether the board browns out before 3.3 V
 (open question about the regulator). If the screen goes wrong or the board
@@ -66,11 +66,11 @@ resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
 
 Before leaving: charge the monitor cell, choose the battery you're taking
 (Menu → Battery; set up its name, capacity and alarms beforehand with
-`tools/config_gui.py`), set start %, and `reset` (or New at power-up).
+the desktop app), set start %, and `reset` (or New at power-up).
 
 During: just operate. Note roughly when you change mode or band.
 
-After: `python tools/download.py COMx`, then `python tools/plot.py logs/session_NNNN.csv`.
+After: download and graph it on the desktop app's Logs tab (or `python tools/download.py COMx`, then `python tools/plot.py logs/session_NNNN.csv`).
 
 Look for:
 

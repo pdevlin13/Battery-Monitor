@@ -21,13 +21,6 @@ import math
 import os
 import sys
 
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-except ImportError:
-    sys.exit("matplotlib is needed: pip install matplotlib")
-
 ROW_S = 10  # seconds per row
 
 
@@ -80,13 +73,13 @@ def shade_alarms(ax, mins, alarm):
             start = i
 
 
-def plot(path, out, title, warn, crit):
+def draw(fig, path, title=None, warn=12.4, crit=12.0):
+    """Draws the session into a matplotlib Figure. Returns (name, summary)."""
     t, v, a, w, mah, alarm = load(path)
     s = summary(t, v, a, w, mah)
     mins = [x / 60 for x in t]
 
-    fig, (axv, axa) = plt.subplots(2, 1, sharex=True, figsize=(10, 6),
-                                   gridspec_kw={"height_ratios": [1, 1]})
+    axv, axa = fig.subplots(2, 1, sharex=True)
     axv.plot(mins, v, color="#222222", lw=1.2)
     if warn:
         axv.axhline(warn, color="#f5a623", ls="--", lw=1, label=f"warning {warn:.2f} V")
@@ -109,13 +102,22 @@ def plot(path, out, title, warn, crit):
     fig.suptitle(f"{head}\n{hms(s['duration'])}, {s['mAh']:.0f} mAh, {s['Wh']:.1f} Wh, "
                  f"average {s['avgA']:.2f} A", fontsize=11)
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
+    return name, s
 
+
+def summary_text(name, s):
     gaps = f"  ({s['gapRows']} rows without readings)" if s["gapRows"] else ""
-    print(f"{name}: {hms(s['duration'])}  {s['mAh']:.0f} mAh  {s['Wh']:.2f} Wh  "
-          f"avg {s['avgA']:.3f} A  max(10 s) {s['maxA10s']:.2f} A  "
-          f"V {s['minV10s']:.2f}-{s['maxV10s']:.2f}{gaps}")
+    return (f"{name}: {hms(s['duration'])}  {s['mAh']:.0f} mAh  {s['Wh']:.2f} Wh  "
+            f"avg {s['avgA']:.3f} A  max(10 s) {s['maxA10s']:.2f} A  "
+            f"V {s['minV10s']:.2f}-{s['maxV10s']:.2f}{gaps}")
+
+
+def plot(path, out, title, warn, crit):
+    from matplotlib.figure import Figure
+    fig = Figure(figsize=(10, 6))
+    name, s = draw(fig, path, title, warn, crit)
+    fig.savefig(out, dpi=150)
+    print(summary_text(name, s))
     print(f"  -> {out}")
 
 
@@ -127,6 +129,10 @@ def main():
     ap.add_argument("--warn", type=float, default=12.4, help="warning line, 0 = none")
     ap.add_argument("--crit", type=float, default=12.0, help="critical line, 0 = none")
     args = ap.parse_args()
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        sys.exit("matplotlib is needed: pip install matplotlib")
 
     paths = [p for pattern in args.csv for p in (glob.glob(pattern) or [pattern])]
     for path in paths:

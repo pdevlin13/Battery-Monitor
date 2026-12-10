@@ -28,8 +28,8 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
-- **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it with the scripts in `tools/`.
-- **Desktop configuration:** a small Python program reads the settings over USB, lets you edit them, saves them to a file and writes them back.
+- **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it on the PC.
+- **Desktop app:** one window on the PC for live readings, the settings (edit, save to a file, write back), calibration step by step, and downloading and graphing the logs.
 - **Calibration over serial** against a multimeter, with no recompiling.
 - **Radio friendly:** Wi-Fi and Bluetooth are never switched on. I²C runs at 100 kHz and recovers from errors, in case RF upsets the bus. The firmware never switches the radio's supply.
 
@@ -89,7 +89,7 @@ The PC tools need Python 3 with two packages:
 pip install pyserial matplotlib
 ```
 
-`pyserial` is for talking to the monitor and `matplotlib` for `plot.py`. The desktop configuration window uses Tkinter, which comes with Python on Windows; on Linux it's usually a separate package (`python3-tk`). The tools have been tried on Windows only.
+`pyserial` is for talking to the monitor and `matplotlib` for the graphs. The desktop app uses Tkinter, which comes with Python on Windows; on Linux it's usually a separate package (`python3-tk`). The tools have been tried on Windows only.
 
 ## Using it
 
@@ -114,7 +114,7 @@ The menu items are battery, backlight, graph window, capacity, start charge, che
 
 **Choosing a battery:** the first menu item picks Bat 1 to Bat 4. While you step through them, the rows below show that battery's capacity and alarms. Saving a different battery starts a new session, because the charge used so far belongs to the old one; the last session is still in the log. The choice is remembered across power cycles.
 
-Choosing a chemistry loads its alarm voltages, which you can then adjust: in 0.1 V steps on the monitor, or to any value from 8 to 15 V with the desktop tool.
+Choosing a chemistry loads its alarm voltages, which you can then adjust: in 0.1 V steps on the monitor, or to any value from 8 to 15 V with the desktop app.
 
 | Chemistry | Warning | Critical | Per cell |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ At power-up, if there's a saved session, you get 5 s to choose Resume or New. Th
 
 ### Calibration
 
-Calibrate with a bench supply, a load and a multimeter:
+Calibrate with a bench supply, a load and a multimeter, either on the [desktop app](#desktop-app)'s Calibration tab or with serial commands:
 
 1. `zero` with no load connected.
 2. `calV <meter volts>` at about 13 V.
@@ -144,12 +144,12 @@ Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has
 
 ### In the field
 
-1. At home, set up the batteries you own with the desktop tool: names, capacities, chemistries.
+1. At home, set up the batteries you own with the desktop app: names, capacities, chemistries.
 2. Charge the monitor's cell from USB.
 3. On the summit, connect battery → monitor → radio and switch the monitor on. If it offers to resume the last session, let it start New (the default).
 4. If it's not the battery you used last, double press to open the menu, long press on Battery, single press to step to the right one, and long press to save.
 5. Operate. Press to move between Main, Graph and Stats.
-6. At home, download the session with `tools/download.py` and graph it with `tools/plot.py`.
+6. At home, download the session and graph it on the desktop app's Logs tab.
 
 ### If the INA226 isn't found
 
@@ -168,19 +168,30 @@ I2C scan:
 
 The firmware keeps retrying in the background and finds the INA226 as soon as it answers, with no reflash or restart. `ina` shows the registers and the retry counters.
 
-### Desktop configuration
+### Desktop app
 
-`tools/config_gui.py` sets up the monitor from a PC, which is easier than the button for naming batteries and typing in exact values.
+`tools/monitor_gui.py` does everything over USB in one window, which is easier than the button for naming batteries and typing in exact values.
 
 ```sh
-python tools/config_gui.py
+python tools/monitor_gui.py
 ```
 
-Choose the port and press **Read from monitor**. Edit the four batteries (name up to 10 characters, capacity, chemistry and alarm voltages), the display settings and, with care, the calibration. **Write to monitor** checks the form, sends only what has changed and reads the result back. If the battery in use changes, it asks first, because that starts a new session. **Save to file** and **Load from file** keep a copy as JSON, to set up a second unit the same way or to restore after a reset.
+Choose the port and press **Connect**. It opens the port without toggling DTR or RTS, so the monitor isn't reset and a session carries on counting. While the app is connected nothing else can use the port, so Disconnect before uploading firmware or opening a serial terminal.
 
-<p><img src="docs/images/config_gui.png" width="640" alt="The desktop configuration window with four named batteries"></p>
+- **Live:** volts, amps and watts every second, the session's charge used and time left, the alarm and the monitor's own cell.
+- **Settings:** the four batteries (name up to 10 characters, capacity, chemistry and alarm voltages) and the display settings. **Write to monitor** checks the form, sends only what has changed and reads the result back. If the battery in use changes, it asks first, because that starts a new session. **Save to file** and **Load from file** keep a copy as JSON, to set up a second unit the same way or to restore after a reset.
+- **Calibration:** the four steps in order, each with a box for the meter reading and the monitor's own reading alongside. It asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range.
+- **Logs:** the sessions on the monitor. Download the new ones, graph one (zoom, pan and save as PNG), or delete the old ones from the monitor.
+- **Console:** type any serial command.
 
-Like the log download, it opens the port without toggling DTR or RTS, so the monitor isn't reset.
+<p>
+  <img src="docs/images/monitor_gui_live.png" width="400" alt="Live tab: 13.42 V, 0.47 A, 6.3 W, with the session, alarm and monitor cell">
+  <img src="docs/images/monitor_gui_calibration.png" width="400" alt="Calibration tab: the monitor's readings, the stored gains and the four steps">
+</p>
+<p>
+  <img src="docs/images/monitor_gui_settings.png" width="400" alt="Settings tab with four named batteries">
+  <img src="docs/images/monitor_gui_logs.png" width="400" alt="Logs tab listing three sessions">
+</p>
 
 ### Serial commands
 
@@ -203,7 +214,7 @@ Type `help` for the list on the monitor itself.
 
 If the display sits slightly off-centre in the case window, `pattern` shows a 1-pixel white border on the panel's outermost pixels: any side you can't see is under the bezel. `shift <x> [y]` then moves the picture by that many pixels (positive is right or down, up to 12). The same amount is lost off the opposite edge, and the screens keep 2–4 pixels of margin there. The setting is saved straight away and isn't affected by `defaults`. The prototype needed `shift 3` with its first lid; the current lid (hardware/enclosure) brings that down to `shift 1`.
 
-`config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
+`config` and `set` are what the desktop app uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 
 ## Getting the logs off
 
@@ -215,6 +226,8 @@ t_s,V,A,W,mAh,alarm
 ```
 
 V, A and W are 10 s averages, empty if there were no readings. The alarm column is 0 for none, 1 for warning and 2 for critical.
+
+The desktop app's Logs tab is the easy way. The same is available from the command line, for scripts:
 
 ```sh
 python tools/download.py COM5            # new sessions into ./logs (Linux: /dev/ttyUSB0)
@@ -265,9 +278,9 @@ src/
   ui/               screens, widgets, backlight
 test/               host unit tests
 tools/
-  config_gui.py     desktop configuration window
-  download.py       copy session logs off the monitor
-  plot.py           graph a session for a write-up
+  monitor_gui.py    desktop app: live readings, settings, calibration, logs
+  download.py       copy session logs off the monitor (command line)
+  plot.py           graph a session for a write-up (command line)
   monitor_link.py   serial code shared by the tools
   test_monitor_link.py  tests the tools against a simulated monitor
   screenshots/      renders the screens to PNG on the PC
