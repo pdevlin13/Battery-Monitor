@@ -2,6 +2,10 @@
 
 ESP32 firmware for a small inline battery monitor. It sits between a 12 V battery and a portable HF or 2 m transceiver (up to 30 W) on SOTA activations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
+Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
+
+**Accuracy:** calibrated against a multimeter, the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV. On the bench it read 0.0 mA with no load and 5.202 A against the meter's 5.20 A, and its voltage matched a Fluke 177. See [Calibration](#calibration) for the details.
+
 <p>
   <img src="docs/images/main_transmit.png" width="320" alt="Main screen while transmitting: 12.71 V, 7.84 A, 99.6 W, 3 h 19 m left, 88 %">
   <img src="docs/images/graph_ssb_10min.png" width="320" alt="Graph screen: 10 minutes of voltage and current during SSB operation">
@@ -13,9 +17,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. On the real board, the display, backlight, button, menu, settings, logging and the INA226 (on a replacement module, after the first failed: see [If the INA226 isn't found](#if-the-ina226-isnt-found)) all work, in the printed case. Current and voltage are calibrated (see [Calibration](#calibration)). Still to come: the monitor cell sense wiring and its calibration, the remaining acceptance checks and the field test (milestone 10).
-
-> **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
+> **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts. Build and use it at your own risk.
 
 ## Features
 
@@ -44,7 +46,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a printed divider, with the header pins trimmed |
 | No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
-| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. First draft in [hardware/enclosure](hardware/enclosure/README.md) |
+| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
 Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
@@ -60,7 +62,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 
 ### Wiring
 
-First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. See [CLAUDE.md](CLAUDE.md) for how.
+First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. The [build guide](docs/build-guide.md) has the steps and the wiring diagrams.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative isn't broken: battery − and radio − are joined at one solid point inside the case.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to the radio side of the shunt, so it reads the voltage the radio sees. Take it from the shunt pad with its own wire, not from the module's IN− pin: the VBUS pin draws about 16 µA, and through the 10 Ω filter resistor that makes a false 30–50 mA that drifts.
@@ -131,7 +133,7 @@ At power-up, if there's a saved session, you get 5 s to choose Resume or New. Th
 
 ### Calibration
 
-Calibrate with a bench supply, a load and a multimeter, either on the [desktop app](#desktop-app)'s Calibration tab or with serial commands:
+Calibrate with a bench supply, a load and a multimeter. The easy way is the [desktop app](#desktop-app)'s Calibration tab, which takes you through the steps; the same steps are serial commands too:
 
 1. `zero` with no load connected.
 2. `calV <meter volts>` at about 13 V.
@@ -295,9 +297,14 @@ tools/
   monitor_link.py   serial code shared by the tools
   test_monitor_link.py  tests the tools against a simulated monitor
   screenshots/      renders the screens to PNG on the PC
-docs/               bill of materials, field-test checklist, README images
+docs/               build guide and wiring diagrams, bill of materials,
+                    field-test checklist, README images
 hardware/enclosure/ 3D-printed case: STLs and the script that generates them
 ```
+
+## How this was made
+
+Paul (MW0PDV) designed, built and tested the hardware. The design, the brief and the documents were worked out with Claude, Anthropic's AI assistant, in the Claude app. The firmware, the desktop app and the case generator were written by Claude Code, working from the brief in [CLAUDE.md](CLAUDE.md) and from bench results fed back during bring-up. That brief is kept in the repository as the design record: it's where the reasons behind the choices are written down. Commits written with Claude are marked with a co-author line.
 
 ## Licence
 

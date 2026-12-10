@@ -79,7 +79,8 @@ Look for:
   even when the resting voltage is fine. If this happens well before the
   battery is really low, options are a longer `ALARM_FILTER_S` (e.g. 30 s),
   a longer `ALARM_HOLD_MS`, or judging the alarm only on receive-current
-  readings. Send me the CSV and I'll compare them by replaying it.
+  readings. Keep the CSV, so you can compare the options against a real
+  activation.
 - **Was time remaining steady enough to trust?** If it swings with each
   over, lengthen `STATS_EMA_TAU_S` (180 s now).
 - **Did the 10 s rows show the activation well enough for the blog?** If

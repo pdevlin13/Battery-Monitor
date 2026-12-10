@@ -1,10 +1,10 @@
-"""Parametric case for the inline battery monitor (first draft).
+"""Parametric case for the inline battery monitor.
 
 Three parts, printed in PETG:
   base.stl     tray with USB-C cut-out, lead notches, switch hole,
                divider ledges, board posts and lid screw bosses
-  lid.stl      top with display window, BOOT-button flex tab,
-               board hold-down posts and lead-clamp tongues
+  lid.stl      top with display window, BOOT-button flex tab
+               and lead-clamp tongues
   divider.stl  1 mm plate between the board and the LiPo cell,
                with two board standoffs
 
@@ -12,8 +12,9 @@ Coordinates: inside of the base, origin at the inside floor corner
 at the USB end. X along the length (USB end = 0), Y across the
 width, Z up from the inside floor. All sizes in mm.
 
-Positions marked MEASURE were taken from photos: check them against
-the real board before printing.
+Positions marked MEASURE were first taken from photos and have since
+been checked on the prototype over six test fits. Check them against
+your own board before printing.
 """
 from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh

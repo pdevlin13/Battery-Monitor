@@ -20,12 +20,12 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Main current wiring | 2.5 mm² (14 AWG) silicone wire, red + black | 2 m | 2.00 | Wire straight to the shunt pads; don't run 10 A along stripboard tracks |
 | RF suppression | Clip-on ferrite, mix 43 or similar | 2 | 3.00 | One on each lead pair where it leaves the case. Good on 2 m and upper HF; add mix 31 for 80–40 m or a UHF-rated mix (e.g. 61) for 70 cm if needed (see CLAUDE.md, VHF and UHF use) |
 | Enclosure | 3D-printed PETG case with printed strain relief for the leads and a flexible tab over the board's BOOT button (the only control) | 1 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
-| Enclosure lining | Copper foil tape, conductive adhesive, about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point |
+| Enclosure lining | Copper foil tape with conductive adhesive (conducts on both sides), about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point. See the [build guide](build-guide.md) |
 | Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
 | Circuit board | Small piece of single-sided copper-clad board for the shunt and filter resistors (as built), or a custom PCB | 1 | 4.00 | Cut the copper into pads with a Dremel or knife; the large pads carry 10 A and spread the shunt's heat. Keep the shunt path short |
-| Sundries | Hook-up wire, heatshrink, M3 standoffs and screws, header pins | 1 | 4.00 | |
+| Sundries | 2 × M2 self-tapping screws, 6 mm or shorter (board); 2 × M2.5 self-tapping screws (lid); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; heatshrink | 1 | 4.00 | |
 | Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | Protects the screen in a rucksack |
 
 Core parts: about £59. With the optional display window: about £61.
 
-Wiring, pin map and the input filter in detail: see [CLAUDE.md](../CLAUDE.md).
+How it goes together, with wiring diagrams: [build-guide.md](build-guide.md). The reasons behind the design: [CLAUDE.md](../CLAUDE.md).
