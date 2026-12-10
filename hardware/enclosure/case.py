@@ -45,6 +45,14 @@ POST_D = 5.5                            # post diameter (was 4.0)
 PIN_D = HOLE_D - 0.2                    # locating pin (was HOLE_D - 0.4)
 FILLET = 2.0                            # flared foot where each post meets its floor
 STOP_T = 2.5                            # end stop behind the board takes the USB plug's push
+# Fifth fit, measured with calipers from the inside face of the USB-end wall
+# with the board in place:
+BRD_END_X = 66.0                        # far end of the board
+NEAR_POST_X = 4.0                       # centre of the USB-end mounting holes (divider posts)
+FAR_POST_X = 62.2                       # centre of the far-end mounting holes (base posts)
+POST_PITCH = 26.6                       # hole spacing across the board, far end (screw posts)
+NEAR_PITCH = 28.4                       # hole spacing across the board, USB end (divider posts), sixth fit
+SCREW_PILOT, SCREW_DEPTH = 1.6, 6.0     # pilot for an M2 self-tapping screw
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
 WIN_L, WIN_W = 44.0, 24.0
@@ -108,13 +116,17 @@ base -= box(-0.1, IN_W / 2 - ROUTE / 2, LEDGE_Z0 - 0.1, LEDGE_W + 0.1, IN_W / 2 
 base += box(CELL_BAY_L, 0, 0, CELL_BAY_L + RIB_T, IN_W, DIV_Z)
 base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + RIB_T + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # slot in the rib at the pass
 # floor posts for the two board holes beyond the divider
-for hx, hy in HOLES[2:]:
-    x, y = board_xy(hx, hy)
-    base += post(x, y, 0, PCB_BOT)
+# far-end board posts: screw-fixed (M2 self-tapper), same top as the divider
+# posts, which the test fits showed is where the board's underside really sits
+far_top = PCB_BOT - DIV_POST_DROP
+for fy in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
+    base += cyl(FAR_POST_X, fy, 0, far_top, POST_D)
+    base += Manifold.cylinder(FILLET, POST_D / 2 + FILLET, POST_D / 2, 48).translate([FAR_POST_X, fy, 0])
+    base -= cyl(FAR_POST_X, fy, far_top - SCREW_DEPTH, far_top + 1, SCREW_PILOT)
 # end stop behind the board's far edge: pushing the USB plug in loads the
 # case floor here, not the posts
-sx0 = BRD_X0 + BRD_L + CLR
-base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, PCB_TOP)
+sx0 = BRD_END_X + 0.3
+base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, far_top + PCB_T + 1.0)
 # lid screw bosses
 for x, y in BOSS_XY:
     base += cyl(x, y, 0, IN_H, BOSS_D)
@@ -135,8 +147,8 @@ divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
 # 3 x 3 mm wire passes centred on each end of the divider
 for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
-for hx, hy in HOLES[:2]:
-    x, y = board_xy(hx, hy)
+for y in (IN_W / 2 - NEAR_PITCH / 2, IN_W / 2 + NEAR_PITCH / 2):
+    x = NEAR_POST_X
     top = PCB_BOT - DIV_POST_DROP
     # trim the flared foot to the plate so it can't foul the case walls
     divider += post(x, y, DIV_Z + DIV_T, top) ^ box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, top + 2)
@@ -163,9 +175,7 @@ for x, y in BOSS_XY:
     lid -= cyl(x, y, IN_H - 1, IN_H + TOP + 1, SCREW_CLR)
     lid -= Manifold.cylinder(1.2, SCREW_CLR / 2, 2.6, 48).translate([x, y, IN_H + TOP - 1.2 + 0.01])
 # hold-down posts on the two label-end board holes
-for hx, hy in HOLES[2:]:
-    x, y = board_xy(hx, hy)
-    lid += cyl(x, y, PCB_TOP + CLR, IN_H, 4.0)
+# (no hold-down posts: the board is screwed to the far posts)
 # clamp tongues that drop into the lead notches
 lid += box(nx0 + CLR, -WALL, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, -CLR, IN_H)
 lid += box(nx0 + CLR, IN_W + CLR, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, IN_W + WALL, IN_H)
