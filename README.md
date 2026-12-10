@@ -172,9 +172,16 @@ The firmware keeps retrying in the background and finds the INA226 as soon as it
 
 `tools/monitor_gui.py` does everything over USB in one window, which is easier than the button for naming batteries and typing in exact values.
 
+It doesn't need VS Code or PlatformIO. From a Command Prompt (or any terminal), in the folder where you cloned this repository:
+
 ```sh
-python tools/monitor_gui.py
+cd path\to\battery-monitor
+python tools\monitor_gui.py
 ```
+
+- `pythonw tools\monitor_gui.py` starts it without a console window. Error messages then go nowhere, so use `python` if something isn't working.
+- For a desktop shortcut, set the target to `pythonw <repo>\tools\monitor_gui.py` and "Start in" to the repository folder.
+- `tools/monitor_link.py` isn't run on its own: it's the serial code that the app, `download.py` and the tests share.
 
 Choose the port and press **Connect**. It opens the port without toggling DTR or RTS, so the monitor isn't reset and a session carries on counting. While the app is connected nothing else can use the port, so Disconnect before uploading firmware or opening a serial terminal.
 
@@ -231,7 +238,7 @@ t_s,V,A,W,mAh,alarm
 
 V, A and W are 10 s averages, empty if there were no readings. The alarm column is 0 for none, 1 for warning and 2 for critical.
 
-The desktop app's Logs and Graph tabs are the easy way. The same is available from the command line, for scripts:
+The desktop app's Logs and Graph tabs are the easy way. The same is available from the command line, for scripts, run from the repository folder. Close the app (or press Disconnect) first: only one program can use the port at a time.
 
 ```sh
 python tools/download.py COM5            # new sessions into ./logs (Linux: /dev/ttyUSB0)
