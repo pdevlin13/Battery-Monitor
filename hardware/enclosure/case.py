@@ -56,6 +56,8 @@ SCREW_PILOT, SCREW_DEPTH = 1.6, 6.0     # pilot for an M2 self-tapping screw
 # Display window centre and size, from board edges            (MEASURE)
 WIN_CX, WIN_CY = 35.0, 15.75
 WIN_L, WIN_W = 44.0, 24.0
+WIN_GROW_FAR = 0.5                     # sixth fit: 3 px hidden at the far end, window 0.5 mm longer on that side only
+WIN_L += WIN_GROW_FAR; WIN_CX += WIN_GROW_FAR / 2
 # BOOT button centre from board edges, and its top height     (MEASURE)
 BOOT_X, BOOT_Y = 4.5, 8.0              # second PLA fit: moved 3 mm (one nub diameter) towards the centre
 BOOT_DEPTH = 1.5                        # button top below the display surface      (MEASURE)
