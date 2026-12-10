@@ -27,7 +27,7 @@ Record results in the table at the end and fix confirmed values in
 
 Do these in order; each is saved straight away.
 
-1. **Zero**: load disconnected, `zero`. Expect `zero saved: ±x mA` (a few mA at most).
+1. **Zero**: load disconnected, `zero`. Expect `zero saved: ±x mA` (a few mA at most). Tens of mA means VBS is wired after the IN− filter resistor, so the VBUS pin's current (about 16 µA) flows through it: take VBS to the shunt pad itself (wiring step 2 in CLAUDE.md). On the prototype that was 33–50 mA, drifting, and went to −0.2 mA once VBS was moved.
 2. **Voltage**: PSU at 13.0 V, `watch` to see 1 s averages, then `calV <meter V>` with the meter on the radio-side Powerpole.
 3. **Current**: 5 A load, meter in series, `calA <meter A>`. Then check 1 A without recalibrating.
 4. **Monitor cell**: cell fitted, meter across it, `calCell <meter V>`.
@@ -95,10 +95,11 @@ Look for:
 | Item | Value |
 | --- | --- |
 | Inversion / rotation / backlight polarity | |
-| Zero offset (mA) | |
-| Current gain / voltage gain / cell gain | |
-| Accuracy at 0.1 / 1 / 5 A | |
-| Accuracy at 11 / 13 / 14.6 V | |
+| Zero offset (mA) | −0.2 (after moving VBS to the shunt pad) |
+| Current gain / voltage gain / cell gain | 0.9605 / 1.0001 / not yet (cell divider not wired) |
+| Accuracy at 0.1 / 1 / 5 A | 0 A: 0.0 mA. 0.14 A: +16 mA (153.4 against 137 mA on the meter's mA range; cause not found, possibly the USB ground loop bypassing the meter). 1 A: not rechecked since the VBS move. 5.2 A: 5.202 against 5.20 (+0.04 %) |
+| Accuracy at 11 / 13 / 14.6 V | Matches a Fluke 177 (±15 mV at 14 V) |
+| **Stated tolerance** | **Current ±(0.5 % of reading + 20 mA); voltage ±20 mV.** The 0.1 A target (±2 mA) is not met as measured; accepted for field use (20 mA is about 20 mAh per hour) |
 | 1 h charge count error | |
 | Monitor cell run time; voltage at sleep; any brown-out | |
 | Sleep current | |

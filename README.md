@@ -13,7 +13,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. Bring-up on the real board has started: the display, backlight, button, menu, settings and logging work on the hardware. The first INA226 module failed (see [If the INA226 isn't found](#if-the-ina226-isnt-found)) and a replacement is on order, so current and voltage readings, calibration and the field test (milestone 10) are still to come.
+> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. On the real board, the display, backlight, button, menu, settings, logging and the INA226 (on a replacement module, after the first failed: see [If the INA226 isn't found](#if-the-ina226-isnt-found)) all work, in the printed case. Current and voltage are calibrated (see [Calibration](#calibration)). Still to come: the monitor cell sense wiring and its calibration, the remaining acceptance checks and the field test (milestone 10).
 
 > **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
 
@@ -63,7 +63,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. See [CLAUDE.md](CLAUDE.md) for how.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative isn't broken: battery − and radio − are joined at one solid point inside the case.
-2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to IN−, so it reads the voltage the radio sees.
+2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to the radio side of the shunt, so it reads the voltage the radio sees. Take it from the shunt pad with its own wire, not from the module's IN− pin: the VBUS pin draws about 16 µA, and through the 10 Ω filter resistor that makes a false 30–50 mA that drifts.
 3. The INA226 runs from the board's 3.3 V. A thin wire runs from that negative join to INA226 GND and on to ESP32 GND: the monitor's only link to the main negative. The copper lining bonds to the same point.
 4. Monitor cell sense: 100 kΩ + 100 kΩ in series from the cell + (board side of the power switch) to GND, midpoint to GPIO34, 100 nF from GPIO34 to GND.
 
@@ -139,6 +139,8 @@ Calibrate with a bench supply, a load and a multimeter:
 4. `calCell <meter volts>` across the monitor cell.
 
 Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
+
+**Accuracy of the prototype after calibration:** current ±(0.5 % of reading + 20 mA), voltage ±20 mV. Measured: 0.0 mA with no load, 5.202 A against a meter's 5.20 A, and voltage matching a Fluke 177. The worst point was +16 mA at 0.14 A.
 
 ### In the field
 
