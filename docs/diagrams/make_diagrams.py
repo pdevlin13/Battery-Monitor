@@ -145,9 +145,11 @@ def schematic():
     g.line([(130, BOT), (230, BOT)], NEG, 3)
 
     # Powerpole in
-    g.rect(230, 95, 46, 150, "#fff3e0", "#b26a00")
-    g.text(253, 270, "Powerpole", 12, "middle")
-    g.text(253, 285, "in", 12, "middle")
+    g.rect(230, TOP - 20, 46, 40, "#ffcdd2", POS, 2, 3)
+    g.rect(230, BOT - 20, 46, 40, "#cfd8dc", INK, 2, 3)
+    g.text(253, TOP + 36, "Powerpole +", 11, "middle", col=POS, bold=True)
+    g.text(253, BOT + 36, "Powerpole −", 11, "middle", bold=True)
+    g.text(253, BOT + 54, "in (battery)", 11, "middle", col=NOTE)
 
     # shunt: A -> two resistors in parallel -> B
     A, B = 360, 560
@@ -164,28 +166,30 @@ def schematic():
     g.dot(B, TOP, POS)
     g.text(A - 8, TOP - 30, "A", 13, "end", bold=True)
     g.text(B + 8, TOP - 30, "B", 13, bold=True)
-    g.line([(B, TOP), (850, TOP)], POS, 3)
+    g.line([(B, TOP), (830, TOP)], POS, 3)
 
     # Powerpole out and radio
-    g.rect(850, 95, 46, 150, "#fff3e0", "#b26a00")
-    g.text(873, 270, "Powerpole", 12, "middle")
-    g.text(873, 285, "out", 12, "middle")
-    g.line([(896, TOP), (904, TOP)], POS, 3)
-    g.line([(896, BOT), (904, BOT)], NEG, 3)
+    g.rect(830, TOP - 20, 46, 40, "#ffcdd2", POS, 2, 3)
+    g.rect(830, BOT - 20, 46, 40, "#cfd8dc", INK, 2, 3)
+    g.text(853, TOP + 36, "Powerpole +", 11, "middle", col=POS, bold=True)
+    g.text(853, BOT + 36, "Powerpole −", 11, "middle", bold=True)
+    g.text(853, BOT + 54, "out (radio)", 11, "middle", col=NOTE)
+    g.line([(876, TOP), (904, TOP)], POS, 3)
+    g.line([(876, BOT), (904, BOT)], NEG, 3)
     g.rect(904, 95, 86, 150, "#f6f7f9")
     g.text(947, 165, "Radio", 16, "middle", bold=True)
     g.text(947, 185, "≤ 30 W", 13, "middle")
 
     # negative rail through the ground point
-    G = 690
-    g.line([(276, BOT), (850, BOT)], NEG, 3)
+    G = 670
+    g.line([(276, BOT), (830, BOT)], NEG, 3)
     g.dot(G, BOT, NEG, 6)
     g.text(G + 10, BOT - 12, "ground point", 13, bold=True)
     g.text(G + 10, BOT + 22, "one solid join;", 12, col=NOTE)
     g.text(G + 10, BOT + 37, "copper lining bonds here", 12, col=NOTE)
 
     # ferrites
-    for x in (253, 873):
+    for x in (253, 853):
         g.rect(x - 34, 60, 68, 22, "#eceff1", NOTE, 1.5, 8, "4 3")
         g.text(x, 76, "ferrite", 12, "middle", col=NOTE)
 
@@ -296,9 +300,9 @@ def shunt_board():
         g.rect(x - 9, 372, 18, 34, "#4e6e8e", "#22384f", 1.5, 2)
     g.text(X + 272, 385, "10 Ω", 12, "end")
     g.text(X + 388, 385, "10 Ω", 12)
-    g.text(X + 18, 270, "Kelvin: the 10 Ω", 12, col="#4a3418")
-    g.text(X + 18, 285, "resistors sit right", 12, col="#4a3418")
-    g.text(X + 18, 300, "at the shunt ends", 12, col="#4a3418")
+    g.text(X + 18, 270, "Sense taken right at", 12, col="#4a3418")
+    g.text(X + 18, 285, "the shunt ends", 12, col="#4a3418")
+    g.text(X + 18, 300, "(Kelvin connection)", 12, col="#4a3418")
 
     # heavy wires land at the far ends of the pads
     g.line([(40, 380), (X + 40, 380)], POS, 9)
@@ -307,7 +311,7 @@ def shunt_board():
     g.line([(X + 620, 380), (960, 380)], POS, 9)
     g.dot(X + 620, 380, "#777", 8)
     g.text(960, 368, "to Powerpole out (+)", 13, "end", col=POS)
-    for x0, x1, lab, anchor, tx in ((40, X + 40, "battery −", "start", 40), (X + 620, 960, "radio −", "end", 960)):
+    for x0, x1, lab, anchor, tx in ((40, X + 40, "from Powerpole in (−)", "start", 40), (X + 620, 960, "to Powerpole out (−)", "end", 960)):
         g.line([(x0, 145), (x1, 145)], NEG, 9)
         g.dot(x1 if x0 == 40 else x0, 145, "#777", 8)
         g.text(tx, 133, lab, 13, anchor)

@@ -2,6 +2,8 @@
 
 ESP32 firmware for a small inline battery monitor. It sits between a 12 V battery and a portable HF or 2 m transceiver (up to 30 W) on SOTA activations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
+Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
+
 <p>
   <img src="docs/images/main_transmit.png" width="320" alt="Main screen while transmitting: 12.71 V, 7.84 A, 99.6 W, 3 h 19 m left, 88 %">
   <img src="docs/images/graph_ssb_10min.png" width="320" alt="Graph screen: 10 minutes of voltage and current during SSB operation">
@@ -131,7 +133,7 @@ At power-up, if there's a saved session, you get 5 s to choose Resume or New. Th
 
 ### Calibration
 
-Calibrate with a bench supply, a load and a multimeter, either on the [desktop app](#desktop-app)'s Calibration tab or with serial commands:
+Calibrate with a bench supply, a load and a multimeter. The easy way is the [desktop app](#desktop-app)'s Calibration tab, which takes you through the steps; the same steps are serial commands too:
 
 1. `zero` with no load connected.
 2. `calV <meter volts>` at about 13 V.

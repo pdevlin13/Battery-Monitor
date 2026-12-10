@@ -21,9 +21,9 @@
 <rect x="561" y="372" width="18" height="34" rx="2" fill="#4e6e8e" stroke="#22384f" stroke-width="1.5"/>
 <text x="472" y="385.0" font-size="12" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
 <text x="588" y="385.0" font-size="12" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
-<text x="218" y="270.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Kelvin: the 10 Ω</text>
-<text x="218" y="285.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">resistors sit right</text>
-<text x="218" y="300.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">at the shunt ends</text>
+<text x="218" y="270.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Sense taken right at</text>
+<text x="218" y="285.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">the shunt ends</text>
+<text x="218" y="300.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">(Kelvin connection)</text>
 <polyline points="40,380 240,380" fill="none" stroke="#c62828" stroke-width="9" stroke-linejoin="round"/>
 <circle cx="240" cy="380" r="8" fill="#777"/>
 <text x="40" y="368.0" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">from Powerpole in (+)</text>
@@ -32,10 +32,10 @@
 <text x="960" y="368.0" font-size="13" text-anchor="end" fill="#c62828" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to Powerpole out (+)</text>
 <polyline points="40,145 240,145" fill="none" stroke="#1b1f24" stroke-width="9" stroke-linejoin="round"/>
 <circle cx="240" cy="145" r="8" fill="#777"/>
-<text x="40" y="133.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">battery −</text>
+<text x="40" y="133.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">from Powerpole in (−)</text>
 <polyline points="820,145 960,145" fill="none" stroke="#1b1f24" stroke-width="9" stroke-linejoin="round"/>
 <circle cx="820" cy="145" r="8" fill="#777"/>
-<text x="960" y="133.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">radio −</text>
+<text x="960" y="133.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to Powerpole out (−)</text>
 <circle cx="620" cy="285" r="5" fill="#1565c0"/>
 <polyline points="620,285 960,285" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4"/>
 <text x="960" y="275.0" font-size="12" text-anchor="end" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to VBS (own wire)</text>

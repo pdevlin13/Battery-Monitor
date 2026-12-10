@@ -2,6 +2,8 @@
 
 How the prototype was built, in the order it goes together. This is a guide for experienced builders: it assumes you can do SMD rework, wire a 10 A path safely, flash an ESP32 with PlatformIO and calibrate against a meter. The reasons behind each choice are in [CLAUDE.md](../CLAUDE.md), the design brief. Parts and prices are in the [bill of materials](bom.md).
 
+**Desktop app:** setup and calibration are done from a PC with `tools/monitor_gui.py`, one window with live readings, battery settings, step-by-step calibration, log download and graphs, plus a serial console. You'll need it at the end of the build (section 9), and its Console tab is handy for the checks along the way. [Desktop app](../README.md#desktop-app) in the README says how to run it; it needs Python 3 with `pyserial` and `matplotlib`.
+
 > **Draft.** Notes marked **[check]** are inferred rather than taken from the prototype, and need confirming or correcting before release. Photos of each stage are still to add.
 
 ## Safety first
@@ -41,7 +43,7 @@ The case was refined over six test fits on the prototype. If your board differs,
 
 ## 2. Prepare the ESP32 board
 
-1. **Flash and test it first**, while it's easy to get at. Build and upload the firmware (see [Building](../README.md#building) in the README), then run `pattern` on the serial console: you should see a white frame on all four edges. Check the BOOT button changes screens.
+1. **Flash and test it first**, while it's easy to get at. Build and upload the firmware (see [Building](../README.md#building) in the README), then run `pattern` on the desktop app's Console tab (or any serial terminal at 115200 baud): you should see a white frame on all four edges. Check the BOOT button changes screens.
 2. **Trim the header pins** to about 1–2 mm with flush cutters. Only five are used: GPIO21, GPIO22, GPIO34, 3V3 and GND. Wires are soldered straight to those stubs.
 3. **Cover all the stubs with Kapton** once the wires are on.
 4. **Check the JST socket's polarity** against the cell's leads with a meter before you plug the cell in. The silkscreen marking may not match your cell's lead.
@@ -62,7 +64,7 @@ The two shunt resistors and the two 10 Ω filter resistors sit on a small piece 
 
 1. **Cut the copper into pads** with a Dremel or a knife: a large pad A (battery side) and pad B (radio side), with a narrow gap between them, and a small island in each for the sense connections, S+ and S−. Crude is fine, but keep every cut wide enough that solder can't bridge it. A strip along one edge can be the ground point, where battery − and radio − join (optional: a soldered splice works too).
 2. **Solder the two 10 mΩ resistors** (Vishay WSL2512R0100FEA) side by side across the gap between pads A and B. In parallel they make 5 mΩ.
-3. **Solder the 10 Ω filter resistors** from pad A to S+ and from pad B to S−, right at the ends of the shunt resistors. That's the Kelvin connection: the sense is taken where the shunt is, not where the heavy current enters the pad. Use a matched pair (pick two that read the same on a meter) and mount them side by side, so they stay at the same temperature.
+3. **Solder the 10 Ω filter resistors** from pad A to S+ and from pad B to S−, right at the ends of the shunt resistors, not where the heavy wires land. The copper the 10 A flows through has a little resistance of its own, and taking the sense right at the shunt's ends keeps it out of the reading. This is called a Kelvin, or four-wire, connection. Use a matched pair (pick two that read the same on a meter) and mount them side by side, so they stay at the same temperature.
 4. **Land the heavy wires** (2.5 mm²) at the far ends of pads A and B, away from the sense connections.
 5. **Take the sense wires** from S+ to the module's IN+ and from S− to IN−. On the prototype they're about 30 mm long and untwisted; twist them if your run is longer.
 6. **Fit the 100 nF ceramic** (X7R or C0G) across IN+ and IN− at the module, on the module side of the 10 Ω resistors. Not electrolytic or tantalum: the voltage across it reverses when the battery is charging.
@@ -118,12 +120,13 @@ The copper lining screens the electronics from your own transmitter's RF.
 
 ## 9. Bring-up and calibration
 
-Work through the checklist in [docs/field-test.md](field-test.md). In short:
+Connect the monitor to the PC by USB, start the desktop app (`python tools/monitor_gui.py`), choose the port and press Connect. The full checklist is in [docs/field-test.md](field-test.md). In short:
 
-1. `pattern`: the white frame should show on all four edges. If an edge is hidden by the bezel, `shift <x> [y]` moves the picture to suit the window.
-2. `i2c`: `0x40 (INA226)`.
-3. Calibrate, in this order, on the desktop app's Calibration tab or with serial commands: `zero` with no load, `calV` at about 13 V, `calA` at about 5 A, and `calCell` across the monitor cell. `zero` should come out at a few mA at most; tens of mA means VBS is wired through the filter resistor (section 3, step 5).
-4. Set up your batteries' names, capacities and chemistries in the desktop app.
+1. **Console tab:** `pattern` should show the white frame on all four edges. If an edge is hidden by the bezel, `shift <x> [y]` moves the picture to suit the window. `i2c` should show `0x40 (INA226)`.
+2. **Calibration tab:** work through the four steps in order, typing in your meter's reading for each: zero with no load connected, voltage at about 13 V, current at about 5 A, then the monitor cell. The tab shows the monitor's own reading alongside, and asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range. Zero should come out at a few mA at most; tens of mA means VBS is wired through the filter resistor (section 3, step 5).
+3. **Settings tab:** set up your batteries' names, capacities, chemistries and alarm voltages, write them to the monitor, and save a copy to a file.
+
+Each step is also available as a serial command (`zero`, `calV`, `calA`, `calCell`, `config`, `set`) for anyone who prefers a terminal.
 
 After calibration the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV.
 
