@@ -1,9 +1,10 @@
-"""Tests monitor_link.py, config_gui.py and download.py against a simulated
-monitor that speaks the firmware's serial protocol. No hardware needed.
+"""Tests monitor_link.py, monitor_gui.py, download.py and plot.py against a
+simulated monitor that speaks the firmware's serial protocol. No hardware
+needed.
 
     python tools/test_monitor_link.py
 
-Needs pyserial and Tkinter (it opens a hidden window)."""
+Needs pyserial, matplotlib and Tkinter (it opens a hidden window)."""
 import os
 import sys
 import tempfile
@@ -31,6 +32,11 @@ class FakeMonitor:
         self.sets = []
         self.new_sessions = 0
         self.files = {3: "t_s,V,A,W,mAh,alarm\n10,13.283,0.421,5.60,1.2,0\n20,,,,1.2,0\n"}
+        self.current = 3
+        self.watching = False
+        self.commands = []
+        self.in_waiting = 0
+        self.raw_cell = 3.95
 
     # pyserial surface
     def open(self):
@@ -52,7 +58,49 @@ class FakeMonitor:
 
     def write(self, b):
         cmd = b.decode().strip()
-        if cmd == "config":
+        self.commands.append(cmd)
+        if self.watching:
+            self.say("13.6625 V  5.2025 A  71.077 W  (26 readings)")
+        if cmd == "watch":
+            self.watching = not self.watching
+            if self.watching:
+                self.say("13.6625 V  5.2025 A  71.077 W  (26 readings)")
+        elif cmd == "stats":
+            self.say("session 0:12:05 (uptime 0:12:30, sensor gaps 0.0 s)")
+            self.say("  used    412.3 mAh  5.512 Wh")
+            self.say("  peak    6.01 A   min 13.12 V  max 14.10 V")
+            self.say("  average 2.046 A (session)  1.850 A (3 min)")
+            self.say("  SoC     83.5 % (started 100 % of Bat 1, 2500 mAh), 1:07 left")
+        elif cmd == "cell":
+            self.say("monitor cell 3.952 V smoothed, 78 %, state 1 (0 USB, 1 ok, 2 low, 3 flat), "
+                     f"raw 3.951 V, gain {self.cfg['cellgain']}")
+        elif cmd == "alarm":
+            self.say("alarm level 1, filtered 12.310 V, warn 12.40 V, crit 12.00 V, "
+                     "hyst 0.10 V, hold 5000 ms")
+        elif cmd == "zero":
+            self.say("zeroing: keep the load disconnected")
+            self.say("13.6625 V  0.0001 A  0.001 W  (26 readings)")
+            self.cfg["zero_ma"] = "-0.20"
+            self.say("zero saved: -0.20 mA")
+        elif cmd.startswith(("calA ", "calV ")):
+            meter = float(cmd[5:])
+            key, shown = ("gain", 5.2025) if cmd[3] == "A" else ("vgain", 13.6625)
+            if cmd[3] == "A" and meter < 0.2:
+                return self.say("use at least 0.2 A (1 A or 5 A is better)")
+            self.cfg[key] = "%.5f" % (float(self.cfg[key]) * meter / shown)
+            self.say(f"cal: shunt 0.005000 ohm, gain {self.cfg['gain']}, zero -0.00020 A, "
+                     f"vgain {self.cfg['vgain']}")
+        elif cmd.startswith("calCell "):
+            g = float(cmd[8:]) / self.raw_cell
+            if not 0.8 <= g <= 1.2:
+                return self.say("needs a cell fitted and a meter reading within 20 %")
+            self.cfg["cellgain"] = "%.4f" % g
+            self.say(f"cell gain {g:.4f} saved")
+        elif cmd == "clear":
+            for sid in [k for k in self.files if k != self.current]:
+                del self.files[sid]
+            self.say("# cleared 1 sessions; kept the current one")
+        elif cmd == "config":
             self.say("monitor cell ok (3.90 V)")   # status noise
             self.say("# begin config")
             for k, v in self.cfg.items():
@@ -82,19 +130,35 @@ class FakeMonitor:
                 return self.say(f"# err {key}: unknown key")
             self.say(f"# ok {key}={value}")
         elif cmd == "list":
-            self.say("# logs: 1 sessions, 1 of 2 bytes used (50%)")
-            self.say(f"     3  s0003.csv {len(self.files[3]):8d}  current")
+            self.say(f"# logs: {len(self.files)} sessions, 1 of 2 bytes used (50%)")
+            for sid, t in sorted(self.files.items()):
+                mark = "  current" if sid == self.current else ""
+                self.say(f"  {sid:4d}  s{sid:04d}.csv {len(t):8d}{mark}")
             self.say("# end list")
         elif cmd.startswith("dump "):
-            t = self.files[int(cmd[5:])]
-            self.say(f"# begin s0003.csv {len(t)} bytes")
+            sid = int(cmd[5:])
+            t = self.files[sid]
+            self.say(f"# begin s{sid:04d}.csv {len(t)} bytes")
             self.out += t.encode()
-            self.say(f"# end s0003.csv {len(t)} bytes {t.count(chr(10))} lines")
+            self.say(f"# end s{sid:04d}.csv {len(t)} bytes {t.count(chr(10))} lines")
 
 
 fake = FakeMonitor()
 link.serial.Serial = lambda: fake
 link.time.sleep = lambda s: None
+
+
+def fast_drain(port, seconds):
+    """drain() without waiting: everything the fake has queued."""
+    lines = []
+    while True:
+        raw = port.readline()
+        if not raw:
+            return lines
+        lines.append(raw.decode().rstrip("\r\n"))
+
+
+link.drain = fast_drain
 
 
 def check(cond, msg):
@@ -129,73 +193,171 @@ check(len(errs) == 5, f"validate finds 5 problems: {errs}")
 ok, why = link.set_value(port, "bat1.alarm", "12.0,12.4")
 check(not ok and "warning above critical" in why, "set_value reports the monitor's refusal")
 
+# ---------------- readings, calibration and logs in monitor_link ----------------
+fake.__init__()
+check(link.start_watch(port) and fake.watching, "start_watch turns the 1 s readings on")
+fake.say("13.6625 V  5.2025 A  71.077 W  (26 readings)")   # still streaming
+check(link.start_watch(port) and fake.commands.count("watch") == 1,
+      "start_watch leaves them on when they're already coming")
+st = link.read_status(port)
+check(st["mah"] == 412.3 and st["soc"] == 83.5 and st["left"] == "1:07"
+      and st["battery"] == "Bat 1" and st["capacity"] == 2500, f"read_status session: {st}")
+check(st["cell_v"] == 3.952 and st["cell_state"] == 1 and st["alarm"] == 1
+      and st["filtered_v"] == 12.31, "read_status cell and alarm")
+check(link.zero(port) == -0.2, "zero returns the saved offset")
+ok, why = link.calibrate(port, "A", 0.1)
+check(not ok and "at least 0.2 A" in why, "calibrate reports a refusal")
+ok, _ = link.calibrate(port, "V", 13.70)
+check(ok and fake.cfg["vgain"] == "1.00274", "calibrate V")
+fake.__init__()
+
 # ---------------- GUI ----------------
 import tkinter as tk  # noqa: E402
-import config_gui  # noqa: E402
+import monitor_gui as gui  # noqa: E402
 
 asked = []
-config_gui.messagebox.askyesno = lambda title, msg: asked.append(title) or True
+gui.messagebox.askyesno = lambda title, msg: asked.append(title) or True
+gui.messagebox.askokcancel = lambda title, msg: asked.append(title) or True
+gui.messagebox.showinfo = lambda title, msg: errors.append((title, msg))
 errors = []
-config_gui.messagebox.showerror = lambda title, msg: errors.append((title, msg))
+gui.messagebox.showerror = lambda title, msg: errors.append((title, msg))
 
 root = tk.Tk()
 root.withdraw()
-app = config_gui.App(root)
+app = gui.App(root, threaded=False)
 app.port.set("COM9")
+logs_dir = tempfile.mkdtemp()
+app.logs.folder.set(logs_dir)
 fake.__init__()
-app.read()
-check(app.form_config() == {k: v for k, v in fake.cfg.items() if k != "version"},
-      "form round-trips the monitor's config")
+app.connect()
+check(app.conn.connected and app.watching, "connect turns readings on")
+check(app.settings.form_config() == {k: v for k, v in fake.cfg.items() if k != "version"},
+      "connect reads the settings into the form")
+check(app.live.v.get() == "13.66" and app.live.a.get() == "5.20", "live V and A from watch lines")
+check(app.live.fields["used"][0].get().startswith("412 mAh"), "live session totals")
+check(app.live.fields["alarm"][0].get() == "Warning", "live alarm level")
+check(app.logs.tree.get_children() == ("3",), "connect lists the logs")
+check(app.cal.stored["vgain"].get() == "1.00000", "calibration tab shows the stored gains")
 
-# Edit Bat 3 to an SLA, rename it, make it the one in use.
-row = app.rows[2]
+# Settings: edit Bat 3 to an SLA, rename it, make it the one in use.
+st = app.settings
+row = st.rows[2]
 row.name.set("Yuasa 7Ah")
 row.capacity.set("7000")
 row.chem.set("SLA 12V")
-app.chem_changed(row)
+st.chem_changed(row)
 check((row.warn.get(), row.crit.get()) == ("12.00", "11.70"), "chemistry fills preset voltages")
 row.warn.set("11.9")
-app.active.set("3")
+st.active.set("3")
 fake.sets.clear()
-app.write()
+st.write()
 check(not errors, f"write succeeded: {errors}")
 check(asked == ["Change battery?"], "asked before changing battery")
 check(fake.cfg["bat3.alarm"] == "11.90,11.70" and fake.cfg["bat3.capacity"] == "7000",
       "Bat 3 written, custom warning kept after chemistry")
 check(fake.sets[-1] == "active" and fake.new_sessions == 1, "battery changed last, one new session")
 check("Written" in app.status.get(), f"status: {app.status.get()}")
+check(app.graph.warn.get() == "11.90", "graph lines follow the battery in use")
 
 fake.sets.clear()
-app.write()
+st.write()
 check(fake.sets == [] and "already has" in app.status.get(), "second write sends nothing")
 
 # Monitor changed from its own menu since the read: only the form's real changes go.
 fake.cfg["backlight"] = "25"
-app.rows[0].capacity.set("3000")
+st.rows[0].capacity.set("3000")
 fake.sets.clear()
-app.write()
+st.write()
 check(fake.sets == ["bat1.capacity", "backlight"], f"diff against the monitor now: {fake.sets}")
 
 # Invalid form: nothing sent.
-app.rows[1].name.set("")
+st.rows[1].name.set("")
 fake.sets.clear()
-app.write()
+st.write()
 check(fake.sets == [] and errors and errors[-1][0] == "Please check", "invalid form not sent")
-app.rows[1].name.set("Bat 2")
+st.rows[1].name.set("Bat 2")
+errors.clear()
 
 # File save/load round trip.
 path = os.path.join(tempfile.mkdtemp(), "cfg.json")
-config_gui.filedialog.asksaveasfilename = lambda **k: path
-config_gui.filedialog.askopenfilename = lambda **k: path
-saved = app.form_config()
-app.save_file()
-app.rows[0].name.set("changed")
-app.load_file()
-check(app.form_config() == saved, "save to file and load back")
+gui.filedialog.asksaveasfilename = lambda **k: path
+gui.filedialog.askopenfilename = lambda **k: path
+saved = st.form_config()
+st.save_file()
+st.rows[0].name.set("changed")
+st.load_file()
+check(st.form_config() == saved, "save to file and load back")
+
+# Calibration: an unsaved edit in the form must not undo a calibration on Write.
+st.rows[0].name.set("Edited")
+app.cal.meter["V"].set("13.70")
+app.cal.calibrate("V")
+check(fake.cfg["vgain"] == "1.00274" and app.cal.result["V"].get() == "Saved",
+      "voltage calibration sent and saved")
+check(st.cal["vgain"].get() == "1.00274" and st.rows[0].name.get() == "Edited",
+      "form takes the new gain and keeps its unsaved edit")
+fake.sets.clear()
+st.write()
+check("vgain" not in fake.sets and fake.cfg["vgain"] == "1.00274", "Write doesn't undo it")
+
+asked.clear()
+app.cal.meter["A"].set("5.9")    # +13 %: asks first
+app.cal.calibrate("A")
+check(asked == ["Large change"], "a large current correction asks first")
+app.cal.meter["A"].set("0.1")
+app.cal.calibrate("A")
+check(errors and "at least 0.2 A" in errors[-1][1], "too small a current is refused here")
+errors.clear()
+app.cal.meter["cell"].set("4.10")
+app.cal.calibrate("cell")
+check(fake.cfg["cellgain"] == "1.0380" and app.cal.stored["cellgain"].get() == "1.0380",
+      "cell calibration")
+app.cal.calibrate(None)
+check(app.cal.result[None].get() == "-0.20 mA" and app.cal.stored["zero_ma"].get() == "-0.20 mA",
+      "zero")
+
+# Logs: download, graph, clear.
+fake.files[1] = "t_s,V,A,W,mAh,alarm\n10,13.300,1.000,13.30,2.8,0\n20,13.200,2.000,26.40,8.3,1\n"
+app.logs.refresh()
+check(app.logs.tree.get_children() == ("3", "1"), "refresh lists both, newest first")
+app.logs.download_new()
+got = open(os.path.join(logs_dir, "session_0001.csv"), newline="").read()
+check(got == fake.files[1] and os.path.exists(os.path.join(logs_dir, "session_0003.csv")),
+      "download new saves every session")
+check(app.logs.tree.item("1")["values"][2] == "yes", "list shows it's on the PC")
+check(app.graph.list.get(0, "end") == ("session_0003", "session_0001"),
+      "graph tab lists the downloaded sessions, newest first")
+app.logs.tree.selection_set("1")
+app.logs.graph_selected()
+fig = app.graph.fig
+check(fig is not None and len(fig.axes) == 2 and app.tabs.index("current") == 4,
+      "graph selected draws V and A on the Graph tab")
+check(app.graph.list.curselection() == (1,) and "2.8" not in app.graph.summary.get()
+      and app.graph.summary.get().startswith("session_0001: 0:00:20"),
+      f"graph tab shows the summary: {app.graph.summary.get()}")
+app.graph.title.set("G/SP-012")
+app.graph.redraw()
+check("G/SP-012" in app.graph.fig._suptitle.get_text(), "redraw uses the title")
+png = app.graph.save_png(os.path.join(logs_dir, "out.png"))
+check(os.path.getsize(png) > 1000, "save PNG")
+app.graph.copy_summary()
+check(root.clipboard_get() == app.graph.summary.get(), "copy summary")
+app.logs.clear()
+check(list(fake.files) == [3] and app.logs.tree.get_children() == ("3",), "clear keeps the current")
+
+# Console and disconnect.
+app.console.entry.set("help")
+app.console.send()
+check(fake.commands[-1] == "help", "console sends a command")
+text = app.console.text.get("1.0", "end")
+check("> help" in text and " V  5.2025 A" not in text, "console shows commands, hides readings")
+app.disconnect()
+check(not app.conn.connected and not fake.watching, "disconnect turns readings back off")
 root.destroy()
 
 # ---------------- download.py still works ----------------
 import download  # noqa: E402
+fake.__init__()
 out = tempfile.mkdtemp()
 sys.argv = ["download.py", "COM9", "--out", out]
 download.main()

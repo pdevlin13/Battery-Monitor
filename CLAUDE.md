@@ -160,10 +160,10 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 - In the field the user picks Bat 1 to Bat 4 from the menu. Saving a different battery starts a new session (the totals belong to the battery they were drawn from; the old session stays in the log). The session record stores the battery index, and Resume restores it.
 
-**Configuration protocol and desktop tool**
+**Configuration protocol and desktop app**
 
 - `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `lipo3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
-- `tools/config_gui.py` (Python + Tkinter) reads the config, edits it in a form, saves and loads JSON files, and writes back only what changed: a battery's alarm after its chemistry, and `active` last, after asking, since it starts a new session. It shares the serial code in `tools/monitor_link.py` with `download.py` and opens the port without toggling DTR/RTS.
+- `tools/monitor_gui.py` (Python + Tkinter) is the one desktop app, with tabs for live readings (`watch` plus `stats`, `cell` and `alarm` every 5 s), settings, calibration, logs, graphs and a serial console. Settings: reads the config, edits it in a form, saves and loads JSON files, and writes back only what changed: a battery's alarm after its chemistry, and `active` last, after asking, since it starts a new session. Calibration: `zero`, `calV`, `calA` and `calCell` with the meter reading typed in and the monitor's reading alongside; it asks before a correction over 5 %, and a calibration always updates the form, so a later Write can't put old gains back. Logs: list, download and `clear`. Graph: the session CSVs on the PC, graphed in the tab (`plot.draw`) with title and alarm lines, the summary to copy and save as PNG; it works without the monitor. It holds one connection open, used by a worker thread, opened without toggling DTR/RTS; the serial code is in `tools/monitor_link.py`, shared with `download.py`, and `tools/test_monitor_link.py` tests it all against a simulated monitor.
 
 **Session persistence**
 
@@ -175,7 +175,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 - One CSV row every 10 s to LittleFS: seconds since start, V, A, W, mAh, alarm level. V, A and W are averages over the 10 s (empty when there were no readings). Rows are buffered and written with the 60 s save.
 - One file per session, oldest deleted when flash is 80 % full.
 - Serial commands at 115200 baud: `list`, `dump <n>` (prints the CSV; no `n` = current session), `clear` (deletes every session except the current one), `save` (save now). A dump is sent a line at a time from the main loop, so measurement carries on.
-- All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). A host script (`tools/download.py`) saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board.
+- All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). The desktop app's Logs tab, or the command-line `tools/download.py`, saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board.
 
 ## Constraints
 
@@ -252,7 +252,8 @@ Build in this order, each milestone working on the hardware before the next star
 9. **Logging:** LittleFS CSV, session resume, serial export.
 10. **Field test** on a real activation and tune averaging and thresholds.
 11. **Single-button controls:** replace the two-button scheme built in milestones 4–7 with the single-button controls above (menu, value steps, timeout, power-up prompt). Update the serial button-simulation commands, the README's "Using it" section and `docs/field-test.md` to match. GPIO33 is no longer used.
-12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and `tools/config_gui.py`.
+12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and the desktop configuration tool.
+13. **Desktop app:** merge the configuration tool, calibration and log download and graphs into one window, `tools/monitor_gui.py`, with live readings and a serial console. `download.py` and `plot.py` stay as command-line tools.
 
 ## Testing and acceptance
 
@@ -270,7 +271,7 @@ The firmware is done when every check below passes on the built unit.
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
 | Battery profiles | Choose another battery from the menu; power cycle | New session on the new battery's capacity and alarms; the choice survives the power cycle |
-| Desktop tool | Read, edit, write and read back with `config_gui.py`; save and load a file | Values match; no reset of the board |
+| Desktop app | With `monitor_gui.py`: read, edit, write and read back the settings; save and load a file; calibrate; download and graph a session | Values match; no reset of the board |
 
 ## Open questions
 

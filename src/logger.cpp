@@ -1,6 +1,11 @@
 #include "logger.h"
 
 #include <LittleFS.h>
+#include <esp_task_wdt.h>
+
+#include <algorithm>
+#include <utility>
+#include <vector>
 
 #include "config.h"
 #include "logfmt.h"
@@ -32,12 +37,14 @@ void pathFor(uint32_t id, char* b, size_t n) {
   snprintf(b, n, "/%s", name);
 }
 
-// Calls f(id, size) for every session file.
+// Calls f(id, size) for every session file. Opening each file is slow
+// (about 35 ms), so feed the watchdog: with many sessions a scan takes seconds.
 template <typename F>
 void forEachLog(F f) {
   File root = LittleFS.open("/");
   if (!root) return;
   for (File e = root.openNextFile(); e; e = root.openNextFile()) {
+    esp_task_wdt_reset();
     uint32_t id;
     if (!e.isDirectory() && parseLogFileName(e.name(), &id)) f(id, (size_t)e.size());
   }
@@ -162,23 +169,18 @@ void list(Print& out) {
   if (!ok_) { out.println("# no log file system"); return; }
   flush();
   size_t total = LittleFS.totalBytes(), usedB = LittleFS.usedBytes();
-  int files = 0;
-  forEachLog([&](uint32_t, size_t) { files++; });
-  out.printf("# logs: %d sessions, %u of %u bytes used (%u%%)\n", files, usedB, total,
-             total ? (unsigned)(usedB * 100 / total) : 0);
-  // Directory order isn't sorted: print in session order.
-  uint32_t next = 0;
-  for (;;) {
-    uint32_t id = 0;
-    size_t size = 0;
-    forEachLog([&](uint32_t i, size_t s) {
-      if (i >= next && (!id || i < id)) { id = i; size = s; }
-    });
-    if (!id) break;
+  // One scan, then sort: directory order isn't session order, and a scan per
+  // line took long enough with 24 sessions to trip the watchdog.
+  std::vector<std::pair<uint32_t, size_t>> logs;
+  forEachLog([&](uint32_t id, size_t size) { logs.emplace_back(id, size); });
+  std::sort(logs.begin(), logs.end());
+  out.printf("# logs: %u sessions, %u of %u bytes used (%u%%)\n", (unsigned)logs.size(), usedB,
+             total, total ? (unsigned)(usedB * 100 / total) : 0);
+  for (const auto& l : logs) {
     char name[16];
-    logFileName(id, name, sizeof name);
-    out.printf("%6lu  %-12s %8u%s\n", (unsigned long)id, name, size, id == id_ ? "  current" : "");
-    next = id + 1;
+    logFileName(l.first, name, sizeof name);
+    out.printf("%6lu  %-12s %8u%s\n", (unsigned long)l.first, name, l.second,
+               l.first == id_ ? "  current" : "");
   }
   out.println("# end list");
 }
