@@ -1,0 +1,132 @@
+# Build guide
+
+How the prototype was built, in the order it goes together. This is a guide for experienced builders: it assumes you can do SMD rework, wire a 10 A path safely, flash an ESP32 with PlatformIO and calibrate against a meter. The reasons behind each choice are in [CLAUDE.md](../CLAUDE.md), the design brief. Parts and prices are in the [bill of materials](bom.md).
+
+> **Draft.** Notes marked **[check]** are inferred rather than taken from the prototype, and need confirming or correcting before release. Photos of each stage are still to add.
+
+## Safety first
+
+- **Fuse the battery lead.** The monitor has no fuse of its own. Fit an inline fuse rated for the radio, close to the battery: it protects the radio's supply and the monitor's 10 A path.
+- **LiPo pouch cells catch fire when pierced or shorted.** The ESP32 board's header pins point straight at the cell, so trim them, cover the stubs with Kapton and fit the printed divider. Leave the cell room to swell, and never clamp it tight.
+- **Copper lining is a conductor next to your wiring.** Every bit of it must be covered with Kapton before anything goes into the case.
+- **Polarity.** There's no reverse-polarity protection. Assemble the Powerpoles to the usual convention (red +) and check the board's JST socket against the cell's leads with a meter before plugging in.
+- Build and use it at your own risk.
+
+## Tools
+
+- Temperature-controlled soldering iron with a fine tip, and ideally a second iron for removing R100 (or plenty of fresh solder)
+- Multimeter, with a mA range for calibration
+- Flush cutters
+- Dremel or a sharp knife and straight edge, for cutting copper-clad board
+- 3D printer that handles PETG
+- For calibration: a bench power supply (about 13 V), a load of about 5 A, and the meter in series
+
+## Diagrams
+
+![Wiring diagram](diagrams/wiring.svg)
+
+![Shunt board layout](diagrams/shunt-board.svg)
+
+The diagrams are drawn by `diagrams/make_diagrams.py`. Edit that and rerun it, rather than editing the SVG files by hand.
+
+## 1. Print the case
+
+Print the three parts in `hardware/enclosure/`: `base.stl`, `lid.stl` and `divider.stl`. They're already laid flat for printing.
+
+- Use **PETG**. PLA is fine for a test fit but softens at 55–60 °C, which a car or a summer summit can reach.
+- Print the lid with 4 perimeters so the BOOT tab's hinge is strong.
+- Do a test fit with the bare ESP32 board before lining anything. The board should sit on the divider's two locating pins at the USB end and on the two screw posts at the far end, and the USB-C plug should go in with the lid on.
+
+The case was refined over six test fits on the prototype. If your board differs, every dimension is a named setting at the top of `case.py`; the [enclosure README](../hardware/enclosure/README.md) explains them and how to regenerate the STLs.
+
+## 2. Prepare the ESP32 board
+
+1. **Flash and test it first**, while it's easy to get at. Build and upload the firmware (see [Building](../README.md#building) in the README), then run `pattern` on the serial console: you should see a white frame on all four edges. Check the BOOT button changes screens.
+2. **Trim the header pins** to about 1–2 mm with flush cutters. Only five are used: GPIO21, GPIO22, GPIO34, 3V3 and GND. Wires are soldered straight to those stubs.
+3. **Cover all the stubs with Kapton** once the wires are on.
+4. **Check the JST socket's polarity** against the cell's leads with a meter before you plug the cell in. The silkscreen marking may not match your cell's lead.
+
+## 3. Prepare the INA226 module
+
+The module comes with a 0.1 Ω shunt (R100) fitted. It has to come off, because it sits across the sense inputs and makes the current readings wrong.
+
+1. **Test it as it comes.** Connect only VCC (3.3 V), GND, SDA (GPIO21) and SCL (GPIO22), with nothing on IN+, IN− or VBS. Run `i2c`: it must show `0x40 (INA226)`. Then `reinit` and `ina` should read about 0 V and 0 A, with MFG_ID 0x5449. This tells a faulty module apart from one damaged while you modify it.
+2. **Remove R100**, the large black 2512 resistor between the IN+ and IN− terminals. Use two irons, or flood both ends with fresh solder and lift it. **Don't use hot air**: the INA226 is a few millimetres away and can be killed by heat with no visible sign. That's what happened to the prototype's first module. If hot air is all you have, cover the chip with Kapton and keep the nozzle on R100.
+3. **Leave the pads empty.** The new shunt goes on its own board, not in R100's place.
+4. **Test again** with `i2c`, and check with a meter that IN+ and IN− are no longer shorted (a few ohms or less means something still bridges them).
+5. **Cut any VBS-to-IN− link** on the module. VBS needs its own wire from the shunt pad (section 5). Linked at the module, the VBS pin's 16 µA flows through the 10 Ω filter resistor and reads as a false 30–50 mA that drifts.
+
+## 4. Build the shunt board
+
+The two shunt resistors and the two 10 Ω filter resistors sit on a small piece of single-sided copper-clad board. See the shunt board diagram above.
+
+1. **Cut the copper into pads** with a Dremel or a knife: a large pad A (battery side) and pad B (radio side), with a narrow gap between them, and a small island in each for the sense connections, S+ and S−. Crude is fine, but keep every cut wide enough that solder can't bridge it. A strip along one edge can be the ground point, where battery − and radio − join (optional: a soldered splice works too).
+2. **Solder the two 10 mΩ resistors** (Vishay WSL2512R0100FEA) side by side across the gap between pads A and B. In parallel they make 5 mΩ.
+3. **Solder the 10 Ω filter resistors** from pad A to S+ and from pad B to S−, right at the ends of the shunt resistors. That's the Kelvin connection: the sense is taken where the shunt is, not where the heavy current enters the pad. Use a matched pair (pick two that read the same on a meter) and mount them side by side, so they stay at the same temperature.
+4. **Land the heavy wires** (2.5 mm²) at the far ends of pads A and B, away from the sense connections.
+5. **Take the sense wires** from S+ to the module's IN+ and from S− to IN−. On the prototype they're about 30 mm long and untwisted; twist them if your run is longer.
+6. **Fit the 100 nF ceramic** (X7R or C0G) across IN+ and IN− at the module, on the module side of the 10 Ω resistors. Not electrolytic or tantalum: the voltage across it reverses when the battery is charging.
+7. **Run VBS on its own wire** from pad B, near the shunt ends, to the module's VBS pin.
+
+The large copper pads carry the 10 A and spread the shunt's heat (about 0.5 W at 10 A), which keeps the readings stable.
+
+## 5. Wire the main current path
+
+Follow the wiring diagram.
+
+1. **Positive:** battery Powerpole + → pad A → shunt → pad B → radio Powerpole +.
+2. **Negative:** battery − and radio − are joined at **one solid point** inside the case (the ground strip or a soldered splice, good for 10 A). The negative is never broken.
+3. **Thin ground wire:** from that ground point to the INA226's GND, and on to an ESP32 GND pin. 0.25 mm² is plenty. This must be the **only** connection between the main negative and the ESP32.
+4. **Signal wires:** INA226 VCC to the board's 3V3, SDA to GPIO21, SCL to GPIO22.
+5. **Leads through the case:** the battery and radio leads leave through the notches in the long walls; the lid's tongues drop into the notches and clamp them. Clip a ferrite (mix 43) onto each lead where it leaves the case.
+
+**[check]** Where the shunt board and INA226 sit in the case (the space beyond the board's far end, by the lead notches), and how they're held.
+
+> **Ground loops:** if the radio is also connected to earthed equipment (a mains PSU, or a PC over a CAT lead), plugging the monitor's USB into a PC makes a ground loop through the thin ground wire. Unplug USB while the radio is in use.
+
+## 6. Monitor cell, switch and cell sense
+
+1. **Switch:** a miniature toggle in the far end wall (6.2 mm hole), in the cell's **positive** lead between the cell and the board's JST plug. It switches the monitor only, never the radio path. The cell only charges from USB when the switch is on.
+2. **Cell sense divider:** two 100 kΩ 1 % resistors in series from the JST socket's + pin (the board side of the switch) to GND, with the midpoint to GPIO34, and a 100 nF ceramic from GPIO34 to GND. Use the board's GND pin next to GPIO34, not the main ground point. Taking the + from the board side of the switch means the divider draws nothing when the monitor is off.
+3. **[check]** Where the divider resistors are mounted (for example on the trimmed pin stubs, under the Kapton).
+
+## 7. Line the case
+
+The copper lining screens the electronics from your own transmitter's RF.
+
+**Tape:** use copper foil tape with **conductive adhesive**, the kind that conducts on both sides. With ordinary foil tape the adhesive insulates, so strips only connect where bare copper touches copper, and the lining can end up as separate islands. Conductive adhesive makes every overlap a joint.
+
+1. **Clean** the inside of the base and lid with isopropyl alcohol so the tape sticks to PETG.
+2. **Line the walls and floor** of the base with overlapping strips (3–5 mm overlap). Press each overlap down hard with a fingernail or the back of a spoon.
+3. **Stop the copper 1–2 mm short of every opening:** the display window, the USB opening, the lead notches and the switch hole. That leaves room for the Kapton to wrap over the cut edge.
+4. **Keep the copper off the BOOT tab** and its hinge. Foil on a flexing tab cracks and stiffens it.
+5. **Line the inside of the lid** around the window.
+6. **Bond the lining to ground at one point.** Solder a short wire to a small tab of copper tape before you stick it down (soldering onto foil already on PETG can melt the plastic), then stick the tab so it overlaps the lining. The wire goes to the ground point in section 5.
+7. **Bond the lid's lining too. [check]** The lid's lining doesn't touch the base's once both are covered in Kapton, so it needs its own short flexible wire to the ground point, with enough slack to open the lid.
+8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip.
+9. **Cover every bit of copper with Kapton.** Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
+
+## 8. Assemble
+
+1. **Foam and cell:** a 1 mm foam pad on the floor of the cell bay, then the cell, with about 1 mm clearance all round. Don't wedge it in.
+2. **Cell lead:** route it through the wire pass at the end of the divider.
+3. **Divider:** drop it onto the shelves above the cell bay. It can move 0.5–1 mm in its bay; that's normal, as the board locates it.
+4. **Board:** sit the board's USB-end holes on the divider's locating pins and its far-end holes on the screw posts. Fix the far end with two **M2 self-tapping screws, 6 mm long or less**. Don't overtighten into PETG.
+5. **Switch, shunt board, INA226 and leads**, as in sections 5 and 6.
+6. **Before connecting a battery:** check with a meter that the battery Powerpole's + and − are not shorted (expect hundreds of kΩ or more, never a few ohms), and that no copper shows anywhere.
+7. **Lid:** fit it with two M2.5 self-tapping screws at the far end. Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
+
+## 9. Bring-up and calibration
+
+Work through the checklist in [docs/field-test.md](field-test.md). In short:
+
+1. `pattern`: the white frame should show on all four edges. If an edge is hidden by the bezel, `shift <x> [y]` moves the picture to suit the window.
+2. `i2c`: `0x40 (INA226)`.
+3. Calibrate, in this order, on the desktop app's Calibration tab or with serial commands: `zero` with no load, `calV` at about 13 V, `calA` at about 5 A, and `calCell` across the monitor cell. `zero` should come out at a few mA at most; tens of mA means VBS is wired through the filter resistor (section 3, step 5).
+4. Set up your batteries' names, capacities and chemistries in the desktop app.
+
+After calibration the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV.
+
+## 10. On the air
+
+Check the monitor is quiet on your bands, listening with it switched on and off, and that transmitting at full power beside it causes no resets or display glitches. The RF checks are in section 4 of [field-test.md](field-test.md). If you use it on 70 cm, read the UHF notes in [CLAUDE.md](../CLAUDE.md#vhf-and-uhf-use) first.

@@ -15,7 +15,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 > **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. On the real board, the display, backlight, button, menu, settings, logging and the INA226 (on a replacement module, after the first failed: see [If the INA226 isn't found](#if-the-ina226-isnt-found)) all work, in the printed case. Current and voltage are calibrated (see [Calibration](#calibration)). Still to come: the monitor cell sense wiring and its calibration, the remaining acceptance checks and the field test (milestone 10).
 
-> **Who this is for:** this is a project for experienced builders, not a kit or a step-by-step guide. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The documents describe the design and the reasons behind it; the build details are up to you. Build and use it at your own risk.
+> **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts. Build and use it at your own risk.
 
 ## Features
 
@@ -44,7 +44,7 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 | 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a printed divider, with the header pins trimmed |
 | No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
-| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with copper foil tape bonded to ground and insulated with Kapton tape. First draft in [hardware/enclosure](hardware/enclosure/README.md) |
+| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
 Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so the battery supply to the radio must be suitably fused. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
@@ -60,7 +60,7 @@ Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A 
 
 ### Wiring
 
-First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. See [CLAUDE.md](CLAUDE.md) for how.
+First check the INA226 module answers on I²C (`i2c` should show `0x40`) before changing anything on it. Then remove its onboard 0.1 Ω shunt (the large resistor marked R100) and leave its pads empty. Left in place it sits across the sense inputs and makes the current readings wrong. Use two irons or flooded solder rather than hot air, which can kill the INA226 next to it. The [build guide](docs/build-guide.md) has the steps and the wiring diagrams.
 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative isn't broken: battery − and radio − are joined at one solid point inside the case.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to the radio side of the shunt, so it reads the voltage the radio sees. Take it from the shunt pad with its own wire, not from the module's IN− pin: the VBUS pin draws about 16 µA, and through the 10 Ω filter resistor that makes a false 30–50 mA that drifts.
@@ -295,9 +295,14 @@ tools/
   monitor_link.py   serial code shared by the tools
   test_monitor_link.py  tests the tools against a simulated monitor
   screenshots/      renders the screens to PNG on the PC
-docs/               bill of materials, field-test checklist, README images
+docs/               build guide and wiring diagrams, bill of materials,
+                    field-test checklist, README images
 hardware/enclosure/ 3D-printed case: STLs and the script that generates them
 ```
+
+## How this was made
+
+Paul (MW0PDV) designed, built and tested the hardware. The design, the brief and the documents were worked out with Claude, Anthropic's AI assistant, in the Claude app. The firmware, the desktop app and the case generator were written by Claude Code, working from the brief in [CLAUDE.md](CLAUDE.md) and from bench results fed back during bring-up. That brief is kept in the repository as the design record: it's where the reasons behind the choices are written down. Commits written with Claude are marked with a co-author line.
 
 ## Licence
 

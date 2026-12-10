@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="36.0" font-size="20" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Shunt board: single-sided copper-clad, pads cut with a Dremel</text>
+<text x="30" y="58.0" font-size="13" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Top view, not to scale. Copper in orange; the white lines are the isolation cuts.</text>
+<rect x="194" y="114" width="672" height="362" rx="6" fill="#efe4cc" stroke="#a08a60" stroke-width="1.5"/>
+<rect x="200" y="120" width="660" height="50" rx="3" fill="#d9a066" stroke="#ffffff" stroke-width="6"/>
+<rect x="200" y="180" width="320" height="290" rx="3" fill="#d9a066" stroke="#ffffff" stroke-width="6"/>
+<rect x="540" y="180" width="320" height="290" rx="3" fill="#d9a066" stroke="#ffffff" stroke-width="6"/>
+<rect x="420" y="390" width="90" height="70" rx="3" fill="#d9a066" stroke="#ffffff" stroke-width="6"/>
+<rect x="550" y="390" width="90" height="70" rx="3" fill="#d9a066" stroke="#ffffff" stroke-width="6"/>
+<text x="530" y="151.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Ground strip (optional): battery − and radio − joined here, 10 A</text>
+<text x="218" y="210.0" font-size="15" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Pad A: battery side</text>
+<text x="842" y="210.0" font-size="15" text-anchor="end" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Pad B: radio side</text>
+<text x="465" y="430.0" font-size="14" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">S+</text>
+<text x="595" y="430.0" font-size="14" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">S−</text>
+<rect x="485" y="234" width="90" height="32" rx="2" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/>
+<text x="530" y="255.0" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 mΩ</text>
+<rect x="485" y="304" width="90" height="32" rx="2" fill="#2b2b2b" stroke="#111" stroke-width="1.5"/>
+<text x="530" y="325.0" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 mΩ</text>
+<rect x="481" y="372" width="18" height="34" rx="2" fill="#4e6e8e" stroke="#22384f" stroke-width="1.5"/>
+<rect x="561" y="372" width="18" height="34" rx="2" fill="#4e6e8e" stroke="#22384f" stroke-width="1.5"/>
+<text x="472" y="385.0" font-size="12" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
+<text x="588" y="385.0" font-size="12" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
+<text x="218" y="270.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Kelvin: the 10 Ω</text>
+<text x="218" y="285.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">resistors sit right</text>
+<text x="218" y="300.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">at the shunt ends</text>
+<polyline points="40,380 240,380" fill="none" stroke="#c62828" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="240" cy="380" r="8" fill="#777"/>
+<text x="40" y="368.0" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">from Powerpole in (+)</text>
+<polyline points="820,380 960,380" fill="none" stroke="#c62828" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="820" cy="380" r="8" fill="#777"/>
+<text x="960" y="368.0" font-size="13" text-anchor="end" fill="#c62828" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to Powerpole out (+)</text>
+<polyline points="40,145 240,145" fill="none" stroke="#1b1f24" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="240" cy="145" r="8" fill="#777"/>
+<text x="40" y="133.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">battery −</text>
+<polyline points="820,145 960,145" fill="none" stroke="#1b1f24" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="820" cy="145" r="8" fill="#777"/>
+<text x="960" y="133.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">radio −</text>
+<circle cx="620" cy="285" r="5" fill="#1565c0"/>
+<polyline points="620,285 960,285" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<text x="960" y="275.0" font-size="12" text-anchor="end" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to VBS (own wire)</text>
+<circle cx="465" cy="445" r="5" fill="#1565c0"/>
+<polyline points="465,445 465,520" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<text x="465" y="538.0" font-size="13" text-anchor="middle" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to IN+</text>
+<circle cx="595" cy="445" r="5" fill="#1565c0"/>
+<polyline points="595,445 595,520" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<text x="595" y="538.0" font-size="13" text-anchor="middle" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">to IN−</text>
+<circle cx="760" cy="145" r="5" fill="#1565c0"/>
+<polyline points="760,145 760,92" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="768" y="96.0" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">thin wire to INA226 GND, then ESP32 GND</text>
+<text x="30" y="572.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Shunt: 2 × Vishay WSL2512R0100FEA in parallel = 5 mΩ. Sense wires to the module about 30 mm (untwisted on the prototype; twist them if longer).</text>
+<text x="30" y="592.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">The 100 nF capacitor goes across IN+ and IN− at the INA226 module. Keep the cuts wide enough that solder can't bridge them.</text>
+</svg>

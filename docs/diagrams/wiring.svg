@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="36.0" font-size="22" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Inline battery monitor: wiring</text>
+<text x="30" y="58.0" font-size="13" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Red: 10 A path (2.5 mm²).  Black: main negative.  Blue: low-current signal wiring.</text>
+<rect x="30" y="95" width="100" height="150" rx="4" fill="#f6f7f9" stroke="#1b1f24" stroke-width="2"/>
+<text x="80" y="160.0" font-size="16" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">12 V</text>
+<text x="80" y="180.0" font-size="14" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">battery</text>
+<text x="40" y="125.0" font-size="18" text-anchor="start" fill="#c62828" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">+</text>
+<text x="40" y="225.0" font-size="18" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">−</text>
+<polyline points="130,120 230,120" fill="none" stroke="#c62828" stroke-width="2" stroke-linejoin="round"/>
+<rect x="160.0" y="113" width="40" height="14" rx="1" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<polyline points="160.0,120 200.0,120" fill="none" stroke="#c62828" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="180" y="146.0" font-size="12" text-anchor="middle" fill="#c62828" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">fuse</text>
+<polyline points="130,220 230,220" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
+<rect x="230" y="95" width="46" height="150" rx="4" fill="#fff3e0" stroke="#b26a00" stroke-width="2"/>
+<text x="253" y="270.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Powerpole</text>
+<text x="253" y="285.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">in</text>
+<polyline points="276,120 360,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="360" cy="120" r="4.5" fill="#c62828"/>
+<polyline points="360,120 360,90 410,90" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="360,120 360,150 410,150" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<rect x="410" y="81" width="100" height="18" rx="1" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<polyline points="510,90 560,90 560,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<rect x="410" y="141" width="100" height="18" rx="1" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<polyline points="510,150 560,150 560,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<text x="460" y="78.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 mΩ 2512</text>
+<text x="460" y="178.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 mΩ 2512</text>
+<text x="460" y="125.0" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">shunt 5 mΩ</text>
+<circle cx="560" cy="120" r="4.5" fill="#c62828"/>
+<text x="352" y="90.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">A</text>
+<text x="568" y="90.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">B</text>
+<polyline points="560,120 850,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<rect x="850" y="95" width="46" height="150" rx="4" fill="#fff3e0" stroke="#b26a00" stroke-width="2"/>
+<text x="873" y="270.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Powerpole</text>
+<text x="873" y="285.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">out</text>
+<polyline points="896,120 904,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="896,220 904,220" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
+<rect x="904" y="95" width="86" height="150" rx="4" fill="#f6f7f9" stroke="#1b1f24" stroke-width="2"/>
+<text x="947" y="165.0" font-size="16" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Radio</text>
+<text x="947" y="185.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">≤ 30 W</text>
+<polyline points="276,220 850,220" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="690" cy="220" r="6" fill="#1b1f24"/>
+<text x="700" y="208.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">ground point</text>
+<text x="700" y="242.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">one solid join;</text>
+<text x="700" y="257.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">copper lining bonds here</text>
+<rect x="219" y="60" width="68" height="22" rx="8" fill="#eceff1" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="253" y="76.0" font-size="12" text-anchor="middle" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">ferrite</text>
+<rect x="839" y="60" width="68" height="22" rx="8" fill="#eceff1" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="873" y="76.0" font-size="12" text-anchor="middle" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">ferrite</text>
+<rect x="330" y="345" width="270" height="185" rx="4" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<text x="450" y="495.0" font-size="15" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">INA226 module</text>
+<text x="450" y="515.0" font-size="12" text-anchor="middle" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">R100 removed, no VBS–IN− link</text>
+<polyline points="360,120 360,236" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,236 360,246.0" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,290.0 360,300" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<rect x="352" y="246.0" width="16" height="44" rx="1" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text x="346" y="272.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
+<polyline points="360,300 360,310 380,310 380,345" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="560,120 560,236" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="560,236 560,246.0" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="560,290.0 560,300" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<rect x="552" y="246.0" width="16" height="44" rx="1" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text x="546" y="272.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
+<polyline points="560,300 560,310 520,310 520,345" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="380" cy="310" r="3.5" fill="#1565c0"/>
+<circle cx="520" cy="310" r="3.5" fill="#1565c0"/>
+<polyline points="380,310 446.0,310" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="454.0,310 520,310" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="446.0,298 446.0,322" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="454.0,298 454.0,322" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<text x="450" y="300.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">100 nF</text>
+<text x="380" y="365.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">IN+</text>
+<circle cx="380" cy="345" r="3" fill="#1565c0"/>
+<text x="520" y="365.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">IN−</text>
+<circle cx="520" cy="345" r="3" fill="#1565c0"/>
+<polyline points="560,120 590,120" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="590" cy="120" r="4" fill="#1565c0"/>
+<polyline points="590,120 590,325 580,325 580,345" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<text x="598" y="270.0" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">VBS: own wire</text>
+<text x="598" y="285.0" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">from pad B</text>
+<text x="580" y="365.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">VBS</text>
+<circle cx="580" cy="345" r="3" fill="#1565c0"/>
+<rect x="770" y="360" width="200" height="370" rx="4" fill="#eef7ee" stroke="#2e7d32" stroke-width="2"/>
+<text x="870" y="755.0" font-size="15" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">ESP32 board (HW-656)</text>
+<text x="778" y="395.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">3V3</text>
+<circle cx="770" cy="390" r="3" fill="#2e7d32"/>
+<text x="778" y="425.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GND</text>
+<circle cx="770" cy="420" r="3" fill="#2e7d32"/>
+<text x="778" y="455.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GPIO21</text>
+<circle cx="770" cy="450" r="3" fill="#2e7d32"/>
+<text x="778" y="485.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GPIO22</text>
+<circle cx="770" cy="480" r="3" fill="#2e7d32"/>
+<text x="778" y="565.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">JST +</text>
+<circle cx="770" cy="560" r="3" fill="#2e7d32"/>
+<text x="778" y="625.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GPIO34</text>
+<circle cx="770" cy="620" r="3" fill="#2e7d32"/>
+<text x="778" y="685.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GND</text>
+<circle cx="770" cy="680" r="3" fill="#2e7d32"/>
+<text x="778" y="715.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">JST −</text>
+<circle cx="770" cy="710" r="3" fill="#2e7d32"/>
+<text x="592" y="395.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">VCC</text>
+<circle cx="600" cy="390" r="3" fill="#1565c0"/>
+<polyline points="600,390 770,390" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="592" y="425.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">GND</text>
+<circle cx="600" cy="420" r="3" fill="#1565c0"/>
+<polyline points="600,420 770,420" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="592" y="455.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">SDA</text>
+<circle cx="600" cy="450" r="3" fill="#1565c0"/>
+<polyline points="600,450 770,450" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="592" y="485.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">SCL</text>
+<circle cx="600" cy="480" r="3" fill="#1565c0"/>
+<polyline points="600,480 770,480" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="690,220 690,420" fill="none" stroke="#1565c0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="690" cy="420" r="4" fill="#1565c0"/>
+<text x="698" y="320.0" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">thin wire</text>
+<text x="698" y="335.0" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">0.25 mm²</text>
+<rect x="30" y="535" width="110" height="200" rx="4" fill="#f6f7f9" stroke="#1b1f24" stroke-width="2"/>
+<text x="85" y="625.0" font-size="15" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">3.7 V</text>
+<text x="85" y="643.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">LiPo cell</text>
+<text x="40" y="565.0" font-size="18" text-anchor="start" fill="#c62828" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">+</text>
+<text x="40" y="715.0" font-size="18" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">−</text>
+<polyline points="140,560 200,560" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="200,560 212,560" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="212" cy="560" r="3" fill="#1b1f24"/>
+<polyline points="212,560 256,546" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="258" cy="560" r="3" fill="#1b1f24"/>
+<polyline points="258,560 270,560" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<text x="235.0" y="584.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">on/off</text>
+<polyline points="270,560 770,560" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,710 770,710" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="600" cy="560" r="4.5" fill="#1b1f24"/>
+<polyline points="600,560 600,568.0" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="600,612.0 600,620" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<rect x="592" y="568.0" width="16" height="44" rx="1" fill="#ffffff" stroke="#1b1f24" stroke-width="2"/>
+<text x="586" y="594.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">100 kΩ</text>
+<circle cx="600" cy="620" r="4.5" fill="#1b1f24"/>
+<polyline points="600,620 600,628.0" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="600,672.0 600,680" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<rect x="592" y="628.0" width="16" height="44" rx="1" fill="#ffffff" stroke="#1b1f24" stroke-width="2"/>
+<text x="586" y="654.0" font-size="13" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">100 kΩ</text>
+<polyline points="600,620 770,620" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="680" cy="620" r="4.5" fill="#1b1f24"/>
+<polyline points="680,620 680,646.0" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="680,654.0 680,680" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="668,646.0 692,646.0" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="668,654.0 692,654.0" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
+<text x="696" y="654.0" font-size="12" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">100 nF</text>
+<polyline points="600,680 770,680" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="680" cy="680" r="4.5" fill="#1b1f24"/>
+<text x="300" y="550.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">switched + (board side of the switch)</text>
+<text x="30" y="785.0" font-size="12" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Not to scale. The 100 nF across IN+/IN− sits at the module, on the INA226 side of the 10 Ω resistors.</text>
+</svg>
