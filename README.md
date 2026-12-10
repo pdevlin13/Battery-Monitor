@@ -15,8 +15,6 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Status:** milestones 1–9, 11 (single-button controls) and 12 (battery profiles and desktop configuration) are written, build cleanly and pass the host unit tests. On the real board, the display, backlight, button, menu, settings, logging and the INA226 (on a replacement module, after the first failed: see [If the INA226 isn't found](#if-the-ina226-isnt-found)) all work, in the printed case. Current and voltage are calibrated (see [Calibration](#calibration)). Still to come: the monitor cell sense wiring and its calibration, the remaining acceptance checks and the field test (milestone 10).
-
 > **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts. Build and use it at your own risk.
 
 ## Features
