@@ -32,6 +32,8 @@ Fifth fit, measured with calipers from the inside face of the USB-end wall with 
 
 Sixth fit: the board's USB-end holes are further apart than the far-end pair, 28.4 mm between centres against 26.6 mm. The divider posts moved out to 28.4 mm (`NEAR_PITCH`); the far screw posts stay at 26.6 mm. Only `divider.stl` changed.
 
+About 3 pixels at the display's far end were hidden behind the bezel, so the lid window is 0.5 mm longer at the end away from the USB (`WIN_GROW_FAR`); the USB-end edge is unchanged. Only `lid.stl` changed.
+
 ## Check before printing the final case
 
 Positions marked `MEASURE` in `case.py` were taken from photos:
