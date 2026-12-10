@@ -4,6 +4,8 @@ ESP32 firmware for a small inline battery monitor. It sits between a 12 V batter
 
 Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
 
+**Accuracy:** calibrated against a multimeter, the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV. On the bench it read 0.0 mA with no load and 5.202 A against the meter's 5.20 A, and its voltage matched a Fluke 177. See [Calibration](#calibration) for the details.
+
 <p>
   <img src="docs/images/main_transmit.png" width="320" alt="Main screen while transmitting: 12.71 V, 7.84 A, 99.6 W, 3 h 19 m left, 88 %">
   <img src="docs/images/graph_ssb_10min.png" width="320" alt="Graph screen: 10 minutes of voltage and current during SSB operation">
