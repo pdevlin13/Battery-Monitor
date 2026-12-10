@@ -16,6 +16,7 @@ Controls controls(MENU_TIMEOUT_MS, EDIT_TIMEOUT_MS);
 uint8_t  rotation_ = SCREEN_ROTATION;
 bool     inverted_ = true;   // matches TFT_INVERSION_ON
 bool     pattern_  = false;
+int8_t   shiftX_ = 0, shiftY_ = 0;   // picture offset to suit the case window
 
 char     toast_[32]  = "";
 uint32_t toastUntil_ = 0;
@@ -28,6 +29,7 @@ void applyPanel() {
   tft.setRotation(rotation_);
   tft.invertDisplay(inverted_);
   if (pattern_) screens::drawTestPattern(tft);
+  else tft.fillScreen(TFT_BLACK);   // clear the strip a shifted frame doesn't cover
 }
 }  // namespace
 
@@ -64,7 +66,8 @@ void draw(const UiModel& m) {
     }
   }
   if (m.alarm != AlarmLevel::None)
-    widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn);
+    widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn,
+                          shiftX_, shiftY_);
   if (mode == Mode::Prompt) {
     uint32_t left = (controls.promptLeftMs(millis()) + 999) / 1000;
     widgets::resumePrompt(frame, promptSaved_.mAh, promptSaved_.elapsedS, left,
@@ -76,7 +79,7 @@ void draw(const UiModel& m) {
   } else if (toast_[0]) {
     widgets::toast(frame, toast_);
   }
-  frame.pushSprite(0, 0);
+  frame.pushSprite(shiftX_, shiftY_);
 }
 
 Action press(Press p, const Settings& live) {
@@ -158,5 +161,13 @@ void togglePattern() {
 
 uint8_t rotation() { return rotation_; }
 bool inverted() { return inverted_; }
+
+void setShift(int x, int y) {
+  shiftX_ = (int8_t)constrain(x, -DISPLAY_SHIFT_MAX, DISPLAY_SHIFT_MAX);
+  shiftY_ = (int8_t)constrain(y, -DISPLAY_SHIFT_MAX, DISPLAY_SHIFT_MAX);
+  if (!pattern_) tft.fillScreen(TFT_BLACK);
+}
+int shiftX() { return shiftX_; }
+int shiftY() { return shiftY_; }
 
 }  // namespace ui

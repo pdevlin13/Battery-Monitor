@@ -41,7 +41,10 @@ void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1
 
 // Alarm overlay for every screen: a banner over the top line (amber for
 // warning, red for critical) and, when critical and flashOn, a red border.
-void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn);
+// shiftX/shiftY: the picture's shift (ui::setShift). The border is drawn on
+// the panel's edge, not the picture's, so a shift doesn't push it off.
+void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
+                  int shiftX = 0, int shiftY = 0);
 
 // The two overlays: the reset confirm (centre) and a short message (lower
 // half, so the big V and A stay visible).

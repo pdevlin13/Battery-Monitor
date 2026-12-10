@@ -194,9 +194,12 @@ Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,
 Button:      press, double, hold (same as pressing it)
 Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)
 Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit
+Display:     shift (show), shift <x> [y] (move the picture to suit the case window)
 ```
 
 Type `help` for the list on the monitor itself.
+
+If the display sits slightly off-centre in the case window, `pattern` shows a 1-pixel white border on the panel's outermost pixels: any side you can't see is under the bezel. `shift <x> [y]` then moves the picture by that many pixels (positive is right or down, up to 12). The same amount is lost off the opposite edge, and the screens keep 2–4 pixels of margin there. The setting is saved straight away and isn't affected by `defaults`. The prototype uses `shift 3`.
 
 `config` and `set` are what the desktop tool uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 

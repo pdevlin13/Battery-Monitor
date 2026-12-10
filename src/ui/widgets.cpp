@@ -67,10 +67,15 @@ void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1
   }
 }
 
-void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn) {
+void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
+                  int shiftX, int shiftY) {
   const int W = s.width(), H = s.height();
-  if (critical && flashOn)
-    for (int i = 0; i < 3; i++) s.drawRect(i, i, W - 2 * i, H - 2 * i, col::BAD);
+  if (critical && flashOn) {
+    // The part of the picture that lands on the panel (the sprite is panel-sized).
+    int x0 = shiftX < 0 ? -shiftX : 0, y0 = shiftY < 0 ? -shiftY : 0;
+    int bw = W - abs(shiftX), bh = H - abs(shiftY);
+    for (int i = 0; i < 3; i++) s.drawRect(x0 + i, y0 + i, bw - 2 * i, bh - 2 * i, col::BAD);
+  }
 
   uint16_t bg = critical ? col::BAD : col::WARN;
   uint16_t fg = critical ? col::TEXT : col::BG;

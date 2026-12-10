@@ -77,4 +77,11 @@ void togglePattern();
 uint8_t rotation();
 bool inverted();
 
+// Moves the whole picture by (x, y) pixels so it sits centred in the case
+// window; the same amount is lost off the opposite edge. Clamped to
+// +/-DISPLAY_SHIFT_MAX. The test pattern is not shifted: it shows the panel.
+void setShift(int x, int y);
+int shiftX();
+int shiftY();
+
 }  // namespace ui
