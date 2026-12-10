@@ -25,4 +25,10 @@ void erase();
 bool loadSession(SessionRecord& out);
 bool saveSession(const SessionRecord& r);
 
+// Display picture shift (serial `shift`). Its own key, so it is kept apart
+// from the Settings record and adding it didn't reset the calibration.
+// Missing = 0, 0.
+void loadDisplayShift(int& x, int& y);
+bool saveDisplayShift(int x, int y);
+
 }  // namespace settings_nvs

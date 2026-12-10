@@ -25,8 +25,11 @@ constexpr uint8_t  BL_DIM_PCT      = 10;   // auto-dim level
 constexpr uint32_t BL_AUTODIM_MS   = 60000;
 
 // ---------------- Display ----------------
-// OPEN QUESTION: USB end left or right. 1 or 3 (landscape); 'rot' toggles.
+// Confirmed at bring-up: rotation 1, USB end on the right. 'rot' toggles.
 constexpr uint8_t  SCREEN_ROTATION = 1;
+// Serial `shift` moves the picture up to this many pixels to suit the case
+// window (about 7.5 px per mm); the screens keep a few pixels of margin.
+constexpr int      DISPLAY_SHIFT_MAX = 12;
 constexpr uint32_t MENU_TIMEOUT_MS = 10000;    // no press: menu closes, Main returns
 constexpr uint32_t EDIT_TIMEOUT_MS = 30000;    // the same while editing a value
 constexpr uint32_t TOAST_MS        = 1500;

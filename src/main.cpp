@@ -331,7 +331,8 @@ static void printHelp() {
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Button:      press, double, hold (same as pressing it)\n"
     "Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)\n"
-    "Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit");
+    "Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit\n"
+    "Display:     shift (show), shift <x> [y] (move the picture to suit the case window)");
 }
 
 // calA/calV scale the gain so the last 1 s average matches the meter.
@@ -451,6 +452,17 @@ static void handleCommand(String cmd) {
     ui::toggleRotation(); Serial.printf("rotation %u\n", ui::rotation());
   } else if (cmd == "pattern") {
     ui::togglePattern();
+  } else if (cmd == "shift" || cmd.startsWith("shift ")) {
+    if (cmd.length() > 6) {
+      int x = 0, y = 0;
+      if (sscanf(cmd.c_str() + 6, "%d %d", &x, &y) < 1) {
+        Serial.println("# usage: shift <x> [y]  (pixels, + = right/down)");
+        return;
+      }
+      ui::setShift(x, y);
+      settings_nvs::saveDisplayShift(ui::shiftX(), ui::shiftY());
+    }
+    Serial.printf("display shift x=%d y=%d (max %d)\n", ui::shiftX(), ui::shiftY(), DISPLAY_SHIFT_MAX);
   } else if (cmd == "dim") {
     settings.autoDim = !settings.autoDim;
     backlight::setAutoDim(settings.autoDim);
@@ -519,6 +531,11 @@ void setup() {
   analogSetPinAttenuation(PIN_CELL_SENSE, ADC_11db);
 
   ui::begin();
+  {
+    int sx, sy;
+    settings_nvs::loadDisplayShift(sx, sy);
+    ui::setShift(sx, sy);
+  }
   logger::begin();   // first boot formats the partition: a few seconds
 
   bool loaded = settings_nvs::load(settings);

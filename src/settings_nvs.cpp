@@ -79,4 +79,25 @@ bool saveSession(const SessionRecord& r) {
   return ok;
 }
 
+void loadDisplayShift(int& x, int& y) {
+  x = y = 0;
+  Preferences p;
+  if (!p.begin(NS, true)) return;
+  if (p.isKey("dshift")) {
+    int16_t v = p.getShort("dshift", 0);   // x in the low byte, y in the high
+    x = (int8_t)(v & 0xFF);
+    y = (int8_t)((v >> 8) & 0xFF);
+  }
+  p.end();
+}
+
+bool saveDisplayShift(int x, int y) {
+  Preferences p;
+  if (!p.begin(NS, false)) return false;
+  int16_t v = (int16_t)(((y & 0xFF) << 8) | (x & 0xFF));
+  bool ok = p.putShort("dshift", v) == sizeof v;
+  p.end();
+  return ok;
+}
+
 }  // namespace settings_nvs
