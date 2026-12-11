@@ -22,7 +22,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Monitor power | 3.7 V LiPo pouch cell (33 × 56 × 9 mm) into the board's onboard JST socket (1.25 mm pitch) | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Button | The board's BOOT button (GPIO0), pressed through a flexible tab printed in the case | Single-button UI (see Display and controls). The EN (reset) button is left uncovered: a power cycle restarts the monitor |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
-| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. Size to be optimised once the hardware is in hand |
+| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 95 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
 The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
@@ -203,7 +203,7 @@ The monitor is used on HF and 2 m (145 MHz). It isn't used on 70 cm here, but bu
 **Notes for 70 cm (433 MHz) builders**
 
 - Mix 43 is weak at 433 MHz: add a UHF-rated clip-on (mix 61 or similar) to each lead.
-- The 100 nF filter capacitor has little effect at UHF. Fit a 100 pF or 1 nF ceramic in parallel with it, and across the INA226 supply pins.
+- The 100 nF filter capacitor has little effect at UHF. The input filter is a low-pass filter, but a real capacitor has a little inductance of its own (about 1 nH, more with its pads and leads). Above its self-resonant frequency, somewhere around 10–30 MHz for 100 nF, it behaves as an inductor: at 433 MHz it is roughly 10–20 Ω, no longer the near-short the filter needs. Smaller values resonate higher (1 nF at about 150–250 MHz, 100 pF higher still), so fit a 100 pF or 1 nF ceramic in parallel with the 100 nF, and across the INA226 supply pins, right on the pins with the shortest possible connections. The capacitor also only filters RF that differs between IN+ and IN−; RF arriving on both together is left to the ferrites and the lining, which matter more as the frequency rises.
 - Keep openings in the copper lining under about 7 cm (a tenth of a wavelength) and overlap the joins well.
 - Keep the I²C wires short and twisted with ground; if the bus errors on transmit, add 100 Ω in series with SDA and SCL.
 - The 40 MHz clock's 11th harmonic is 440 MHz, the top edge of the UK 70 cm band: listen for it, and move the SPI clock if it matters.
@@ -282,9 +282,9 @@ Resolve these during bring-up; none blocks starting.
 - [x] Backlight polarity on GPIO32 (LEDK): high = on (active-high), confirmed on the board.
 - [x] Does the board's JST socket include a USB charger? Yes, confirmed from the product photo.
 - [x] JST socket size: 1.25 mm pitch (a 1.25 mm lead fits).
-- [ ] Is the JST socket's polarity (+/− on the silkscreen) correct against the cell's leads? Check with a meter before plugging in.
+- [x] JST socket polarity: checked with a meter against the cell's leads before plugging in; correct.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
-- [ ] Main battery chemistry to set as default (LiFePO4 assumed; capacity 2500 mAh).
-- [ ] Printed tab over BOOT: position, travel and stiffness, usable with gloves. EN (reset) sits close to BOOT on this board and was pressed by mistake at bring-up, restarting the monitor and starting a new session each time: keep the tab clearly apart from EN, and recess or shield EN so a gloved finger can't reach it.
-- [ ] Final PETG enclosure size: optimise around the assembled hardware (board, INA226, shunt, cell, switch, button, lead exits). Measured stack with trimmed pins resting on the cell: 19 mm; with the 1 mm divider, 0.5 mm pin gap, 1 mm swelling space, 1 mm foam and about 1 mm for lining and display clearance, about 23.5 mm inside. The PLA test fit showed the board stands about 4 mm higher on its trimmed header pins and their plastic spacer, and the cell bay was given 1 mm more height. A second test fit lowered the lid 6 mm so the window bezel sits flush on the display, so the case is now 95 × 37 × 22.5 mm inside (see `hardware/enclosure/`).
+- [x] Default main battery: LiFePO4 4S, 2500 mAh.
+- [x] Printed tab over BOOT: position, travel and stiffness settled over the test fits. EN (reset) sits close to BOOT and was pressed by mistake early in bring-up, restarting the monitor; the final lid keeps the tab clear of it.
+- [x] Enclosure size: settled over six test fits at 95 × 37 × 22.5 mm inside (99 × 41 × 26.5 mm outside). The fit log is in `hardware/enclosure/README.md`.
 - [x] Screen orientation: rotation 1, USB end on the right, reads the right way up. Display colours correct with no inversion.
