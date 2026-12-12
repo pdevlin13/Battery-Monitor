@@ -334,4 +334,4 @@ Paul (MW0PDV) designed, built and tested the hardware. The design, the brief and
 
 Copyright (C) 2026 Paul Devlin, MW0PDV.
 
-GNU General Public License v3.0: see [LICENSE](LICENSE). Use it, change it, build your own, sell what you build: but if you share a modified version, or a device running one, you must share its source under the same licence so improvements stay open to everyone.
+GNU General Public License v3.0: see [LICENSE](LICENSE). Use it, change it, build your own: but if you share a modified version, or a device running one, you must share its source under the same licence so improvements stay open to everyone.
