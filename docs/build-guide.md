@@ -12,6 +12,7 @@ How the prototype was built, in the order it goes together. This is a guide for 
 - **LiPo pouch cells catch fire when pierced or shorted.** The ESP32 board's header pins point straight at the cell, so trim them, cover the stubs with Kapton and fit the printed divider. Leave the cell room to swell, and never clamp it tight.
 - **Copper lining is a conductor next to your wiring.** Every bit of it must be covered with Kapton before anything goes into the case.
 - **Polarity.** There's no reverse-polarity protection. Assemble the Powerpoles to the usual convention (red +) and check the board's JST socket against the cell's leads with a meter before plugging in.
+- **The shunt warms up under continuous high current.** At 10 A the 5 mΩ shunt dissipates about 0.5 W, 0.25 W in each resistor, and the wiring and Powerpole contacts add a little more. Each resistor is rated 1 W at up to 70 °C and can run up to 170 °C, so this is well within its limits. From the datasheet's derating, expect each resistor to run roughly 15–25 °C above the air in the case on the copper-clad board, which puts it around 40–60 °C on a warm day in a closed case. **These figures are estimates from the datasheet and haven't been measured on the prototype.** Normal SOTA use, with short transmit bursts, runs much cooler. Keep the shunt board clear of the case walls (PETG softens from about 75 °C), and if you run near 10 A continuously, check the temperature with a thermocouple or by touch on your own build first.
 - Build and use it at your own risk.
 
 ## Tools
