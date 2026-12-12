@@ -40,7 +40,10 @@ jobs:
         run: pio test -e native
 
       - name: PC tool tests
-        run: python tools/test_monitor_link.py
+        # The tests open the desktop app's window, so give them a virtual screen.
+        run: |
+          sudo apt-get install -y -q xvfb
+          xvfb-run -a python tools/test_monitor_link.py
 
       - uses: actions/upload-artifact@v4
         with:
