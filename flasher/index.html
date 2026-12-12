@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline battery monitor: web flasher</title>
+<meta name="description" content="Flash the inline battery monitor's ESP32 firmware from your browser, with no tools to install.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1b1f24; --muted: #5f6b7a; --line: #dde2e8;
+    --accent: #c62828; --accent-ink: #ffffff; --go: #2e7d32; --warn-bg: #fff4e5; --warn-line: #f0b35a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171b; --card: #1d2228; --ink: #e8ebef; --muted: #9aa5b1; --line: #2e353d;
+      --accent: #ef5350; --accent-ink: #ffffff; --go: #66bb6a; --warn-bg: #2b2213; --warn-line: #8a6420;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .version { color: var(--muted); margin: 0 0 24px; }
+  .version code { font-size: 0.95em; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 1.3em; }
+  li { margin-bottom: 4px; }
+  a { color: inherit; text-underline-offset: 2px; }
+  .cards { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin: 24px 0; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px; display: flex; flex-direction: column;
+  }
+  .card p { color: var(--muted); flex: 1; }
+  .card.update { border-top: 4px solid var(--go); }
+  .card.first { border-top: 4px solid var(--accent); }
+  button.install {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 11px 18px;
+    cursor: pointer; width: 100%; color: var(--accent-ink);
+  }
+  .update button.install { background: var(--go); }
+  .first button.install { background: var(--accent); }
+  button.install:hover { filter: brightness(1.08); }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
+    padding: 12px 14px; margin: 0 0 16px;
+  }
+  .unsupported { display: block; color: var(--accent); font-weight: 600; }
+  section { margin-top: 28px; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Inline battery monitor: web flasher</h1>
+  <p class="version">Firmware <code>__VERSION__</code>, for the diymore HW-656 ESP32 board</p>
+
+  <p>Flash the monitor's firmware straight from this page over USB. There's nothing to install. Close the monitor's desktop app and any serial monitor first, so the USB port is free, then plug in the monitor's ESP32 board and choose one of these:</p>
+
+  <div class="cards">
+    <div class="card update">
+      <h2>Update</h2>
+      <p>For a monitor that's already running this firmware. Your battery settings, calibration and session logs are kept.</p>
+      <esp-web-install-button manifest="manifest-update.json">
+        <button slot="activate" class="install">Update firmware</button>
+        <span slot="unsupported" class="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="unsupported">Flashing needs this page to be opened over https.</span>
+      </esp-web-install-button>
+    </div>
+    <div class="card first">
+      <h2>First install</h2>
+      <p>For a new board, or to start again from scratch. This clears the battery settings and calibration, so you'll need to calibrate afterwards.</p>
+      <esp-web-install-button manifest="manifest-factory.json">
+        <button slot="activate" class="install">Install firmware</button>
+        <span slot="unsupported" class="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="unsupported">Flashing needs this page to be opened over https.</span>
+      </esp-web-install-button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>Before updating:</strong> save a copy of your settings with the desktop app (Settings tab, <em>Save to file</em>) and note your calibration (type <code>cal</code> in its Console tab). An update keeps them, but a copy costs nothing.
+  </div>
+
+  <section>
+    <h2>What you need</h2>
+    <ul>
+      <li><strong>Chrome or Edge</strong> on Windows, Mac or Linux. Phones, tablets, Safari and Firefox can't flash from a web page.</li>
+      <li>A <strong>USB data cable</strong>. Some cables only charge; if the board doesn't show up, try another.</li>
+      <li>On Windows, the board's <strong>CH340 USB driver</strong>, if the board doesn't appear in the list of ports. It's free from <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">WCH, the chip's maker</a>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How it goes</h2>
+    <ol>
+      <li>Click a button, then pick the board's port (usually "USB-SERIAL CH340") and click <em>Connect</em>.</li>
+      <li>Confirm the install. Flashing takes about a minute; leave the cable alone until it says it's done.</li>
+      <li>The monitor restarts on its own. After a first install it takes a few seconds to prepare its log storage.</li>
+    </ol>
+    <p>If it won't connect, hold the board's <strong>BOOT</strong> button while you click <em>Connect</em>, and let go once flashing starts.</p>
+  </section>
+
+  <section>
+    <h2>After a first install</h2>
+    <p>Calibrate the monitor against a meter and set up your batteries with the desktop app. The steps are in the <a href="https://github.com/pdevlin13/Battery-Monitor#calibration">README</a> and in the <a href="https://github.com/pdevlin13/Battery-Monitor/blob/main/docs/build-guide.md">build guide</a>.</p>
+  </section>
+
+  <footer>
+    Inline battery monitor by Paul Devlin, MW0PDV. Source, build guide and case files on <a href="https://github.com/pdevlin13/Battery-Monitor">GitHub</a>. Licensed GPL-3.0. Flashing by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.
+  </footer>
+</main>
+</body>
+</html>

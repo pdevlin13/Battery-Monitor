@@ -1,0 +1,40 @@
+# When a release is published on GitHub, builds the firmware from that
+# release's tag and attaches to the release:
+#   battery-monitor-<tag>-factory.bin   first install (clears settings)
+#   battery-monitor-<tag>-update.bin    update (keeps settings and calibration)
+#   base.stl, lid.stl, divider.stl      the case
+# The Flasher workflow then puts the new firmware on the web flasher page.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install platformio "esptool>=4.7,<5"
+
+      - name: Build firmware
+        run: pio run -e esp32dev
+
+      - name: Make the firmware files
+        run: python tools/firmware_images.py --out dist --name "battery-monitor-${{ github.event.release.tag_name }}"
+
+      - name: Attach firmware and case files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp hardware/enclosure/*.stl dist/
+          gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

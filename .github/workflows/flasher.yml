@@ -1,0 +1,60 @@
+# Publishes the web flasher (flasher/) on GitHub Pages with the firmware from
+# the latest release. Runs after the Release workflow, when the page itself
+# changes, or by hand. GitHub Pages needs the repository to be public (on a
+# free account), so this skips itself while the repository is private.
+name: Flasher
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["flasher/**", ".github/workflows/flasher.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Put the latest release's firmware into the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName) || {
+            echo "::error::No release yet. Publish a release first; the Release workflow attaches the firmware."
+            exit 1
+          }
+          mkdir -p site/firmware
+          cp flasher/* site/
+          gh release download "$tag" --dir site/firmware --pattern '*-factory.bin' --pattern '*-update.bin'
+          mv site/firmware/*-factory.bin site/firmware/factory.bin
+          mv site/firmware/*-update.bin site/firmware/update.bin
+          sed -i "s/__VERSION__/$tag/g" site/*.json site/index.html
+          ls -l site site/firmware
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

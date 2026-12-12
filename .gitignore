@@ -6,3 +6,6 @@
 docs/screens/
 __pycache__/
 logs/
+
+# firmware files made by tools/firmware_images.py
+dist/

@@ -1,0 +1,49 @@
+# Checks every pull request and every change to main: the firmware builds,
+# the web flasher's two firmware files can be made from it, and the host
+# tests pass.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install tools
+        run: pip install platformio "esptool>=4.7,<5" pyserial matplotlib
+
+      - name: Build firmware
+        run: pio run -e esp32dev
+
+      - name: Make the flasher's firmware files
+        run: python tools/firmware_images.py --out dist --name battery-monitor-test
+
+      - name: Host unit tests
+        run: pio test -e native
+
+      - name: PC tool tests
+        run: python tools/test_monitor_link.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/*.bin
+          retention-days: 14

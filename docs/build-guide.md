@@ -43,7 +43,7 @@ The case was refined over six test fits on the prototype. If your board differs,
 
 ## 2. Prepare the ESP32 board
 
-1. **Flash and test it first**, while it's easy to get at. Build and upload the firmware (see [Building](../README.md#building) in the README), then run `pattern` on the desktop app's Console tab (or any serial terminal at 115200 baud): you should see a white frame on all four edges. Check the BOOT button changes screens.
+1. **Flash and test it first**, while it's easy to get at. Use the [web flasher](https://pdevlin13.github.io/Battery-Monitor/) (First install), or build and upload the firmware yourself (see [Building](../README.md#building) in the README). Then run `pattern` on the desktop app's Console tab (or any serial terminal at 115200 baud): you should see a white frame on all four edges. Check the BOOT button changes screens.
 2. **Trim the header pins** to about 1–2 mm with flush cutters. Only five are used: GPIO21, GPIO22, GPIO34, 3V3 and GND. Wires are soldered straight to those stubs.
 3. **Cover all the stubs with Kapton** once the wires are on.
 4. **Check the JST socket's polarity** against the cell's leads with a meter before you plug the cell in. The silkscreen marking may not match your cell's lead.
