@@ -4,7 +4,7 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 **Desktop app:** setup and calibration are done from a PC with `tools/monitor_gui.py`, one window with live readings, battery settings, step-by-step calibration, log download and graphs, plus a serial console. You'll need it at the end of the build (section 9), and its Console tab is handy for the checks along the way. [Desktop app](../README.md#desktop-app) in the README says how to run it; it needs Python 3 with `pyserial` and `matplotlib`.
 
-> **Draft.** Notes marked **[check]** are inferred rather than taken from the prototype, and need confirming or correcting before release. Photos of each stage are still to add.
+> **Draft.** Photos of each stage are still to add.
 
 ## Safety first
 
@@ -105,9 +105,11 @@ The copper lining screens the electronics from your own transmitter's RF.
 4. **Keep the copper off the BOOT tab** and its hinge. Foil on a flexing tab cracks and stiffens it.
 5. **Line the inside of the lid** around the window.
 6. **Bond the lining to ground at one point.** Solder a short wire to a small tab of copper tape before you stick it down (soldering onto foil already on PETG can melt the plastic), then stick the tab so it overlaps the lining. The wire goes to the ground point in section 5.
-7. **Bond the lid's lining too. [check]** The lid's lining doesn't touch the base's once both are covered in Kapton, so it needs its own short flexible wire to the ground point, with enough slack to open the lid.
+7. **Bond the lid's lining too.** The lid's lining doesn't touch the base's once both are covered in Kapton, so give it its own short flexible wire to the ground point, with enough slack to open the lid.
 8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip.
 9. **Cover every bit of copper with Kapton.** Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
+
+> **On the prototype** the lining hasn't been bonded to ground yet (it was forgotten before the case was closed). Even so, a 5 W 2 m handheld transmitting FM on 145.375 MHz, held directly on top of the case, didn't move the readings at all. Bond it anyway: that's what makes the lining a proper screen rather than a floating piece of metal, and the 30 W HF checks are still to come.
 
 ## 8. Assemble
 
