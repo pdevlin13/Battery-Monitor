@@ -6,25 +6,26 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 
 ## Parts
 
-| Item | Specification / example part | Qty | Est. £ each | Notes |
-| --- | --- | --- | --- | --- |
-| Microcontroller + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C) with 1.9" 170×320 ST7789 IPS display | 1 | 16.98 | DevKit V1 pinout. Charges a Li-ion cell on its JST socket from USB |
-| Current/voltage monitor | INA226 breakout module (I²C, 36 V bus rating) | 1 | 5.69 | Remove the module's onboard 0.1 Ω (R100) shunt and wire IN+/IN− to the external shunt |
-| Current shunt | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 (CPC RE10136) | 2 | 0.27 | Fitted in parallel = 5 mΩ, 2 W. 50 mV at 10 A; INA226 full scale about 16 A |
-| Sense filter | 2 × 10 Ω resistors (matched pair) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
-| Cell sense divider | 2 × 100 kΩ resistors, 1 % | 1 set | 0.10 | From the cell's + (switched side, so it draws nothing when off) to GND, midpoint to GPIO34, so the ESP32 can read the cell voltage |
-| Monitor power cell | 3.7 V LiPo pouch cell with protection, about 33 × 56 × 9 mm | 1 | – | Builder's own; not costed. Powers the monitor independently of the radio battery. Trim the board's header pins and fit a printed divider so no pin can reach the pouch |
-| JST lead | 2-pin JST lead, 1.25 mm pitch, to match the board's battery socket | 1 | 1.00 | Only if the cell's lead doesn't fit. Check polarity with a meter before plugging in |
-| Monitor on/off switch | Miniature toggle switch, 1 A | 1 | 1.50 | In the cell's positive lead. Switches the monitor only, never the radio path |
-| Main current connectors | Anderson Powerpole 30 A housing + contact | 4 | 1.00 | One red/black pair in (battery), one pair out (radio) |
-| Main current wiring | 2.5 mm² (14 AWG) silicone wire, red + black | 2 m | 2.00 | Wire straight to the shunt pads; don't run 10 A along stripboard tracks |
-| RF suppression | Clip-on ferrite, mix 43 or similar | 2 | 3.00 | One on each lead pair where it leaves the case. Good on 2 m and upper HF; add mix 31 for 80–40 m or a UHF-rated mix (e.g. 61) for 70 cm if needed (see CLAUDE.md, VHF and UHF use) |
-| Enclosure | 3D-printed PETG case with printed strain relief for the leads and a flexible tab over the board's BOOT button (the only control) | 1 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
-| Enclosure lining | Copper foil tape with conductive adhesive (conducts on both sides), about 25 mm wide | 1 roll | 4.00 | RF screening. Overlap the strips; bond to common ground at one point. See the [build guide](build-guide.md) |
-| Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
-| Circuit board | Small piece of single-sided copper-clad board for the shunt and filter resistors (as built), or a custom PCB | 1 | 4.00 | Cut the copper into pads with a Dremel or knife; the large pads carry 10 A and spread the shunt's heat. Keep the shunt path short |
-| Sundries | 2 × M2 self-tapping screws, 6 mm or shorter (board); 2 × M2.5 self-tapping screws (lid); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; heatshrink | 1 | 4.00 | |
-| Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | Protects the screen in a rucksack |
+| Item | Specification / example part | Qty | Est. £ each | Line £ | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Microcontroller + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C) with 1.9" 170×320 ST7789 IPS display | 1 | 16.98 | 16.98 | DevKit V1 pinout. Charges a Li-ion cell on its JST socket from USB |
+| Current/voltage monitor | INA226 breakout module (I²C, 36 V bus rating) | 1 | 5.69 | 5.69 | Remove the module's onboard 0.1 Ω (R100) shunt and wire IN+/IN− to the external shunt |
+| Current shunt | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 (CPC RE10136) | 2 | 0.27 | 0.54 | Fitted in parallel = 5 mΩ, 2 W. 50 mV at 10 A; INA226 full scale about 16 A |
+| Sense filter | 2 × 10 Ω resistors (matched pair) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
+| Cell sense divider | 2 × 100 kΩ resistors, 1 % | 1 set | 0.10 | 0.10 | From the cell's + (switched side, so it draws nothing when off) to GND, midpoint to GPIO34, so the ESP32 can read the cell voltage |
+| Monitor power cell | 3.7 V LiPo pouch cell with protection, about 33 × 56 × 9 mm | 1 | – | – | Builder's own; not costed. Powers the monitor independently of the radio battery. Trim the board's header pins and fit a printed divider so no pin can reach the pouch |
+| JST lead | 2-pin JST lead, 1.25 mm pitch, to match the board's battery socket | 1 | 1.00 | 1.00 | Only if the cell's lead doesn't fit. Check polarity with a meter before plugging in |
+| Monitor on/off switch | Miniature toggle switch, 1 A | 1 | 1.50 | 1.50 | In the cell's positive lead. Switches the monitor only, never the radio path |
+| Main current connectors | Anderson Powerpole 30 A housing + contact | 4 | 1.00 | 4.00 | One red/black pair in (battery), one pair out (radio) |
+| Main current wiring | 2.5 mm² (14 AWG) silicone wire, red + black | 2 m | 2.00 | 4.00 | Wire straight to the shunt pads; don't run 10 A along stripboard tracks |
+| RF suppression | Clip-on ferrite, mix 43 or similar | 2 | 3.00 | 6.00 | One on each lead pair where it leaves the case. Good on 2 m and upper HF; add mix 31 for 80–40 m or a UHF-rated mix (e.g. 61) for 70 cm if needed (see CLAUDE.md, VHF and UHF use) |
+| Enclosure | 3D-printed PETG case with printed strain relief for the leads and a flexible tab over the board's BOOT button (the only control) | 1 | 2.00 | 2.00 | Filament cost. Not PLA: it softens in a hot car or summer sun |
+| Enclosure lining | Copper foil tape with conductive adhesive (conducts on both sides), about 25 mm wide | 1 roll | 4.00 | 4.00 | RF screening. Overlap the strips; bond to common ground at one point. See the [build guide](build-guide.md) |
+| Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
+| Circuit board | Small piece of single-sided copper-clad board for the shunt and filter resistors (as built), or a custom PCB | 1 | 4.00 | 4.00 | Cut the copper into pads with a Dremel or knife; the large pads carry 10 A and spread the shunt's heat. Keep the shunt path short |
+| Sundries | 2 × M2 self-tapping screws, 6 mm or shorter (board); 2 × M2.5 self-tapping screws (lid); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; heatshrink | 1 | 4.00 | 4.00 | |
+| **Total** | Core parts, as listed above | | | **58.81** | Excluding the optional display window below |
+| Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | 2.00 | Protects the screen in a rucksack |
 
 Core parts: about £59. With the optional display window: about £61.
 
