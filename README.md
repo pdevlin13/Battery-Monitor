@@ -73,6 +73,18 @@ In the prototype the two shunt resistors and the two 10 Ω filter resistors sit 
 
 [CLAUDE.md](CLAUDE.md) is the full design brief: requirements, measurement maths, alarm logic, the acceptance tests and the open questions for bring-up.
 
+## Getting the code
+
+You'll need [VS Code](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/install/ide?install=vscode) extension. Then use one of these:
+
+1. **The latest release (recommended):** open [Releases](https://github.com/pdevlin13/Battery-Monitor/releases), download the **Source code (zip)** for the newest version and unzip it. A release is a version that has been tested on the hardware; the STLs for the case are attached to it too.
+2. **The newest code:** on the repository's front page, click the green **Code** button, then **Download ZIP**, and unzip it. This has the latest changes, which may not have been tested on the hardware yet.
+3. **Clone it with Git:** click **Code** and copy the URL, then in VS Code press Ctrl+Shift+P, choose **Git: Clone** and paste it. This needs [Git](https://git-scm.com/) installed, but later updates are then a single **Pull** (Ctrl+Shift+P, **Git: Pull**).
+
+In VS Code, use **File → Open Folder** and choose the unzipped or cloned folder (the one with `platformio.ini` in it). PlatformIO recognises the project and downloads the ESP32 tools and libraries it needs the first time you build, which takes a few minutes.
+
+On a phone or tablet, GitHub can hide the **Code** button; switch the browser to its desktop site to see it.
+
 ## Building
 
 You need [PlatformIO](https://platformio.org/), either in VS Code or the command line.
