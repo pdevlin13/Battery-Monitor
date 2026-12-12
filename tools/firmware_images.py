@@ -51,9 +51,30 @@ def main():
         cmd += [offset, str(path)]
     subprocess.run(cmd, check=True)
     shutil.copyfile(parts["0x10000"], update)
+    check(factory, update)
 
     for f in (factory, update):
         print(f"{f}  {f.stat().st_size:,} bytes")
+
+
+def check(factory, update):
+    """Stops with an error if either file isn't laid out as the flasher expects."""
+    img, app = factory.read_bytes(), update.read_bytes()
+    problems = []
+    if img[0x1000] != 0xE9:
+        problems.append("no bootloader image at 0x1000")
+    if img[0x8000:0x8002] != b"\xaa\x50":
+        problems.append("no partition table at 0x8000")
+    if app[0] != 0xE9:
+        problems.append("update file isn't an ESP32 app image")
+    if img[0x10000:0x10000 + len(app)] != app:
+        problems.append("the factory image's firmware differs from the update file")
+    if problems:
+        sys.exit("Firmware files are wrong: " + "; ".join(problems))
+    # esptool checks the app image's checksum and hash
+    subprocess.run([sys.executable, "-m", "esptool", "--chip", "esp32", "image_info", str(update)],
+                   check=True, stdout=subprocess.DEVNULL)
+    print("Checked: bootloader, partition table and firmware are where the flasher expects them")
 
 
 if __name__ == "__main__":
