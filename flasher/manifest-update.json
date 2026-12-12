@@ -1,0 +1,12 @@
+{
+  "name": "Inline battery monitor (update)",
+  "version": "__VERSION__",
+  "new_install_prompt_erase": false,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "firmware/update.bin", "offset": 65536 }]
+    }
+  ]
+}

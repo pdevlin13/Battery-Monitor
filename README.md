@@ -73,6 +73,15 @@ In the prototype the two shunt resistors and the two 10 Ω filter resistors sit 
 
 [CLAUDE.md](CLAUDE.md) is the full design brief: requirements, measurement maths, alarm logic, the acceptance tests and the open questions for bring-up.
 
+## Flashing from your browser
+
+The quickest way to put the firmware on the board is the **[web flasher](https://pdevlin13.github.io/Battery-Monitor/)**: plug the board in by USB, open the page in Chrome or Edge on a computer, and click a button. There's nothing to install. It has two buttons:
+
+- **Update** keeps your battery settings, calibration and logs.
+- **First install** is for a new board, or to start again; it clears the settings and calibration.
+
+The flasher always has the firmware from the latest [release](https://github.com/pdevlin13/Battery-Monitor/releases). Each release also has the same two firmware files attached, for flashing with `esptool` (the factory file at 0x0, the update file at 0x10000). To change the firmware yourself, get the code and build it as below.
+
 ## Getting the code
 
 You'll need [VS Code](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/install/ide?install=vscode) extension. Then use one of these:
@@ -309,6 +318,9 @@ tools/
   monitor_link.py   serial code shared by the tools
   test_monitor_link.py  tests the tools against a simulated monitor
   screenshots/      renders the screens to PNG on the PC
+  firmware_images.py  makes the flasher's two firmware files after a build
+flasher/            the web flasher page, published on GitHub Pages
+.github/workflows/  build check, release files and the flasher page
 docs/               build guide and wiring diagrams, bill of materials,
                     field-test checklist, README images
 hardware/enclosure/ 3D-printed case: STLs and the script that generates them
