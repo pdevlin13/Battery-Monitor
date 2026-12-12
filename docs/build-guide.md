@@ -65,7 +65,7 @@ The two shunt resistors and the two 10 Ω filter resistors sit on a small piece 
 
 1. **Cut the copper into pads** with a Dremel or a knife: a large pad A (battery side) and pad B (radio side), with a narrow gap between them, and a small island in each for the sense connections, S+ and S−. Crude is fine, but keep every cut wide enough that solder can't bridge it. A strip along one edge can be the ground point, where battery − and radio − join (optional: a soldered splice works too).
 2. **Solder the two 10 mΩ resistors** (Vishay WSL2512R0100FEA) side by side across the gap between pads A and B. In parallel they make 5 mΩ.
-3. **Solder the 10 Ω filter resistors** from pad A to S+ and from pad B to S−, right at the ends of the shunt resistors, not where the heavy wires land. The copper the 10 A flows through has a little resistance of its own, and taking the sense right at the shunt's ends keeps it out of the reading. This is called a Kelvin, or four-wire, connection. Use a matched pair (pick two that read the same on a meter) and mount them side by side, so they stay at the same temperature.
+3. **Solder the 10 Ω filter resistors** from pad A to S+ and from pad B to S−, right at the ends of the shunt resistors, not where the heavy wires land. The copper the 10 A flows through has a little resistance of its own, and taking the sense right at the shunt's ends keeps it out of the reading. This is called a Kelvin, or four-wire, connection. On the prototype these are ordinary 0.25 W through-hole resistors, laid flat with their leads soldered to the pads; SMD parts work just as well. Use a matched pair (pick two that read the same on a meter) and mount them side by side, so they stay at the same temperature.
 4. **Land the heavy wires** (2.5 mm²) at the far ends of pads A and B, away from the sense connections.
 5. **Take the sense wires** from S+ to the module's IN+ and from S− to IN−. On the prototype they're about 30 mm long and untwisted; twist them if your run is longer.
 6. **Fit the 100 nF ceramic** (X7R or C0G) across IN+ and IN− at the module, on the module side of the 10 Ω resistors. Not electrolytic or tantalum: the voltage across it reverses when the battery is charging.
@@ -83,7 +83,7 @@ Follow the wiring diagram.
 4. **Signal wires:** INA226 VCC to the board's 3V3, SDA to GPIO21, SCL to GPIO22.
 5. **Leads through the case:** the battery and radio leads leave through the notches in the long walls; the lid's tongues drop into the notches and clamp them. Clip a ferrite (mix 43) onto each lead where it leaves the case.
 
-**[check]** Where the shunt board and INA226 sit in the case (the space beyond the board's far end, by the lead notches), and how they're held.
+**Where it all goes:** the INA226 module and the shunt board sit stacked in the space beyond the ESP32 board's far end, by the lead notches, with the shunt board on top. It's a snug fit. Don't run wires over the top of the shunt board: it carries the 10 A and gets warm under load (see Safety first).
 
 > **Ground loops:** if the radio is also connected to earthed equipment (a mains PSU, or a PC over a CAT lead), plugging the monitor's USB into a PC makes a ground loop through the thin ground wire. Unplug USB while the radio is in use.
 
@@ -91,7 +91,7 @@ Follow the wiring diagram.
 
 1. **Switch:** a miniature toggle in the far end wall (6.2 mm hole), in the cell's **positive** lead between the cell and the board's JST plug. It switches the monitor only, never the radio path. The cell only charges from USB when the switch is on.
 2. **Cell sense divider:** two 100 kΩ 1 % resistors in series from the JST socket's + pin (the board side of the switch) to GND, with the midpoint to GPIO34, and a 100 nF ceramic from GPIO34 to GND. Use the board's GND pin next to GPIO34, not the main ground point. Taking the + from the board side of the switch means the divider draws nothing when the monitor is off.
-3. **[check]** Where the divider resistors are mounted (for example on the trimmed pin stubs, under the Kapton).
+3. **Where the divider goes:** on the prototype, one 100 kΩ resistor is soldered to the switch's board-side terminal, with a wire from its other end to GPIO34. The other sits on the inside of the ESP32 board's header pins, from GPIO34 to GND, under the Kapton.
 
 ## 7. Line the case
 

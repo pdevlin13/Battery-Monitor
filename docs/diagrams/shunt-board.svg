@@ -21,6 +21,8 @@
 <rect x="561" y="372" width="18" height="34" rx="2" fill="#4e6e8e" stroke="#22384f" stroke-width="1.5"/>
 <text x="472" y="385.0" font-size="12" text-anchor="end" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
 <text x="588" y="385.0" font-size="12" text-anchor="start" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">10 Ω</text>
+<text x="472" y="400.0" font-size="11" text-anchor="end" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">0.25 W</text>
+<text x="588" y="400.0" font-size="11" text-anchor="start" fill="#5f6b7a" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">0.25 W</text>
 <text x="218" y="270.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Sense taken right at</text>
 <text x="218" y="285.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">the shunt ends</text>
 <text x="218" y="300.0" font-size="12" text-anchor="start" fill="#4a3418" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">(Kelvin connection)</text>
