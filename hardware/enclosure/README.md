@@ -7,16 +7,30 @@
 | `base.stl` | Tray, 99 × 41 × 24.5 mm outside, 95 × 37 × 22.5 mm inside | Open side up |
 | `lid.stl` | Top with display window and BOOT tab | Face down |
 | `divider.stl` | 1 mm plate between the board and the LiPo cell | Flat |
+| `test-usb-end-base.stl`, `test-usb-end-lid.stl` | The first 14 mm of the base and lid, for checking the lid hooks | As the full parts |
 
 Print the working case in PETG (4 perimeters on the lid, so the tab hinge is strong). PLA is fine for a fit test, but it softens at about 55–60 °C, which a car or summer sun can reach.
 
 ## Features
 
-- **Base:** USB-C opening at one end, open to the top edge (the lid closes it); lead notch in each long wall, opposite each other over the shunt (one lead in, one out); 6.2 mm switch hole in the far end wall; thin shelves above the cell bay that carry the divider, with a cross rib closing the bay; two screw posts (M2 self-tapper) for the board's far-end mounting holes; an end stop behind the board; two bosses for M2.5 self-tapping screws.
-- **Lid:** chamfered display window; notch in the USB-end edge for the plug body; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
+- **Base:** USB-C opening at one end, open to the top edge (the lid closes it); lead notch in each long wall, opposite each other over the shunt (one lead in, one out); 6.2 mm switch hole in the far end wall; thin shelves above the cell bay that carry the divider, with a cross rib closing the bay; two screw posts (M2 self-tapper) for the board's far-end mounting holes; an end stop behind the board; two posts (M2 self-tapper) for the shunt board's wing holes; two slots through the USB-end wall, either side of the USB opening, for the lid hooks; two bosses for M2.5 self-tapping screws.
+- **Lid:** chamfered display window; notch in the USB-end edge for the plug body; two hooks at the USB end that catch in the base's slots; BOOT-button flex tab, flush with the top and thinned to 1.2 mm from below, with a nub that presses the button; tongues that drop into the lead notches and clamp the cables; locating lip; two countersunk screw holes.
+- **Shunt board stack:** the shunt board (`hardware/shunt-board/`) sits on two posts 12.9 mm tall, at 85.8 mm from the USB-end wall and 26.2 mm apart, so its top is 14.5 mm above the floor, level with the bottom of the lead notches: the heavy leads run straight in onto their pads. The INA226 module hangs 5 mm below it on the nylon spacers, its underside 6.3 mm above the floor.
 - **Divider:** 1 mm plate with two standoffs for the board's USB-end mounting holes, and a 3 × 3 mm wire pass centred on each end for routing the cell lead. The end shelf and the cross rib have matching gaps.
 
 The vertical stack, from the floor: foam 1 mm, cell 9 mm, swelling gap 2 mm, divider 1 mm, board standoff 6.5 mm (the board rests on its trimmed header pins and their plastic spacer, measured on the PLA test fit), PCB 1.6 mm, display and parts 6.4 mm, clearance 1 mm. Outside height with the lid: 26.5 mm.
+
+## Fitting the lid
+
+The lid hooks in at the USB end and is screwed at the far end.
+
+1. Hold the lid about 1.5 mm towards the far end and lower its USB end onto the base, so the hooks drop in just inside the USB-end wall. The far end stays a little raised.
+2. Slide the lid towards the USB end: the barbs go into the two slots.
+3. Lower the far end and fit the two M2.5 screws.
+
+To open it, take out the screws, lift the far end slightly and slide the lid 1.5 mm towards the far end. Nothing flexes, so the hooks don't wear.
+
+When lining the case, stop the copper 1–2 mm short of the two hook slots, as for the other openings, and wrap the Kapton over the edges.
 
 ## Check against your own board
 
@@ -27,6 +41,8 @@ The positions marked `MEASURE` in `case.py` were measured on the prototype's boa
 - BOOT button: the tab's nub should click the button without being pressed hard
 - The board's JST socket against the divider standoff near the USB end
 - Switch hole (6.2 mm, for an M6 mini toggle) and the lead notches (76 mm from the USB end)
+- Lid hooks (print the two test pieces first): the barbs should go into the slots with the lid slid towards the USB end, and the USB end shouldn't lift once the lid is down
+- The switch against the shunt board stack: the switch hole is 6 mm above the floor, and the INA226 module reaches to 1.8 mm from the end wall with its underside 6.3 mm up, so a switch body much over 2 mm deep inside the wall will hit it. Measure the switch (body and lugs) before printing the full base
 
 ## Regenerating
 
@@ -37,7 +53,7 @@ pip install manifold3d trimesh numpy
 python case.py
 ```
 
-It writes the three STLs to the current folder and prints each part's size and whether the mesh is watertight.
+It writes the three STLs and the two test pieces to the current folder and prints each part's size and whether the mesh is watertight.
 
 
 ### 3D viewer
@@ -61,3 +77,8 @@ Fifth fit, measured with calipers from the inside face of the USB-end wall with 
 Sixth fit: the board's USB-end holes are further apart than the far-end pair, 28.4 mm between centres against 26.6 mm. The divider posts moved out to 28.4 mm (`NEAR_PITCH`); the far screw posts stay at 26.6 mm. Only `divider.stl` changed.
 
 About 3 pixels at the display's far end were hidden behind the bezel, so the lid window is 0.5 mm longer at the end away from the USB (`WIN_GROW_FAR`); the USB-end edge is unchanged. Only `lid.stl` changed.
+
+Seventh revision (13 Dec 2026, not yet printed):
+
+- **Lid hooks at the USB end (#24).** The lid was only screwed at the far end, so the USB end lifted and the prototype's lid had to be glued. Two tongues now hang from the lid just inside the USB-end wall, either side of the USB opening (centred 6.5 mm in from each side wall, 6 mm wide), each with a 0.9 mm barb that goes into a slot through the wall, under 2 mm of wall at the top (`HOOK_*`). The tongues stop above the ESP32 board's top, so the lid can be slid over its edge while fitting. Two short test pieces, `test-usb-end-base.stl` and `test-usb-end-lid.stl`, check the hooks before the whole case is reprinted.
+- **Shunt board posts.** Two M2 self-tapper posts for the shunt board's wing holes (`SHB_*`), with the same flared foot and 1.6 mm pilot as the board posts. The board's position comes from `make_shunt_board.py`: centred across the case, far edge 1.8 mm short of the end wall. Its height is chosen, not yet measured: top level with the notch floor (14.5 mm). Change `SHB_TOP` after the first fit if the leads want it lower.

@@ -103,7 +103,7 @@ The copper lining screens the electronics from your own transmitter's RF.
 
 1. **Clean** the inside of the base and lid with isopropyl alcohol so the tape sticks to PETG.
 2. **Line the walls and floor** of the base with overlapping strips (3–5 mm overlap). Press each overlap down hard with a fingernail or the back of a spoon.
-3. **Stop the copper 1–2 mm short of every opening:** the display window, the USB opening, the lead notches and the switch hole. That leaves room for the Kapton to wrap over the cut edge.
+3. **Stop the copper 1–2 mm short of every opening:** the display window, the USB opening, the lid-hook slots beside it, the lead notches and the switch hole. That leaves room for the Kapton to wrap over the cut edge.
 4. **Keep the copper off the BOOT tab** and its hinge. Foil on a flexing tab cracks and stiffens it.
 5. **Line the inside of the lid** around the window.
 6. **Bond the lining to ground at one point.** Solder a short wire to a small tab of copper tape before you stick it down (soldering onto foil already on PETG can melt the plastic), then stick the tab so it overlaps the lining. The wire goes to the ground point in section 5.

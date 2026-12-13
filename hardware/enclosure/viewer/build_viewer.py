@@ -1,5 +1,5 @@
-"""Builds the 3D case viewer: the printed parts plus a model of the ESP32
-board in place, in one self-contained HTML page (three.js from a CDN).
+"""Builds the 3D case viewer: the printed parts plus models of the ESP32
+board and the shunt board stack in place, in one self-contained HTML page (three.js from a CDN).
 
     python hardware/enclosure/viewer/build_viewer.py
 
@@ -39,13 +39,36 @@ act = box(wx - 21.4, wy - 11.4, g('IN_H') - 0.1, wx + 21.4, wy + 11.4, g('IN_H')
 uy = y0 + W / 2
 usb = box(x0 - 1.3, uy - 4.5, z0 + T, x0 + 6.2, uy + 4.5, z0 + T + 3.2)
 
+# ---- shunt board stack (display view only): shunt board on top, INA226 below ----
+from manifold3d import CrossSection, Manifold
+SX0, SY0, SW, SL = g('SHB_X0'), g('SHB_Y0'), g('SHB_W'), g('SHB_L')
+CH = 6.0                                 # far corners chamfered, as in make_shunt_board.py
+outline = [(0, 0), (SL - CH, 0), (SL, CH), (SL, SW - CH), (SL - CH, SW), (0, SW)]   # x along, y across
+shunt = Manifold.extrude(CrossSection([outline]), g('SHB_T')).translate([SX0, SY0, g('SHB_BOT')])
+for hx, hy in g('SHB_HOLES'):
+    shunt -= cyl(SX0 + hy, SY0 + hx, g('SHB_BOT') - 1, g('SHB_TOP') + 1, 2.4)
+# the two shunt resistors and the 10 ohm pair, roughly where make_shunt_board.py puts them
+parts = box(SX0 + 5.6, SY0 + 13.0, g('SHB_TOP'), SX0 + 13.4, SY0 + 19.0, g('SHB_TOP') + 0.6)
+for rx in (14.6, 17.4):
+    parts += Manifold.cylinder(6.3, 1.25, 1.25, 24).rotate([0, 90, 0]).translate([SX0 + 9.0, SY0 + rx, g('SHB_TOP') + 1.25])
+shunt += parts
+MW, ML = 20.5, 19.4
+mt = g('SHB_BOT') - g('SHB_SPACER')
+ina = box(SX0 + SL - ML, SY0 + (SW - MW) / 2, mt - 1.6, SX0 + SL, SY0 + (SW + MW) / 2, mt)
+hole_x = SX0 + SL - 3.0
+for y in (SY0 + SW / 2 - 7.35, SY0 + SW / 2 + 7.35):
+    ina -= cyl(hole_x, y, mt - 2, mt + 1, 3.0)
+    ina += cyl(hole_x, y, mt, g('SHB_BOT'), 5.0) - cyl(hole_x, y, mt - 1, g('SHB_BOT') + 1, 3.2)   # nylon spacers
+ina += box(SX0 + SL - ML / 2 - 1.5, SY0 + SW / 2 - 1.5, mt, SX0 + SL - ML / 2 + 1.5, SY0 + SW / 2 + 1.5, mt + 1.0)  # the INA226 chip
+print('shunt stack ∩ base:', round((shunt ^ ns['base']).volume() + (ina ^ ns['base']).volume(), 3), 'mm3,  ∩ lid:', round((shunt ^ ns['lid']).volume(), 3))
+
 def tm(m):
     m = m.to_mesh(); t = trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))
     t.apply_translation([2, 2, 2]); return t
 
 out = {}
 meshes = {k: ns[k] for k in ['base', 'lid', 'divider']}
-meshes.update(pcb=pcb, disp=disp, act=act, usb=usb)
+meshes.update(pcb=pcb, disp=disp, act=act, usb=usb, shunt=shunt, ina=ina)
 for name, m in meshes.items():
     t = tm(m); out[name] = base64.b64encode(t.export(file_type='stl')).decode()
 

@@ -87,7 +87,7 @@ The module underneath is 5 mm away and gets a little of that heat. The INA226 it
 
 ## Fixing it in the case
 
-Two 2.4 mm holes in the wings, H3 and H4, take M2 self-tapping screws into posts rising from the base beside the module, or cable ties. The case doesn't have those posts yet: add them to `hardware/enclosure/case.py` once the board's height in the case is settled with the first test fit.
+Two 2.4 mm holes in the wings, H3 and H4, take M2 self-tapping screws into two posts rising from the base beside the module (`SHB_*` in `hardware/enclosure/case.py`). The posts put the board's top 14.5 mm above the case floor, level with the bottom of the lead notches, and the module's underside 6.3 mm up. That height is a first choice, to be confirmed at the first test fit. Cable ties through the holes also work.
 
 A tab on the far edge doesn't fit any more. The board grew to 24 mm long to fit the − strip along its near edge, which leaves only about 1.8 mm to the end wall.
 
