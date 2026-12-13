@@ -23,8 +23,10 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 22.5    # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
-                                        # underside (the window bezel) sits flush on the display
+IN_L, IN_W, IN_H = 110.0, 37.0, 22.5   # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
+                                        # underside (the window bezel) sits flush on the display.
+                                        # Seventh revision: 15 mm longer (was 95) so the power switch has its own
+                                        # bay beyond the shunt board stack
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
@@ -86,7 +88,7 @@ CLAMP_GAP = 4.2                         # opening left for each wire pair
 # the INA226 module (M3 nylon, 5 mm spacers), across the case beyond the ESP32
 # board. Two posts take M2 self-tappers through the board's wing holes.
 SHB_W, SHB_L = 32.0, 24.0               # across x along the case
-SHB_X0 = IN_L - 1.8 - SHB_L             # near edge (69.2): far edge 1.8 mm short of the end wall
+SHB_X0 = 69.2                           # near edge, 0.4 mm past the end stop; wire pads line up with the lead notches
 SHB_Y0 = (IN_W - SHB_W) / 2             # centred across the case
 SHB_HOLES = ((2.9, 16.6), (SHB_W - 2.9, 16.6))   # M2 holes, from make_shunt_board.py FIX_XY (board x across, y along)
 SHB_TOP = NOTCH_BOT                     # board top level with the notch floor, so the heavy leads run straight onto their pads
@@ -94,8 +96,11 @@ SHB_T = 1.6
 SHB_BOT = SHB_TOP - SHB_T               # 12.9: top of the posts
 SHB_SPACER = 5.0                        # M3 nylon spacers between the shunt board and the module
 SHB_POST_D = 4.5                        # keeps 0.6 mm clear of the INA226 module beside it
-# Power switch: hole in the far end wall
+# Power switch: hole in the far end wall. CESFONJER mini toggle (M6): body 12.8 x 6.8 x 9 mm
+# deep, lugs 4 mm more, so it ends about 13 mm inside the wall, clear of the INA226 module
 SW_D, SW_Y, SW_Z = 6.2, IN_W / 2, 6.0
+SW_BODY = (12.8, 6.8, 9.0)              # across, high, deep (for the viewer and the clearance check)
+SW_LUGS = 4.0
 # Lid screws: M2.5 self-tappers into corner bosses at the far end
 BOSS_D, PILOT_D, SCREW_CLR = 6.0, 2.2, 2.8
 BOSS_XY = [(IN_L - 2.8, 2.8), (IN_L - 2.8, IN_W - 2.8)]   # overlap the walls slightly

@@ -60,6 +60,12 @@ for y in (SY0 + SW / 2 - 7.35, SY0 + SW / 2 + 7.35):
     ina -= cyl(hole_x, y, mt - 2, mt + 1, 3.0)
     ina += cyl(hole_x, y, mt, g('SHB_BOT'), 5.0) - cyl(hole_x, y, mt - 1, g('SHB_BOT') + 1, 3.2)   # nylon spacers
 ina += box(SX0 + SL - ML / 2 - 1.5, SY0 + SW / 2 - 1.5, mt, SX0 + SL - ML / 2 + 1.5, SY0 + SW / 2 + 1.5, mt + 1.0)  # the INA226 chip
+# the power switch (CESFONJER mini toggle), body against the inside of the far end wall
+bw, bh, bd = g('SW_BODY'); IL, sy, sz = g('IN_L'), g('SW_Y'), g('SW_Z')
+sw = box(IL - bd, sy - bw / 2, sz - bh / 2, IL, sy + bw / 2, sz + bh / 2)
+for dy in (-4.7, 0, 4.7):
+    sw += box(IL - bd - g('SW_LUGS'), sy + dy - 1, sz - 0.25, IL - bd, sy + dy + 1, sz + 0.25)
+print('switch to module gap:', round(SX0 + SL - (IL - bd - g('SW_LUGS')), 2) * -1, 'mm,  switch ∩ base:', round((sw ^ ns['base']).volume(), 3))
 print('shunt stack ∩ base:', round((shunt ^ ns['base']).volume() + (ina ^ ns['base']).volume(), 3), 'mm3,  ∩ lid:', round((shunt ^ ns['lid']).volume(), 3))
 
 def tm(m):
@@ -68,7 +74,7 @@ def tm(m):
 
 out = {}
 meshes = {k: ns[k] for k in ['base', 'lid', 'divider']}
-meshes.update(pcb=pcb, disp=disp, act=act, usb=usb, shunt=shunt, ina=ina)
+meshes.update(pcb=pcb, disp=disp, act=act, usb=usb, shunt=shunt, ina=ina, sw=sw)
 for name, m in meshes.items():
     t = tm(m); out[name] = base64.b64encode(t.export(file_type='stl')).decode()
 

@@ -4,7 +4,7 @@
 
 | File | Part | Print |
 | --- | --- | --- |
-| `base.stl` | Tray, 99 × 41 × 24.5 mm outside, 95 × 37 × 22.5 mm inside | Open side up |
+| `base.stl` | Tray, 114 × 41 × 24.5 mm outside, 110 × 37 × 22.5 mm inside | Open side up |
 | `lid.stl` | Top with display window and BOOT tab | Face down |
 | `divider.stl` | 1 mm plate between the board and the LiPo cell | Flat |
 | `test-usb-end-base.stl`, `test-usb-end-lid.stl` | The first 14 mm of the base and lid, for checking the lid hooks | As the full parts |
@@ -42,7 +42,7 @@ The positions marked `MEASURE` in `case.py` were measured on the prototype's boa
 - The board's JST socket against the divider standoff near the USB end
 - Switch hole (6.2 mm, for an M6 mini toggle) and the lead notches (76 mm from the USB end)
 - Lid hooks (print the two test pieces first): the barbs should go into the slots with the lid slid towards the USB end, and the USB end shouldn't lift once the lid is down
-- The switch against the shunt board stack: the switch hole is 6 mm above the floor, and the INA226 module reaches to 1.8 mm from the end wall with its underside 6.3 mm up, so a switch body much over 2 mm deep inside the wall will hit it. Measure the switch (body and lugs) before printing the full base
+- The switch against the shunt board stack: with the switch body against the inside of the far end wall (outer nut only), its lugs end about 3.8 mm short of the INA226 module. An inner nut and washer take about 2 mm of that, so leave the inner nut off if the wires are tight. The switch's wires can run under the module (6.3 mm of space)
 
 ## Regenerating
 
@@ -81,4 +81,5 @@ About 3 pixels at the display's far end were hidden behind the bezel, so the lid
 Seventh revision (13 Dec 2026, not yet printed):
 
 - **Lid hooks at the USB end (#24).** The lid was only screwed at the far end, so the USB end lifted and the prototype's lid had to be glued. Two tongues now hang from the lid just inside the USB-end wall, either side of the USB opening (centred 6.5 mm in from each side wall, 6 mm wide), each with a 0.9 mm barb that goes into a slot through the wall, under 2 mm of wall at the top (`HOOK_*`). The tongues stop above the ESP32 board's top, so the lid can be slid over its edge while fitting. Two short test pieces, `test-usb-end-base.stl` and `test-usb-end-lid.stl`, check the hooks before the whole case is reprinted.
-- **Shunt board posts.** Two M2 self-tapper posts for the shunt board's wing holes (`SHB_*`), with the same flared foot and 1.6 mm pilot as the board posts. The board's position comes from `make_shunt_board.py`: centred across the case, far edge 1.8 mm short of the end wall. Its height is chosen, not yet measured: top level with the notch floor (14.5 mm). Change `SHB_TOP` after the first fit if the leads want it lower.
+- **Shunt board posts.** Two M2 self-tapper posts for the shunt board's wing holes (`SHB_*`), with the same flared foot and 1.6 mm pilot as the board posts. The board is centred across the case with its near edge at 69.2 mm, 0.4 mm past the end stop, so its wire pads line up with the lead notches. Its height is chosen, not yet measured: top level with the notch floor (14.5 mm). Change `SHB_TOP` after the first fit if the leads want it lower.
+- **15 mm longer: 110 × 37 × 22.5 mm inside, 114 × 41 × 26.5 mm outside.** The INA226 module hangs under the shunt board 6.3–7.9 mm above the floor and would have reached to 1.8 mm from the far end wall, right where the power switch is (hole 6 mm up). The switch used, a CESFONJER M6 mini toggle, has a 12.8 × 6.8 mm body 9 mm deep plus 4 mm lugs, and was already tight on the first prototype. The far end wall moved out 15 mm, so the switch has its own bay beyond the stack. Everything measured from the USB end stays where it was; the lid-screw bosses and the switch hole move with the end wall.
