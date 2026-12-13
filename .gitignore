@@ -14,3 +14,4 @@ dist/
 *.kicad_prl
 *-backups/
 fp-info-cache
+hardware/enclosure/viewer/viewer.html
