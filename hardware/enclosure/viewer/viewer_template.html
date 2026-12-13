@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battery monitor case</title>
+<meta name="claude:search" content="A 3D viewer for a small 3D-printed electronics enclosure made of three parts: base, lid and divider. Drag to rotate, pinch to zoom, and switch between the assembled case, an exploded view and each part on its own. Works with touch on a tablet, like a simple STL preview app.">
+<style>
+/* VOICE: workshop bench, calm and technical
+   IDEA: a part on a dark printer bed under a lamp
+   PICTURE: the live 3D model, filling most of the first screen
+   COLOUR and TYPE: slate ground, PETG orange, Space Grotesk + Inter
+   LAYOUT: title, viewer, part buttons, dimensions */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1217);--ink:light-dark(#14171c,#e9ecf1);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#d9dde4,#262c36);--acc:#e8742a;--stage:#171b22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:600 clamp(26px,4vw,38px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@600&display=swap">
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.sub{color:var(--mut);margin:0 0 16px}
+.stage{position:relative;height:min(68vh,640px);min-height:360px;border-radius:14px;overflow:hidden;background:var(--stage);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#9aa3b2;font-size:15px}
+.hint{position:absolute;left:12px;bottom:10px;color:#9aa3b2;font-size:13px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.bar button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar .sp{flex:1}
+#info{color:var(--mut);font-size:15px;margin:0}
+#info b{color:var(--ink);font-weight:500}
+</style>
+<div class="wrap">
+  <h1>Battery monitor case</h1>
+  <p class="sub">First-draft PETG enclosure: base, lid and 1&nbsp;mm cell divider. Drag to rotate, pinch to zoom, two fingers to pan.</p>
+  <div class="stage" id="stage"><div id="load">Loading the 3D viewer…</div><div class="hint">Drag · pinch · two-finger pan</div></div>
+  <div class="bar" id="bar">
+    <button data-v="asm" aria-pressed="true">Assembled</button>
+    <button data-v="exp" aria-pressed="false">Exploded</button>
+    <button data-v="base" aria-pressed="false">Base</button>
+    <button data-v="lid" aria-pressed="false">Lid</button>
+    <button data-v="divider" aria-pressed="false">Divider</button>
+    <button data-v="board" aria-pressed="false">Board</button>
+    <span class="sp"></span>
+    <button id="reset" aria-pressed="false">Reset view</button>
+  </div>
+  <p id="info"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const STL = __STL_JSON__;
+const INFO = {
+  asm: '<b>Outside 99 × 41 × 26.5 mm</b> · inside 95 × 37 × 22.5 mm · lid shown see-through, ESP32 board in place',
+  exp: 'Lid lifted, board and divider raised out of the base so every feature is visible',
+  base: '<b>Base 99 × 41 × 24.5 mm</b> · USB-C opening open at the top, cell bay with divider shelves, a lead notch in each long wall, switch hole, board posts, M2.5 screw bosses',
+  lid: '<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub, lead clamp tongues, locating lip',
+  divider: '<b>Divider 58 × 36.6 × 1 mm</b> · two board standoffs at the USB end, 3 × 3 mm wire pass at each end',
+  board: '<b>ESP32 board 63.7 × 31.5 mm</b> (reference only, not printed) · far end 66 mm from the USB-end wall, 2 mm holes at 4 mm (28.4 mm apart) and 62.2 mm (26.6 mm apart) · display outline approximate'
+};
+const stage = document.getElementById('stage'), info = document.getElementById('info');
+const load = document.getElementById('load');
+function parse(b64) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const dv = new DataView(buf.buffer), n = dv.getUint32(80, true);
+  const pos = new Float32Array(n * 9), nor = new Float32Array(n * 9);
+  for (let i = 0; i < n; i++) {
+    const o = 84 + i * 50;
+    const nx = dv.getFloat32(o, true), ny = dv.getFloat32(o + 4, true), nz = dv.getFloat32(o + 8, true);
+    for (let v = 0; v < 3; v++) {
+      const k = i * 9 + v * 3, p = o + 12 + v * 12;
+      pos[k] = dv.getFloat32(p, true); pos[k + 1] = dv.getFloat32(p + 4, true); pos[k + 2] = dv.getFloat32(p + 8, true);
+      nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return g;
+}
+if (!window.THREE) { load.textContent = 'The 3D library did not load. Check the connection and reload.'; }
+else {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x171b22);
+  const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+  scene.add(new THREE.HemisphereLight(0xdfe6f0, 0x2a2f38, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(80, 160, 120); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-120, 60, -80); scene.add(fill);
+  const grid = new THREE.GridHelper(200, 20, 0x39404c, 0x262c36); grid.position.set(49.5, 0, -20.5); scene.add(grid);
+  const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
+  const mats = {
+    base: new THREE.MeshStandardMaterial({ color: 0x8fa3bf, roughness: 0.55, metalness: 0.05 }),
+    lid: new THREE.MeshStandardMaterial({ color: 0xe8742a, roughness: 0.5, metalness: 0.05, transparent: true, opacity: 1 }),
+    divider: new THREE.MeshStandardMaterial({ color: 0x6cc28f, roughness: 0.55 }),
+    pcb: new THREE.MeshStandardMaterial({ color: 0x1d3f7a, roughness: 0.6 }),
+    disp: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.35, metalness: 0.2 }),
+    act: new THREE.MeshStandardMaterial({ color: 0x0b2a3a, roughness: 0.15, metalness: 0.3, emissive: 0x06202c }),
+    usb: new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.8 })
+  };
+  const BOARD = ['pcb', 'disp', 'act', 'usb'];
+  const parts = {};
+  for (const k of ['base', 'lid', 'divider', ...BOARD]) {
+    parts[k] = new THREE.Mesh(parse(STL[k]), mats[k]);
+    world.add(parts[k]);
+  }
+  load.remove();
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+  ctl.enableDamping = true; ctl.dampingFactor = 0.12;
+  ctl.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  const centre = new THREE.Vector3(49.5, 12, -20.5);
+  function home() { cam.position.set(49.5 + 95, 13 + 110, -20.5 + 150); ctl.target.copy(centre); ctl.update(); }
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(size); ro.observe(stage);
+  function view(v) {
+    for (const b of document.querySelectorAll('#bar button[data-v]')) b.setAttribute('aria-pressed', b.dataset.v === v);
+    info.innerHTML = INFO[v];
+    const show = { base: true, lid: true, divider: true, board: true };
+    if (['base', 'lid', 'divider', 'board'].includes(v)) for (const k in show) show[k] = k === v;
+    for (const k of BOARD) show[k] = show.board;
+    for (const k in parts) { parts[k].visible = show[k]; parts[k].position.set(0, 0, 0); }
+    mats.lid.opacity = v === 'asm' ? 0.45 : 1; mats.lid.depthWrite = v !== 'asm';
+    if (v === 'exp') { parts.lid.position.z = 44; parts.divider.position.z = 14; for (const k of BOARD) parts[k].position.z = 28; }
+  }
+  document.getElementById('bar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'reset') home(); else view(b.dataset.v);
+  });
+  home(); size(); view('asm');
+  (function loop() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+}
+}
+</script>
+</body>
+</html>

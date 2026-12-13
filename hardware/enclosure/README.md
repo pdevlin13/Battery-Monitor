@@ -39,6 +39,11 @@ python case.py
 
 It writes the three STLs to the current folder and prints each part's size and whether the mesh is watertight.
 
+
+### 3D viewer
+
+`viewer/build_viewer.py` builds `viewer/viewer.html`, a self-contained 3D view of the case with a model of the ESP32 board in place (assembled, exploded and each part on its own). It runs `case.py` in a temporary folder, so the STLs here are left alone. The page isn't kept in git because it embeds the STLs; rebuild it after changing `case.py`.
+
 ## Development history
 
 PLA test fit (8 Dec 2026): the cell height and divider were right; the board stood about 4 mm higher than the first draft allowed, so the inside height and the board posts went up by 4 mm, and the cell bay was given 1 mm more height (5 mm taller in all).
