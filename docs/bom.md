@@ -11,7 +11,7 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Microcontroller + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C) with 1.9" 170×320 ST7789 IPS display | 1 | 16.98 | 16.98 | DevKit V1 pinout. Charges a Li-ion cell on its JST socket from USB |
 | Current/voltage monitor | INA226 breakout module (I²C, 36 V bus rating) | 1 | 5.69 | 5.69 | Remove the module's onboard 0.1 Ω (R100) shunt and wire IN+/IN− to the external shunt |
 | Current shunt | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 (CPC RE10136) | 2 | 0.27 | 0.54 | Fitted in parallel = 5 mΩ, 2 W. 50 mV at 10 A; INA226 full scale about 16 A |
-| Sense filter | 2 × 10 Ω resistors (matched pair) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
+| Sense filter | 2 × 10 Ω 0.25 W resistors (matched pair; through-hole as built, or SMD) + 100 nF ceramic, X7R or C0G (100 nF–1 µF fine) | 1 set | 1.00 | 1.00 | 10 Ω in series with each of IN+/IN−, capacitor across them close to the INA226 |
 | Cell sense divider | 2 × 100 kΩ resistors, 1 % | 1 set | 0.10 | 0.10 | From the cell's + (switched side, so it draws nothing when off) to GND, midpoint to GPIO34, so the ESP32 can read the cell voltage |
 | Monitor power cell | 3.7 V LiPo pouch cell with protection, about 33 × 56 × 9 mm | 1 | – | – | Builder's own; not costed. Powers the monitor independently of the radio battery. Trim the board's header pins and fit a printed divider so no pin can reach the pouch |
 | JST lead | 2-pin JST lead, 1.25 mm pitch, to match the board's battery socket | 1 | 1.00 | 1.00 | Only if the cell's lead doesn't fit. Check polarity with a meter before plugging in |

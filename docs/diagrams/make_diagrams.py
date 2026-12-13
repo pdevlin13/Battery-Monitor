@@ -300,6 +300,8 @@ def shunt_board():
         g.rect(x - 9, 372, 18, 34, "#4e6e8e", "#22384f", 1.5, 2)
     g.text(X + 272, 385, "10 Ω", 12, "end")
     g.text(X + 388, 385, "10 Ω", 12)
+    g.text(X + 272, 400, "0.25 W", 11, "end", col=NOTE)
+    g.text(X + 388, 400, "0.25 W", 11, col=NOTE)
     g.text(X + 18, 270, "Sense taken right at", 12, col="#4a3418")
     g.text(X + 18, 285, "the shunt ends", 12, col="#4a3418")
     g.text(X + 18, 300, "(Kelvin connection)", 12, col="#4a3418")
