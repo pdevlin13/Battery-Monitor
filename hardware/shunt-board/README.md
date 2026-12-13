@@ -27,7 +27,7 @@ Seen from above with the USB end towards you:
 - **Low-current connections:** everything else (sense, VBS, the ground wires) is thin track or a small pad.
 - **Shunt:** RS1 and RS2 (WSL2512R0100FEA) sit side by side across the gap between the two + pours. The pours reach only the outer end of each shunt pad, so the 10 A goes in and out there. There's no copper under the shunt bodies on the top layer.
 - **Kelvin sense:** R1 and R2 take the sense from the inner ends of the upper shunt's pads, away from where the load current enters. They're laid flat side by side so they stay at the same temperature, on 7.62 mm (0.3") lead spacing. Their top leads go to the IN− and IN+ link holes, which sit directly above the module's IN− and IN+ holes.
-- **C1** (0805, 100 nF, X7R or C0G, optional) bridges IN− and IN+ just beyond the link holes, on the module side of the 10 Ω resistors. Fit it here or across the module's pins, as before, not both.
+- **C1 (optional, usually left empty):** a pair of surface-mount pads for an 0805 capacitor, between the IN− and IN+ link holes at the far edge, with no holes of their own. The 100 nF filter capacitor normally goes on the INA226 module across IN+ and IN−, as in the build guide, and then C1 stays empty. The pads are there for anyone who'd rather fit it on this board. It's then on the module side of the 10 Ω resistors, just as it is on the module. Fit it in one place, not both. The module is the better place: the INA226 datasheet wants the capacitor as close to the input pins as possible. At C1, the two IN link wires (about 8 mm each, through the spacers) sit between the capacitor and the chip, and form a small loop that can pick up RF after the filter. That doesn't matter at HF, but it starts to on 2 m and more so on 70 cm. With the capacitor on the module, the link wires come before the filter, so whatever they pick up is filtered too.
 - **VBS:** a small pad on the radio-side + pour, for VBS's own wire.
 - **Ground pads:** ESP (the thin ground wire to the INA226's GND and on to the ESP32) and LINING (the copper lining's bond wire), both on the − strip. ESP is the one nearer RAD−, so VBS is measured against the radio's own negative.
 - **Ground fill:** the rest of both layers is ground, for screening. It carries no load current.
@@ -63,7 +63,7 @@ These settings suit JLCPCB and similar makers:
 | --- | --- |
 | RS1, RS2 | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 |
 | R1, R2 | 10 Ω 0.25 W through-hole metal film (6.3 mm body), matched pair, laid flat on 7.62 mm (0.3") lead spacing |
-| C1 | 100 nF 0805 ceramic, X7R or C0G (optional, see above) |
+| C1 | Not needed if the 100 nF is on the module (usual). Otherwise a 100 nF 0805 ceramic, X7R or C0G, 25 V or more |
 | H1, H2 | M3 nylon screws, nuts and spacers (5 mm, or to clear whatever is on top of the module) |
 | H3, H4 | M2 self-tapping screws into posts in the base, or cable ties |
 | Links | 2 short pieces of stiff tinned copper wire (about 0.7 mm), for IN− and IN+ |
@@ -73,7 +73,7 @@ These settings suit JLCPCB and similar makers:
 1. **Prepare the module** as in the build guide (section 3): test it, remove R100, check IN+ and IN− aren't shorted, and cut any VBS-to-IN− link.
 2. **Wire the module's low side** while you can still reach it: VCC, SDA and SCL to the ESP32, and a wire for VBS and one for GND, long enough to reach the VBS and ESP pads on the shunt board.
 3. **Solder the links:** a piece of stiff wire upright in each of the module's IN− and IN+ holes, long enough to pass through the spacers and the shunt board.
-4. **Solder the shunt board's parts:** RS1 and RS2 first (a 60–80 W iron, or preheat the board: the 2 oz copper on both layers soaks up heat), then R1 and R2, then C1 if you're fitting it here. Use a pair of 10 Ω resistors that read the same on a meter.
+4. **Solder the shunt board's parts:** RS1 and RS2 first (a 60–80 W iron, or preheat the board: the 2 oz copper on both layers soaks up heat), then R1 and R2. Leave C1 empty if the 100 nF is on the module. Use a pair of 10 Ω resistors that read the same on a meter.
 5. **Stack the boards:** M3 nylon screws through the shunt board, the spacers and the module, with the links coming up through the IN− and IN+ holes. Solder the links on top and trim them.
 6. **VBS and ground wires:** VBS to the VBS pad, and the module's GND wire to the ESP pad. Bond the lining to LINING.
 7. **Heavy wires last,** through the cable clamps: BAT− and BAT+ on the right, RAD− and RAD+ on the left, with the − nearer the ESP32 end. Use a 60–80 W iron. Check with a meter that BAT+ isn't shorted to BAT− (expect hundreds of kΩ or more).
