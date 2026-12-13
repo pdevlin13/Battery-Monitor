@@ -69,7 +69,11 @@ bw, bh, bd = g('SW_BODY'); IL, sy, sz = g('IN_L'), g('SW_Y'), g('SW_Z')
 sw = box(IL - bd, sy - bw / 2, sz - bh / 2, IL, sy + bw / 2, sz + bh / 2)
 for dy in (-4.7, 0, 4.7):
     sw += box(IL - bd - g('SW_LUGS'), sy + dy - 1, sz - 0.25, IL - bd, sy + dy + 1, sz + 0.25)
-print('switch to module gap:', round(SX0 + SL - (IL - bd - g('SW_LUGS')), 2) * -1, 'mm,  switch ∩ base:', round((sw ^ ns['base']).volume(), 3))
+# M6 bushing through the end wall, outer nut, and the lever (horizontal, out of the far end)
+sw += Manifold.cylinder(8.8, 3.0, 3.0, 32).rotate([0, 90, 0]).translate([IL, sy, sz])
+sw += Manifold.cylinder(1.6, 5.0, 5.0, 6).rotate([0, 90, 0]).translate([IL + g('WALL'), sy, sz])
+sw += Manifold.cylinder(10.6, 1.5, 1.1, 24).rotate([0, 90, 0]).translate([IL + 8.8, sy, sz])
+print('switch body to module gap:', round(SX0 + SL - (IL - bd - g('SW_LUGS')), 2) * -1, 'mm,  switch ∩ base:', round((sw ^ ns['base']).volume(), 3))
 print('shunt stack ∩ base:', round((shunt ^ ns['base']).volume() + (ina ^ ns['base']).volume(), 3), 'mm3,  ∩ lid:', round((shunt ^ ns['lid']).volume(), 3))
 
 meshes = {k: ns[k] for k in ['base', 'lid', 'divider']}

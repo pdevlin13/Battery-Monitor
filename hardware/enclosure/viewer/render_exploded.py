@@ -35,7 +35,7 @@ PARTS = [  # name, manifold, colour, offset (x, y, z) in mm
     ("usb", meshes["usb"], "#c8ccd2", (0, 0, 56)),
     ("shunt", meshes["shunt"], "#2f7d4a", (0, 0, 30)),
     ("ina", meshes["ina"], "#2a5bd7", (0, 0, 30)),
-    ("sw", meshes["sw"], "#4a4f57", (26, 0, 0)),
+    ("sw", meshes["sw"], "#4a4f57", (0, 0, 0)),        # in place: body inside, lever out of the far end wall
     ("lid", meshes["lid"], "#e8742a", (0, 0, 84)),
 ]
 OFF = {n: np.array(o, float) for n, _, _, o in PARTS}
@@ -58,7 +58,7 @@ LABELS = [
     ("LiPo cell", "cell", (30, 2.0, 7)),
     ("Shunt board", "shunt", (75, 6, g("SHB_TOP"))),
     ("INA226 module", "ina", (82, 8.25, 7.0)),
-    ("Power switch", "sw", (IL - 2, 18.5 - 6.4, 9.4)),
+    ("Power switch", "sw", (IL - 4.5, 21.5, g("SW_Z") + g("SW_BODY")[1] / 2)),
     ("USB-C opening", "base", (-2, 18.5 - 6.25, 21)),
     ("Lid hook slots", "base", (-2, 6.5, 19.8)),
     ("Lead notch", "base", (nx, -1.0, g("NOTCH_BOT"))),
@@ -219,7 +219,7 @@ for col, side in ((left, "L"), (rightl, "R")):
 dr.text((40, 24), "Battery monitor case, exploded", font=f_title, fill=INK, anchor="lt")
 note = (f"Inside {g('IN_L'):.0f} × {g('IN_W'):.0f} × {g('IN_H')} mm, outside {g('IN_L') + 4:.0f} × {g('IN_W') + 4:.0f} × "
         f"{g('IN_H') + 4} mm. Printed parts: base (blue-grey), divider (green), lid (orange). "
-        "Board, cell, shunt stack and switch shown for reference.")
+        "Board, cell, shunt stack and switch shown for reference; the switch is shown in place.")
 dr.text((40, H_IMG - 30), note, font=f_note, fill=(95, 107, 122), anchor="lm")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 pil.save(OUT)
