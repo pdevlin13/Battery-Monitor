@@ -65,7 +65,7 @@ The module comes with a 0.1 Ω shunt (R100) fitted. It has to come off, because 
 
 The two shunt resistors and the two 10 Ω filter resistors sit on a small piece of single-sided copper-clad board. See the shunt board diagram above.
 
-**Or order the PCB.** `hardware/shunt-board/` has a two-layer PCB for the same circuit, which stacks on top of the INA226 module through the module's unused outer holes, with the negative as a strip along one edge and both 10 A paths on two layers. It isn't built yet: see its [README](../hardware/shunt-board/README.md), and measure your module before ordering. The steps below are for the hand-cut board.
+> **Prefer a PCB?** There's an optional printed circuit board that does the same job; see [The optional shunt board PCB](#the-optional-shunt-board-pcb) at the end of this section. The steps below are for the hand-cut copper-clad board.
 
 1. **Cut the copper into pads** with a Dremel or a knife: a large pad A (battery side) and pad B (radio side), with a narrow gap between them, and a small island in each for the sense connections, S+ and S−. Crude is fine, but keep every cut wide enough that solder can't bridge it. A strip along one edge can be the ground point, where battery − and radio − join (optional: a soldered splice works too).
 2. **Solder the two 10 mΩ resistors** (Vishay WSL2512R0100FEA) side by side across the gap between pads A and B. In parallel they make 5 mΩ.
@@ -76,6 +76,19 @@ The two shunt resistors and the two 10 Ω filter resistors sit on a small piece 
 7. **Run VBS on its own wire** from pad B, near the shunt ends, to the module's VBS pin.
 
 The large copper pads carry the 10 A and spread the shunt's heat (about 0.5 W at 10 A), which keeps the readings stable.
+
+### The optional shunt board PCB
+
+Instead of the hand-cut board, you can order a small PCB for the same circuit from `hardware/shunt-board/`. It's 32 × 24 mm, two layers with 2 oz copper, and it stacks on top of the INA226 module, joined through the module's two unused outer holes with M3 nylon screws and 5 mm spacers.
+
+- **The circuit is the same:** the two 10 mΩ shunt resistors, the two 10 Ω through-hole filter resistors on the Kelvin connection, and pads for the four heavy wires, VBS and ground.
+- **The negative** is a solid strip along the edge facing the ESP32 board, so it's also the single ground point.
+- **The 10 A paths** run on both layers.
+- **The sense connections** are short wire links straight up from the module's IN+ and IN− holes, so there are no separate sense wires.
+- **The 100 nF capacitor** still goes on the module, as in step 6. The PCB has optional pads for it, but leave them empty.
+- **Two M2 holes** in its wings fix the stack to posts in the case.
+
+**Not yet built:** the board is drawn and quoted but hasn't been made. The module's hole positions come from the seller's photo, so measure your own module with calipers before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
 
 ## 5. Wire the main current path
 
