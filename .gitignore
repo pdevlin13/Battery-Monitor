@@ -9,3 +9,8 @@ logs/
 
 # firmware files made by tools/firmware_images.py
 dist/
+
+# KiCad local files
+*.kicad_prl
+*-backups/
+fp-info-cache
