@@ -4,6 +4,8 @@ ESP32 firmware, and build information, for a small inline battery monitor. It si
 
 Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
 
+**Documents:** the [user manual](docs/user-manual.md) covers using it; the [build guide](docs/build-guide.md) covers building one.
+
 **Accuracy:** calibrated against a multimeter, the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV. On the bench it read 0.0 mA with no load and 5.202 A against the meter's 5.20 A, and its voltage matched a Fluke 177. See [Calibration](#calibration) for the details.
 
 <p>
@@ -115,6 +117,8 @@ pip install pyserial matplotlib
 `pyserial` is for talking to the monitor and `matplotlib` for the graphs. The desktop app uses Tkinter, which comes with Python on Windows; on Linux it's usually a separate package (`python3-tk`). The tools have been tried on Windows only.
 
 ## Using it
+
+The [user manual](docs/user-manual.md) covers all of this in more detail, in order. In short:
 
 Everything is done with the board's BOOT button: a single press, a double press, or a long press (1 s). A single press only counts once the double-press window (about 0.35 s) has passed.
 
@@ -321,7 +325,7 @@ tools/
   firmware_images.py  makes the flasher's two firmware files after a build
 flasher/            the web flasher page, published on GitHub Pages
 .github/workflows/  build check, release files and the flasher page
-docs/               build guide and wiring diagrams, bill of materials,
+docs/               user manual, build guide and wiring diagrams, bill of materials,
                     field-test checklist, README images
 hardware/enclosure/ 3D-printed case: STLs and the script that generates them
 ```
