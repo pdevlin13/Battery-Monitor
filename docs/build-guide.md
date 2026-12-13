@@ -30,7 +30,9 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 ![Shunt board layout](diagrams/shunt-board.svg)
 
-The diagrams are drawn by `diagrams/make_diagrams.py`. Edit that and rerun it, rather than editing the SVG files by hand.
+![Exploded view of the case](diagrams/enclosure-exploded.png)
+
+The wiring and shunt board diagrams are drawn by `diagrams/make_diagrams.py`. Edit that and rerun it, rather than editing the SVG files by hand. The exploded view is drawn from the case model by `hardware/enclosure/viewer/render_exploded.py`.
 
 ## 1. Print the case
 
@@ -121,7 +123,7 @@ The copper lining screens the electronics from your own transmitter's RF.
 4. **Board:** sit the board's USB-end holes on the divider's locating pins and its far-end holes on the screw posts. Fix the far end with two **M2 self-tapping screws, 6 mm long or less**. Don't overtighten into PETG.
 5. **Switch, shunt board, INA226 and leads**, as in sections 5 and 6.
 6. **Before connecting a battery:** check with a meter that the battery Powerpole's + and − are not shorted (expect hundreds of kΩ or more, never a few ohms), and that no copper shows anywhere.
-7. **Lid:** fit it with two M2.5 self-tapping screws at the far end. Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
+7. **Lid:** hook it in at the USB end first: hold it about 1.5 mm towards the far end, lower the USB end so the two hooks drop in inside the end wall, slide it towards the USB end so the barbs go into the slots, then lower the far end. Fit two M2.5 self-tapping screws at the far end. Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
 
 ## 9. Bring-up and calibration
 
