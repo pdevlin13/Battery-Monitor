@@ -2,11 +2,14 @@
 
 Three parts, printed in PETG:
   base.stl     tray with USB-C cut-out, lead notches, switch hole,
-               divider ledges, board posts and lid screw bosses
-  lid.stl      top with display window, BOOT-button flex tab
-               and lead-clamp tongues
+               divider ledges, board posts, shunt board posts,
+               lid-hook slots and lid screw bosses
+  lid.stl      top with display window, BOOT-button flex tab,
+               hooks at the USB end and lead-clamp tongues
   divider.stl  1 mm plate between the board and the LiPo cell,
                with two board standoffs
+  test-usb-end-base.stl, test-usb-end-lid.stl
+               the first 14 mm of the base and lid, to check the lid hooks
 
 Coordinates: inside of the base, origin at the inside floor corner
 at the USB end. X along the length (USB end = 0), Y across the
@@ -20,8 +23,10 @@ from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
 
 # ---------------- main dimensions ----------------
-IN_L, IN_W, IN_H = 95.0, 37.0, 22.5    # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
-                                        # underside (the window bezel) sits flush on the display
+IN_L, IN_W, IN_H = 110.0, 37.0, 22.5   # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
+                                        # underside (the window bezel) sits flush on the display.
+                                        # Seventh revision: 15 mm longer (was 95) so the power switch has its own
+                                        # bay beyond the shunt board stack
 WALL, FLOOR, TOP = 2.0, 2.0, 2.0        # wall, floor and lid thickness
 CLR = 0.2                               # fit clearance
 
@@ -79,8 +84,23 @@ DIV_POST_DROP = 2.0                     # divider standoffs 2 mm lower than the 
 ROUTE = 3.0                             # 3 x 3 mm wire passes in the divider
 NOTCH_X = 76.0                          # leads cross the case: one in each long wall
 CLAMP_GAP = 4.2                         # opening left for each wire pair
-# Power switch: hole in the far end wall
+# Shunt board stack (hardware/shunt-board/): the 32 x 24 mm shunt board on top of
+# the INA226 module (M3 nylon, 5 mm spacers), across the case beyond the ESP32
+# board. Two posts take M2 self-tappers through the board's wing holes.
+SHB_W, SHB_L = 32.0, 24.0               # across x along the case
+SHB_X0 = 69.2                           # near edge, 0.4 mm past the end stop; wire pads line up with the lead notches
+SHB_Y0 = (IN_W - SHB_W) / 2             # centred across the case
+SHB_HOLES = ((2.9, 16.6), (SHB_W - 2.9, 16.6))   # M2 holes, from make_shunt_board.py FIX_XY (board x across, y along)
+SHB_TOP = NOTCH_BOT                     # board top level with the notch floor, so the heavy leads run straight onto their pads
+SHB_T = 1.6
+SHB_BOT = SHB_TOP - SHB_T               # 12.9: top of the posts
+SHB_SPACER = 5.0                        # M3 nylon spacers between the shunt board and the module
+SHB_POST_D = 4.5                        # keeps 0.6 mm clear of the INA226 module beside it
+# Power switch: hole in the far end wall. CESFONJER mini toggle (M6): body 12.8 x 6.8 x 9 mm
+# deep, lugs 4 mm more, so it ends about 13 mm inside the wall, clear of the INA226 module
 SW_D, SW_Y, SW_Z = 6.2, IN_W / 2, 6.0
+SW_BODY = (12.8, 6.8, 9.0)              # across, high, deep (for the viewer and the clearance check)
+SW_LUGS = 4.0
 # Lid screws: M2.5 self-tappers into corner bosses at the far end
 BOSS_D, PILOT_D, SCREW_CLR = 6.0, 2.2, 2.8
 BOSS_XY = [(IN_L - 2.8, 2.8), (IN_L - 2.8, IN_W - 2.8)]   # overlap the walls slightly
@@ -88,6 +108,23 @@ BOSS_XY = [(IN_L - 2.8, 2.8), (IN_L - 2.8, IN_W - 2.8)]   # overlap the walls sl
 SKIRT_T, SKIRT_H = 1.2, 2.0
 # BOOT flex tab
 TAB_W, TAB_L, TAB_SLOT, TAB_THIN = 7.0, 11.0, 0.8, 0.8
+# Lid hooks at the USB end (#24): two tongues hang from the lid just inside the
+# USB-end wall, either side of the USB opening, and a barb on each goes into a
+# slot through the wall. Fit: lower the USB end with the lid about 1.5 mm
+# towards the far end, slide it towards the USB end so the barbs enter the slots,
+# then lower the far end and screw it. Reverse to open: no flexing, nothing to break.
+HOOK_W = 6.0                            # tongue width (across the case)
+HOOK_Y = (6.5, IN_W - 6.5)              # tongue centres: between the side walls and the USB opening
+HOOK_T = 1.2                            # tongue thickness (same as the skirt it grows from)
+HOOK_BARB = 0.9                         # how far the barb reaches into the wall
+HOOK_BARB_H = 1.2                       # barb height
+HOOK_BAR = 2.0                          # wall left above the slot: this is what the barb catches under
+HOOK_PLAY = 0.15                        # clearance above and below the barb, and each side
+# the tongue stops above the ESP32 board's top (z 19.1), so the lid can slide
+# over the board's edge during fitting
+SLOT_TOP = IN_H - HOOK_BAR              # 20.5
+BARB_TOP = SLOT_TOP - HOOK_PLAY         # 20.35
+BARB_BOT = BARB_TOP - HOOK_BARB_H       # 19.15
 
 def box(x0, y0, z0, x1, y1, z1):
     return Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
@@ -130,6 +167,12 @@ for fy in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
 # case floor here, not the posts
 sx0 = BRD_END_X + 0.3
 base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, far_top + PCB_T + 1.0)
+# shunt board posts (M2 self-tapper), flared foot like the board posts
+for hx, hy in SHB_HOLES:
+    px, py = SHB_X0 + hy, SHB_Y0 + hx
+    base += cyl(px, py, 0, SHB_BOT, SHB_POST_D)
+    base += Manifold.cylinder(FILLET, SHB_POST_D / 2 + FILLET, SHB_POST_D / 2, 48).translate([px, py, 0])
+    base -= cyl(px, py, SHB_BOT - SCREW_DEPTH, SHB_BOT + 1, SCREW_PILOT)
 # lid screw bosses
 for x, y in BOSS_XY:
     base += cyl(x, y, 0, IN_H, BOSS_D)
@@ -138,6 +181,9 @@ for x, y in BOSS_XY:
 ucy = BRD_Y0 + BRD_W / 2
 # open to the top edge: the lid closes it from above
 base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2 - USB_DROP, 1, ucy + USB_W / 2, IN_H + 1)
+# slots for the lid hooks, through the USB-end wall (bridged over the top when printed)
+for hy in HOOK_Y:
+    base -= box(-WALL - 1, hy - HOOK_W / 2 - HOOK_PLAY, BARB_BOT - HOOK_PLAY, 0.1, hy + HOOK_W / 2 + HOOK_PLAY, SLOT_TOP)
 # lead notches in the far end wall
 nx0, nx1 = NOTCH_X - NOTCH_W / 2, NOTCH_X + NOTCH_W / 2
 base -= box(nx0, -WALL - 1, NOTCH_BOT, nx1, 1, IN_H + 1)               # front wall
@@ -182,6 +228,10 @@ for x, y in BOSS_XY:
 # clamp tongues that drop into the lead notches
 lid += box(nx0 + CLR, -WALL, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, -CLR, IN_H)
 lid += box(nx0 + CLR, IN_W + CLR, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, IN_W + WALL, IN_H)
+# hooks at the USB end (#24): tongue down from the skirt, barb into the wall slot
+for hy in HOOK_Y:
+    lid += box(CLR, hy - HOOK_W / 2, BARB_BOT, CLR + HOOK_T, hy + HOOK_W / 2, IN_H)
+    lid += box(CLR - HOOK_BARB, hy - HOOK_W / 2, BARB_BOT, CLR, hy + HOOK_W / 2, BARB_TOP)
 # BOOT flex tab: U-shaped slot, thinned tongue, nub over the button
 bx, by = board_xy(BOOT_X, BOOT_Y)
 # tongue runs across the width: free end at the front wall, hinge towards the middle
@@ -208,3 +258,8 @@ def export(m, name, flip=False):
 export(base, "base.stl")
 export(lid, "lid.stl", flip=True)      # print top face down
 export(divider, "divider.stl")
+# short test pieces of the USB end, to check the lid hooks before printing the whole case
+TEST_L = 14.0
+cut = box(-WALL - 1, -WALL - 1, -FLOOR - 1, TEST_L, IN_W + WALL + 1, IN_H + TOP + 1)
+export(base ^ cut, "test-usb-end-base.stl")
+export(lid ^ cut, "test-usb-end-lid.stl", flip=True)

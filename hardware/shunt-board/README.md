@@ -46,7 +46,7 @@ The module's hole positions come from the seller's drawing (20.5 × 19.4 mm), no
 
 Print `shunt-board-1to1.pdf` at 100 % (check the board measures 32 mm across on paper) and lay the module on its outline: the four holes should sit on the two mounting holes and the IN− and IN+ link pads.
 
-Also check the stack against the switch. The module hangs under the board towards the switch end wall, so measure how far the switch body and its lugs reach into the case. The board's far edge sits about 1.8 mm short of the end wall.
+The case was lengthened by 15 mm so the power switch sits beyond the module: the board's far edge is now about 16.8 mm from the end wall, with the switch body and lugs in that space.
 
 ## Ordering
 
@@ -87,9 +87,9 @@ The module underneath is 5 mm away and gets a little of that heat. The INA226 it
 
 ## Fixing it in the case
 
-Two 2.4 mm holes in the wings, H3 and H4, take M2 self-tapping screws into posts rising from the base beside the module, or cable ties. The case doesn't have those posts yet: add them to `hardware/enclosure/case.py` once the board's height in the case is settled with the first test fit.
+Two 2.4 mm holes in the wings, H3 and H4, take M2 self-tapping screws into two posts rising from the base beside the module (`SHB_*` in `hardware/enclosure/case.py`). The posts put the board's top 14.5 mm above the case floor, level with the bottom of the lead notches, and the module's underside 6.3 mm up. That height is a first choice, to be confirmed at the first test fit. Cable ties through the holes also work.
 
-A tab on the far edge doesn't fit any more. The board grew to 24 mm long to fit the − strip along its near edge, which leaves only about 1.8 mm to the end wall.
+A tab on the far edge doesn't fit any more. The board grew to 24 mm long to fit the − strip along its near edge, and the space beyond it now holds the power switch.
 
 ## Regenerating
 

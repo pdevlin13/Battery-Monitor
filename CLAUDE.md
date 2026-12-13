@@ -22,7 +22,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Monitor power | 3.7 V LiPo pouch cell (33 × 56 × 9 mm) into the board's onboard JST socket (1.25 mm pitch) | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Button | The board's BOOT button (GPIO0), pressed through a flexible tab printed in the case | Single-button UI (see Display and controls). The EN (reset) button is left uncovered: a power cycle restarts the monitor |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
-| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 95 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
+| Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 110 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
 The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
@@ -286,5 +286,5 @@ Resolve these during bring-up; none blocks starting.
 - [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
 - [x] Default main battery: LiFePO4 4S, 2500 mAh.
 - [x] Printed tab over BOOT: position, travel and stiffness settled over the test fits. EN (reset) sits close to BOOT and was pressed by mistake early in bring-up, restarting the monitor; the final lid keeps the tab clear of it.
-- [x] Enclosure size: settled over six test fits at 95 × 37 × 22.5 mm inside (99 × 41 × 26.5 mm outside). The fit log is in `hardware/enclosure/README.md`.
+- [x] Enclosure size: settled over six test fits at 95 × 37 × 22.5 mm inside (99 × 41 × 26.5 mm outside), then lengthened to 110 mm inside (114 mm outside) for the shunt board PCB stack, so the power switch clears the INA226 module. The fit log is in `hardware/enclosure/README.md`.
 - [x] Screen orientation: rotation 1, USB end on the right, reads the right way up. Display colours correct with no inversion.

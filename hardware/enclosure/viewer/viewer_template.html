@@ -38,7 +38,7 @@ h1{font:600 clamp(26px,4vw,38px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 
 </style>
 <div class="wrap">
   <h1>Battery monitor case</h1>
-  <p class="sub">First-draft PETG enclosure: base, lid and 1&nbsp;mm cell divider. Drag to rotate, pinch to zoom, two fingers to pan.</p>
+  <p class="sub">PETG enclosure: base, lid and 1&nbsp;mm cell divider, with the shunt board stack. Lid hooks at the USB end and shunt board posts are new and not yet test-fitted. Drag to rotate, pinch to zoom, two fingers to pan.</p>
   <div class="stage" id="stage"><div id="load">Loading the 3D viewer…</div><div class="hint">Drag · pinch · two-finger pan</div></div>
   <div class="bar" id="bar">
     <button data-v="asm" aria-pressed="true">Assembled</button>
@@ -47,6 +47,7 @@ h1{font:600 clamp(26px,4vw,38px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 
     <button data-v="lid" aria-pressed="false">Lid</button>
     <button data-v="divider" aria-pressed="false">Divider</button>
     <button data-v="board" aria-pressed="false">Board</button>
+    <button data-v="stack" aria-pressed="false">Shunt stack</button>
     <span class="sp"></span>
     <button id="reset" aria-pressed="false">Reset view</button>
   </div>
@@ -58,11 +59,12 @@ h1{font:600 clamp(26px,4vw,38px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 
 {
 const STL = __STL_JSON__;
 const INFO = {
-  asm: '<b>Outside 99 × 41 × 26.5 mm</b> · inside 95 × 37 × 22.5 mm · lid shown see-through, ESP32 board in place',
+  asm: '<b>Outside 114 × 41 × 26.5 mm</b> · inside 110 × 37 × 22.5 mm · lid shown see-through, ESP32 board in place',
   exp: 'Lid lifted, board and divider raised out of the base so every feature is visible',
-  base: '<b>Base 99 × 41 × 24.5 mm</b> · USB-C opening open at the top, cell bay with divider shelves, a lead notch in each long wall, switch hole, board posts, M2.5 screw bosses',
-  lid: '<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub, lead clamp tongues, locating lip',
+  base: '<b>Base 114 × 41 × 24.5 mm</b> · USB-C opening open at the top, two lid-hook slots either side of it, cell bay with divider shelves, a lead notch in each long wall, switch hole, board posts, two M2 posts for the shunt board, M2.5 screw bosses',
+  lid: '<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub, two hooks at the USB end, lead clamp tongues, locating lip',
   divider: '<b>Divider 58 × 36.6 × 1 mm</b> · two board standoffs at the USB end, 3 × 3 mm wire pass at each end',
+  stack: '<b>Shunt board stack</b> (reference only, not printed) · 32 × 24 mm shunt board on two M2 posts, top 14.5 mm above the floor, level with the lead notches · INA226 module 5 mm below on nylon spacers · power switch beyond it in the far end wall, its lugs about 3 mm clear of the module',
   board: '<b>ESP32 board 63.7 × 31.5 mm</b> (reference only, not printed) · far end 66 mm from the USB-end wall, 2 mm holes at 4 mm (28.4 mm apart) and 62.2 mm (26.6 mm apart) · display outline approximate'
 };
 const stage = document.getElementById('stage'), info = document.getElementById('info');
@@ -97,7 +99,7 @@ else {
   scene.add(new THREE.HemisphereLight(0xdfe6f0, 0x2a2f38, 0.9));
   const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(80, 160, 120); scene.add(sun);
   const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-120, 60, -80); scene.add(fill);
-  const grid = new THREE.GridHelper(200, 20, 0x39404c, 0x262c36); grid.position.set(49.5, 0, -20.5); scene.add(grid);
+  const grid = new THREE.GridHelper(200, 20, 0x39404c, 0x262c36); grid.position.set(57, 0, -20.5); scene.add(grid);
   const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
   const mats = {
     base: new THREE.MeshStandardMaterial({ color: 0x8fa3bf, roughness: 0.55, metalness: 0.05 }),
@@ -106,11 +108,15 @@ else {
     pcb: new THREE.MeshStandardMaterial({ color: 0x1d3f7a, roughness: 0.6 }),
     disp: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.35, metalness: 0.2 }),
     act: new THREE.MeshStandardMaterial({ color: 0x0b2a3a, roughness: 0.15, metalness: 0.3, emissive: 0x06202c }),
-    usb: new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.8 })
+    usb: new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.8 }),
+    shunt: new THREE.MeshStandardMaterial({ color: 0x2f7d4a, roughness: 0.5, metalness: 0.1 }),
+    ina: new THREE.MeshStandardMaterial({ color: 0x2a5bd7, roughness: 0.6 }),
+    sw: new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.4, metalness: 0.5 })
   };
   const BOARD = ['pcb', 'disp', 'act', 'usb'];
+  const STACK = ['shunt', 'ina', 'sw'];
   const parts = {};
-  for (const k of ['base', 'lid', 'divider', ...BOARD]) {
+  for (const k of ['base', 'lid', 'divider', ...BOARD, ...STACK]) {
     parts[k] = new THREE.Mesh(parse(STL[k]), mats[k]);
     world.add(parts[k]);
   }
@@ -118,19 +124,20 @@ else {
   const ctl = new THREE.OrbitControls(cam, renderer.domElement);
   ctl.enableDamping = true; ctl.dampingFactor = 0.12;
   ctl.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-  const centre = new THREE.Vector3(49.5, 12, -20.5);
-  function home() { cam.position.set(49.5 + 95, 13 + 110, -20.5 + 150); ctl.target.copy(centre); ctl.update(); }
+  const centre = new THREE.Vector3(57, 12, -20.5);
+  function home() { cam.position.set(57 + 105, 13 + 110, -20.5 + 150); ctl.target.copy(centre); ctl.update(); }
   function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const ro = new ResizeObserver(size); ro.observe(stage);
   function view(v) {
     for (const b of document.querySelectorAll('#bar button[data-v]')) b.setAttribute('aria-pressed', b.dataset.v === v);
     info.innerHTML = INFO[v];
-    const show = { base: true, lid: true, divider: true, board: true };
-    if (['base', 'lid', 'divider', 'board'].includes(v)) for (const k in show) show[k] = k === v;
+    const show = { base: true, lid: true, divider: true, board: true, stack: true };
+    if (['base', 'lid', 'divider', 'board', 'stack'].includes(v)) for (const k in show) show[k] = k === v;
     for (const k of BOARD) show[k] = show.board;
+    for (const k of STACK) show[k] = show.stack;
     for (const k in parts) { parts[k].visible = show[k]; parts[k].position.set(0, 0, 0); }
     mats.lid.opacity = v === 'asm' ? 0.45 : 1; mats.lid.depthWrite = v !== 'asm';
-    if (v === 'exp') { parts.lid.position.z = 44; parts.divider.position.z = 14; for (const k of BOARD) parts[k].position.z = 28; }
+    if (v === 'exp') { parts.lid.position.z = 44; parts.divider.position.z = 14; for (const k of BOARD) parts[k].position.z = 28; for (const k of STACK) parts[k].position.z = 28; }
   }
   document.getElementById('bar').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
