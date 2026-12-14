@@ -114,6 +114,10 @@ Follow the wiring diagram.
 
 The copper lining screens the electronics from your own transmitter's RF.
 
+<img src="images/build/lining-prototype.jpg" width="640" alt="The prototype's base and lid lined with copper tape, before the Kapton goes on">
+
+*Lining with copper tape is a fiddly job. The prototype build shown here, in the first version of the case and before the Kapton goes on, could be better: smaller, flat pieces cut to fit each wall and pressed well into the corners give a neater result than larger pieces folded to shape.*
+
 **Tape:** use copper foil tape with **conductive adhesive**, the kind that conducts on both sides. With ordinary foil tape the adhesive insulates, so strips only connect where bare copper touches copper, and the lining can end up as separate islands. Conductive adhesive makes every overlap a joint.
 
 1. **Clean** the inside of the base and lid with isopropyl alcohol so the tape sticks to PETG.
