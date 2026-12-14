@@ -41,15 +41,16 @@ CHAMFER = 6.0                  # far corners, clear of the case's lid-screw boss
 FIX_HOLE = 2.4                 # two M2 fixing holes in the wings, for posts in the base
 FIX_XY = ((2.9, 16.6), (BW - 2.9, 16.6))
 
-# INA226 module (blue, 20.5 x 19.4 mm). Hole positions from the seller's drawing:
-# MEASURE your own module and correct these before ordering.
+# INA226 module (blue, 20.5 x 19.4 mm). Hole positions measured with calipers on the
+# prototype's module (14 Dec 2026): 3.3 mm holes, 18.46 mm across the outer holes' outside
+# edges, 1.0 mm from hole edge to module edge. Check yours if it's from a different seller.
 MOD_W, MOD_H = 20.5, 19.4
 MOD_X0 = (BW - MOD_W) / 2      # module centred across the board
 MOD_Y0 = BH - MOD_H            # module's hole edge flush with the board's far edge
-HOLE_ROW = 3.0                 # hole centres in from the module's hole edge        (MEASURE)
-OUTER_PITCH = 14.7             # outer (unused) holes, centre to centre             (MEASURE)
-INNER_PITCH = 4.9              # IN- / IN+ holes, centre to centre                  (MEASURE)
-MOUNT_DRILL = 3.2              # M3 nylon screw
+HOLE_ROW = 2.65                # hole centres in from the module's hole edge (1.0 + 3.3 / 2)
+OUTER_PITCH = 15.16            # outer (unused) holes, centre to centre (18.46 - 3.3)
+INNER_PITCH = 4.85             # IN- / IN+ holes, centre to centre
+MOUNT_DRILL = 3.4              # M3 nylon screw, with a little play
 SENSE_DRILL, SENSE_PAD = 1.0, 2.0   # solid wire link down into the module's IN+/IN- holes
 
 # 10 A paths, all on both copper layers, stitched with vias, 2 oz copper:
@@ -70,7 +71,7 @@ SH_Y = (7.4, 11.6)             # the two shunts, stacked; pads 5.6-9.2 and 9.8-1
 R_PITCH = 7.62
 R_DRILL, R_PAD = 0.9, 1.7
 R_X = (14.6, 17.4)             # R1 (IN-, radio side), R2 (IN+, battery side)
-R_Y0 = 14.6                    # lower leads, just above the upper shunt
+R_Y0 = 14.98                   # lower leads above the upper shunt; top leads clear of the IN link holes
 
 POUR_EDGE = 12.6               # + pours reach 0.6 mm onto the outer end of each shunt pad
 SMALL_DRILL, SMALL_PAD = 1.0, 1.9
@@ -261,7 +262,7 @@ fp = footprint("TP2", "IN+", IN_PLUS_X, HOLE_Y)
 pad(fp, 1, IN_PLUS_X, HOLE_Y, "IN_POS", "circle", (SENSE_PAD, SENSE_PAD), SENSE_DRILL)
 track(R_X[0], r_top, IN_MINUS_X, HOLE_Y, "IN_NEG", 0.5)
 track(R_X[1], r_top, IN_PLUS_X, HOLE_Y, "IN_POS", 0.5)
-cy = HOLE_Y + 1.9
+cy = HOLE_Y + 1.5
 fp = footprint("C1", "100n 0805", CX, cy)
 pad(fp, 1, CX - 0.95, cy, "IN_NEG", "round", (1.0, 1.25))
 pad(fp, 2, CX + 0.95, cy, "IN_POS", "round", (1.0, 1.25))
@@ -363,7 +364,7 @@ text("2x10m", CX, (SH_Y[0] + SH_Y[1]) / 2, angle=90)
 # underside: where the INA226 module sits
 x0, y0 = MOD_X0, MOD_Y0
 poly([(x0, y0), (x0 + MOD_W, y0), (x0 + MOD_W, y0 + MOD_H), (x0, y0 + MOD_H)], B, 0.12)
-text("MW0PDV shunt board v2", CX, y0 + 9.5, B, h=0.8)
+text("MW0PDV shunt board v2.1", CX, y0 + 9.5, B, h=0.8)
 text("INA226 module below", CX, y0 + 7.8, B, h=0.8)
 
 # ------------------------------------------------------------------ fill, check, export
