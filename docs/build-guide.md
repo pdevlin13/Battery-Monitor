@@ -10,7 +10,7 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 - **Fuse the battery lead.** The monitor has no fuse of its own. Fit an inline fuse rated for the radio, close to the battery: it protects the radio's supply and the monitor's 10 A path.
 - **LiPo pouch cells catch fire when pierced or shorted.** The ESP32 board's header pins point straight at the cell, so trim them, cover the stubs with Kapton and fit the printed divider. Leave the cell room to swell, and never clamp it tight.
-- **Copper lining is a conductor next to your wiring.** Every bit of it must be covered with Kapton before anything goes into the case.
+- **Copper lining is a conductor next to your wiring.** All of it must be covered with Kapton before anything goes into the case, except the small patches on the wall tops where the lid's lining touches (section 7), which are outside the space where the wiring goes.
 - **Polarity.** There's no reverse-polarity protection. Assemble the Powerpoles to the usual convention (red +) and check the board's JST socket against the cell's leads with a meter before plugging in.
 - **The shunt warms up under continuous high current.** At 10 A the 5 mΩ shunt dissipates about 0.5 W, 0.25 W in each resistor, and the wiring and Powerpole contacts add a little more. Each resistor is rated 1 W at up to 70 °C and can run up to 170 °C, so this is well within its limits. From the datasheet's derating, expect each resistor to run roughly 15–25 °C above the air in the case on the copper-clad board, which puts it around 40–60 °C on a warm day in a closed case. **These figures are estimates from the datasheet and haven't been measured on the prototype.** Normal SOTA use, with short transmit bursts, runs much cooler. Keep the shunt board clear of the case walls (PETG softens from about 75 °C), and if you run near 10 A continuously, check the temperature with a thermocouple or by touch on your own build first.
 - Build and use it at your own risk.
@@ -114,6 +114,10 @@ Follow the wiring diagram.
 
 The copper lining screens the electronics from your own transmitter's RF.
 
+<img src="images/build/lining-prototype.jpg" width="640" alt="The prototype's base and lid lined with copper tape, before the Kapton goes on">
+
+*Lining with copper tape is a fiddly job. The prototype build shown here, in the first version of the case and before the Kapton goes on, could be better: smaller, flat pieces cut to fit each wall and pressed well into the corners give a neater result than larger pieces folded to shape. Note the strips folded over the top edge near where the lid screws down: the lid's lining presses on them, for ground continuity to the lid.*
+
 **Tape:** use copper foil tape with **conductive adhesive**, the kind that conducts on both sides. With ordinary foil tape the adhesive insulates, so strips only connect where bare copper touches copper, and the lining can end up as separate islands. Conductive adhesive makes every overlap a joint.
 
 1. **Clean** the inside of the base and lid with isopropyl alcohol so the tape sticks to PETG.
@@ -121,12 +125,12 @@ The copper lining screens the electronics from your own transmitter's RF.
 3. **Stop the copper 1–2 mm short of every opening:** the display window, the USB opening, the lid-hook slots beside it, the lead notches and the switch hole. That leaves room for the Kapton to wrap over the cut edge.
 4. **Keep the copper off the BOOT tab** and its hinge. Foil on a flexing tab cracks and stiffens it.
 5. **Line the inside of the lid** around the window.
-6. **Bond the lining to ground at one point.** Solder a short wire to a small tab of copper tape before you stick it down (soldering onto foil already on PETG can melt the plastic), then stick the tab so it overlaps the lining. The wire goes to the ground point in section 5.
-7. **Bond the lid's lining too.** The lid's lining doesn't touch the base's once both are covered in Kapton, so give it its own short flexible wire to the ground point, with enough slack to open the lid.
-8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip.
-9. **Cover every bit of copper with Kapton.** Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
+6. **Bond the lining to ground at one point.** Don't solder onto foil that's already on the PETG: the heat can melt the plastic. On the prototype, the end of the bond wire is stripped back about 20 mm, laid flat on the base's lining and taped down with another piece of conductive copper tape, so there's no soldering at all. Soldering the wire to a small tab of copper tape before sticking the tab down also works. The other end goes to the GND pin on the INA226 module, which joins the ground point through the thin ground wire (section 5).
+7. **Bond the lid's lining too.** On the prototype, a few strips of the base's lining are folded over the top edge of the walls, close to where the lid screws down. When the lid is screwed on, its lining presses against them, which bonds the lid to ground with no wire. Leave those folded-over patches, and the parts of the lid's lining that land on them, free of Kapton. (A short flexible wire from the lid's lining to the ground point works too.)
+8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip. Check the lid too, with it screwed down.
+9. **Cover all the rest of the copper with Kapton,** leaving only the lid contact patches from step 7 bare. Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
 
-> **On the prototype** the lining hasn't been bonded to ground yet (it was forgotten before the case was closed). Even so, a 5 W 2 m handheld transmitting FM on 145.375 MHz, held directly on top of the case, didn't move the readings at all. Bond it anyway: that's what makes the lining a proper screen rather than a floating piece of metal, and the 30 W HF checks are still to come.
+> **On the prototype** the lining was first left unbonded (it was forgotten before the case was closed). Even then, a 5 W 2 m handheld transmitting FM on 145.375 MHz, held directly on top of the case, didn't move the readings at all. It has since been bonded as in step 6. Bond yours anyway: that's what makes the lining a proper screen rather than a floating piece of metal, and the 30 W HF checks are still to come.
 
 ## 8. Assemble
 
