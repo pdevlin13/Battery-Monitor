@@ -116,7 +116,7 @@ The copper lining screens the electronics from your own transmitter's RF.
 
 <img src="images/build/lining-prototype.jpg" width="640" alt="The prototype's base and lid lined with copper tape, before the Kapton goes on">
 
-*Lining with copper tape is a fiddly job. The prototype build shown here, in the first version of the case and before the Kapton goes on, could be better: smaller, flat pieces cut to fit each wall and pressed well into the corners give a neater result than larger pieces folded to shape.*
+*Lining with copper tape is a fiddly job. The prototype build shown here, in the first version of the case and before the Kapton goes on, could be better: smaller, flat pieces cut to fit each wall and pressed well into the corners give a neater result than larger pieces folded to shape. Note the strips folded over the top edge near where the lid screws down: the lid's lining presses on them, for ground continuity to the lid.*
 
 **Tape:** use copper foil tape with **conductive adhesive**, the kind that conducts on both sides. With ordinary foil tape the adhesive insulates, so strips only connect where bare copper touches copper, and the lining can end up as separate islands. Conductive adhesive makes every overlap a joint.
 
@@ -126,9 +126,9 @@ The copper lining screens the electronics from your own transmitter's RF.
 4. **Keep the copper off the BOOT tab** and its hinge. Foil on a flexing tab cracks and stiffens it.
 5. **Line the inside of the lid** around the window.
 6. **Bond the lining to ground at one point.** Solder a short wire to a small tab of copper tape before you stick it down (soldering onto foil already on PETG can melt the plastic), then stick the tab so it overlaps the lining. The wire goes to the ground point in section 5.
-7. **Bond the lid's lining too.** The lid's lining doesn't touch the base's once both are covered in Kapton, so give it its own short flexible wire to the ground point, with enough slack to open the lid.
-8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip.
-9. **Cover every bit of copper with Kapton.** Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
+7. **Bond the lid's lining too.** On the prototype, a few strips of the base's lining are folded over the top edge of the walls, close to where the lid screws down. When the lid is screwed on, its lining presses against them, which bonds the lid to ground with no wire. Leave those folded-over patches, and the parts of the lid's lining that land on them, free of Kapton. (A short flexible wire from the lid's lining to the ground point works too.)
+8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip. Check the lid too, with it screwed down.
+9. **Cover all the rest of the copper with Kapton,** leaving only the lid contact patches from step 7 bare. Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
 
 > **On the prototype** the lining hasn't been bonded to ground yet (it was forgotten before the case was closed). Even so, a 5 W 2 m handheld transmitting FM on 145.375 MHz, held directly on top of the case, didn't move the readings at all. Bond it anyway: that's what makes the lining a proper screen rather than a floating piece of metal, and the 30 W HF checks are still to come.
 
