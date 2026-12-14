@@ -2,7 +2,7 @@
 
 ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (up to 30 W) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
-This project is still in beta testing. I have built and tested a unit and it works well so far. There will likely be some hardware and firmware improvements over the coming weeks. If you build a battery monitor please share your experience 
+This project is still in beta as it is not fully tested. There will likely be problems that I have not yet come across, so please consider this before building the battery monitor. I have built and tested a unit and it works well so far. There will likely be some hardware and firmware improvements over the coming weeks. If you build a battery monitor please share your experience 
 
 Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
 
