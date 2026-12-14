@@ -104,5 +104,5 @@ Look for:
 | 1 h charge count error | |
 | Monitor cell run time; voltage at sleep; any brown-out | |
 | Sleep current | |
-| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time. The full checks (30 W SSB and CW on HF, FM on 2 m, 10 min each) are still to do |
+| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026 (bond wire to the INA226 module's GND pin), so repeat the checks. The full checks (30 W SSB and CW on HF, FM on 2 m, 10 min each) are still to do |
 | Field: alarm behaviour, time-remaining stability | |
