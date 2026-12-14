@@ -6,6 +6,8 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 > **Draft.** Photos of each stage are still to add.
 
+> **Check the open issues before you start.** Known problems, fixes in progress and anything still being tested are listed on the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues). Read them before ordering parts or printing the case, as some may change what you need or how it goes together, and check again before each stage.
+
 ## Safety first
 
 - **Fuse the battery lead.** The monitor has no fuse of its own. Fit an inline fuse rated for the radio, close to the battery: it protects the radio's supply and the monitor's 10 A path.
