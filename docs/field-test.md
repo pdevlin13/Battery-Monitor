@@ -97,12 +97,12 @@ Look for:
 | --- | --- |
 | Inversion / rotation / backlight polarity | |
 | Zero offset (mA) | −0.2 (after moving VBS to the shunt pad) |
-| Current gain / voltage gain / cell gain | 0.9605 / 1.0001 / not yet (cell divider not wired) |
+| Current gain / voltage gain / cell gain | 0.9605 / 1.0001 / 1.000 (not calibrated: the case was sealed first. Reads 4.22 V on charge and 4.19 V just off it, as expected for a full LiPo, so within about 1 %) |
 | Accuracy at 0.1 / 1 / 5 A | 0 A: 0.0 mA. 0.14 A: +16 mA (153.4 against 137 mA on the meter's mA range; cause not found, possibly the USB ground loop bypassing the meter). 1 A: not rechecked since the VBS move. 5.2 A: 5.202 against 5.20 (+0.04 %) |
 | Accuracy at 11 / 13 / 14.6 V | Matches a Fluke 177 (±15 mV at 14 V) |
 | **Stated tolerance** | **Current ±(0.5 % of reading + 20 mA); voltage ±20 mV.** The 0.1 A target (±2 mA) is not met as measured; accepted for field use (20 mA is about 20 mAh per hour) |
 | 1 h charge count error | |
 | Monitor cell run time; voltage at sleep; any brown-out | |
 | Sleep current | |
-| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026 (bond wire to the INA226 module's GND pin), so repeat the checks. The full checks (30 W SSB and CW on HF, FM on 2 m, 10 min each) are still to do |
-| Field: alarm behaviour, time-remaining stability | |
+| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026 (bond wire to the INA226 module's GND pin), so repeat the checks. Activation, 13 Dec 2026: 2 m FM and SSB at 10 W for 43 min, no resets, no gaps in the log (every 10 s row had readings), display fine. The full checks (30 W SSB and CW on HF, FM on 2 m, 10 min each) are still to do |
+| Field: alarm behaviour, time-remaining stability | Activation, 13 Dec 2026, session 53: 2 m FM and SSB at 10 W, 43 min, 768 mAh, 9.9 Wh (31 % of the 2500 mAh profile). Receive 0.42–0.48 A; transmit up to 2.8 A as a 10 s average. 13.81 V at the start (surface charge), about 13.1 V on receive and 12.7 V on long FM overs (about 0.13 Ω of battery and lead resistance). No alarms: the lowest 10 s average, 12.65 V, was 0.25 V above the warning. Near the end of a discharge, long FM overs will pull the 10 s average about 0.4 V below the resting voltage, so watch for an early warning on a deep discharge (see section 5). Time remaining: not noted |

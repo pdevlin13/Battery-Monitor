@@ -1,5 +1,5 @@
 ** Drc report for /home/claude/battery-monitor/hardware/shunt-board/shunt-board.kicad_pcb **
-** Created on 2026-12-13 14:15:06 **
+** Created on 2026-12-14 14:33:16 **
 
 ** Found 30 DRC violations **
 [silk_over_copper]: Silkscreen clipped by solder mask
@@ -10,58 +10,64 @@
     @(76.2500 mm, 95.4000 mm): Line on B.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(63.3500 mm, 78.4400 mm): Line on F.Silkscreen
+    @(68.6500 mm, 84.3600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(68.6500 mm, 84.7400 mm): Line on F.Silkscreen
+    @(63.3500 mm, 78.0600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(65.8500 mm, 78.4400 mm): Line on F.Silkscreen
+    @(63.3500 mm, 84.3600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(63.3500 mm, 84.7400 mm): Line on F.Silkscreen
+    @(68.6500 mm, 78.0600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(68.6500 mm, 78.4400 mm): Line on F.Silkscreen
+    @(66.1500 mm, 84.3600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(66.1500 mm, 84.7400 mm): Line on F.Silkscreen
+    @(65.8500 mm, 78.0600 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(66.0000 mm, 85.9000 mm): PCB Text 'MW0PDV shunt board v2' on B.Silkscreen
+    @(66.0000 mm, 85.9000 mm): PCB Text 'MW0PDV shunt board v2.1' on B.Silkscreen
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(63.5500 mm, 79.0000 mm): Footprint TP1
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(66.0000 mm, 77.1000 mm): Footprint C1
+    @(58.4200 mm, 78.6500 mm): Footprint H1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(66.0000 mm, 88.4000 mm): Footprint RS2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(68.4500 mm, 79.0000 mm): Footprint TP2
+    @(79.1000 mm, 83.4000 mm): Footprint H4
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(58.6500 mm, 79.0000 mm): Footprint H1
+    @(66.0000 mm, 77.1500 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(60.6000 mm, 89.0000 mm): Footprint TP3
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(71.6000 mm, 97.4000 mm): Footprint TP5
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(60.4000 mm, 97.4000 mm): Footprint TP4
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(64.6000 mm, 81.5900 mm): Footprint R1
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(52.9000 mm, 83.4000 mm): Footprint H3
+    @(63.5750 mm, 78.6500 mm): Footprint TP1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(66.0000 mm, 92.6000 mm): Footprint RS1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
+    @(60.4000 mm, 97.4000 mm): Footprint TP4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(52.9000 mm, 83.4000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(78.8000 mm, 97.4000 mm): Footprint J2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
     @(53.2000 mm, 90.6000 mm): Footprint J3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(64.6000 mm, 81.2100 mm): Footprint R1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(53.2000 mm, 97.4000 mm): Footprint J4
@@ -70,19 +76,13 @@
     @(78.8000 mm, 90.6000 mm): Footprint J1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(79.1000 mm, 83.4000 mm): Footprint H4
+    @(73.5800 mm, 78.6500 mm): Footprint H2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(73.3500 mm, 79.0000 mm): Footprint H2
+    @(67.4000 mm, 81.2100 mm): Footprint R2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
-    @(67.4000 mm, 81.5900 mm): Footprint R2
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(78.8000 mm, 97.4000 mm): Footprint J2
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(60.6000 mm, 89.0000 mm): Footprint TP3
+    @(68.4250 mm, 78.6500 mm): Footprint TP2
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(56.0000 mm, 76.0000 mm): Line on Edge.Cuts

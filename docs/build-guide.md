@@ -86,7 +86,7 @@ Instead of the hand-cut board, you can order a small PCB for the same circuit fr
 - **The 10 A paths** run on both layers.
 - **The sense connections** are short wire links straight up from the module's IN+ and IN− holes, so there are no separate sense wires.
 - **The 100 nF capacitor** still goes on the module, as in step 6. The PCB has optional pads for it, but leave them empty.
-- **Two M2 holes** in its wings fix the stack to posts in the case.
+- **Two M2 holes** in its wings fix the stack to posts in the case with M2 × 6 mm self-tapping screws. The board is joined to the module with M3 × 12 mm nylon screws and nuts: 10 mm is too short to engage the nut fully through the board, spacer and module.
 
 **Not yet built:** the board is drawn and quoted but hasn't been made. The module's hole positions come from the seller's photo, so measure your own module with calipers before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
 
@@ -140,7 +140,7 @@ The copper lining screens the electronics from your own transmitter's RF.
 4. **Board:** sit the board's USB-end holes on the divider's locating pins and its far-end holes on the screw posts. Fix the far end with two **M2 self-tapping screws, 6 mm long or less**. Don't overtighten into PETG.
 5. **Switch, shunt board, INA226 and leads**, as in sections 5 and 6.
 6. **Before connecting a battery:** check with a meter that the battery Powerpole's + and − are not shorted (expect hundreds of kΩ or more, never a few ohms), and that no copper shows anywhere.
-7. **Lid:** hook it in at the USB end first: hold it about 1.5 mm towards the far end, lower the USB end so the two hooks drop in inside the end wall, slide it towards the USB end so the barbs go into the slots, then lower the far end. Fit two M2.5 self-tapping screws at the far end. Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
+7. **Lid:** hook it in at the USB end first: hold it about 1.5 mm towards the far end, lower the USB end so the two hooks drop in inside the end wall, slide it towards the USB end so the barbs go into the slots, then lower the far end. Fit two M2.5 × 8 mm countersunk self-tapping screws at the far end (6–10 mm fits). Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
 
 ## 9. Bring-up and calibration
 
