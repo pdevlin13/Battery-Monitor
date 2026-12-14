@@ -8,6 +8,10 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 
 **Documents:** the [user manual](docs/user-manual.md) covers using it; the [build guide](docs/build-guide.md) covers building one.
 
+**Web flasher:** [install the firmware from your browser](https://pdevlin13.github.io/Battery-Monitor/), in Chrome or Edge on a computer, with nothing to install. See [Flashing from your browser](#flashing-from-your-browser).
+
+**Contents:** [Features](#features) · [Hardware](#hardware) · [Flashing from your browser](#flashing-from-your-browser) · [Getting the code](#getting-the-code) · [Building](#building) · [Using it](#using-it) · [Calibration](#calibration) · [Desktop app](#desktop-app) · [Serial commands](#serial-commands) · [Getting the logs off](#getting-the-logs-off) · [Tests](#tests) · [Layout](#layout) · [How this was made](#how-this-was-made) · [Licence](#licence)
+
 **Accuracy:** calibrated against a multimeter, the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV. On the bench it read 0.0 mA with no load and 5.202 A against the meter's 5.20 A, and its voltage matched a Fluke 177. See [Calibration](#calibration) for the details.
 
 <p>
