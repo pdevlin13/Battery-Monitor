@@ -66,8 +66,8 @@ These settings suit JLCPCB and similar makers:
 | RS1, RS2 | Vishay WSL2512R0100FEA, 10 mΩ 1 % 1 W 2512 |
 | R1, R2 | 10 Ω 0.25 W through-hole metal film (6.3 mm body), matched pair, laid flat on 7.62 mm (0.3") lead spacing |
 | C1 | Not needed if the 100 nF is on the module (usual). Otherwise a 100 nF 0805 ceramic, X7R or C0G, 25 V or more |
-| H1, H2 | M3 nylon screws, nuts and spacers (5 mm, or to clear whatever is on top of the module) |
-| H3, H4 | M2 self-tapping screws into posts in the base, or cable ties |
+| H1, H2 | M3 × 12 mm nylon screws and nuts, M3 × 5 mm nylon spacers (or longer spacers to clear whatever is on top of the module, with screws to suit) |
+| H3, H4 | M2 × 6 mm self-tapping screws into posts in the base, or cable ties |
 | Links | 2 short pieces of stiff tinned copper wire (about 0.7 mm), for IN− and IN+ |
 
 ## Assembly
