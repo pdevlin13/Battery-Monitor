@@ -4,7 +4,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 
 ![Shunt board, top and underside](preview.png)
 
-> **Not yet built.** Check the module's hole positions against your own module (see below) before ordering.
+> **Not yet built.** v2.1: module hole positions measured with calipers (14 Dec 2026).
 
 | File | What it is |
 | --- | --- |
@@ -36,17 +36,19 @@ Taking the sense from the upper shunt's pads rather than exactly between the two
 
 ## Check the module first
 
-The module's hole positions come from the seller's drawing (20.5 × 19.4 mm), not from calipers. Before ordering, measure your module and correct these settings at the top of `make_shunt_board.py` if they differ:
+The module's hole positions were measured with calipers on the prototype's module. They agree with the seller's 20.5 × 19.4 mm drawing. If your module comes from a different seller, measure it and correct these settings at the top of `make_shunt_board.py` if they differ:
 
-| Setting | Drawing value | What it is |
+| Setting | Measured | What it is |
 | --- | --- | --- |
-| `HOLE_ROW` | 3.0 mm | Hole centres in from the module's hole edge |
-| `OUTER_PITCH` | 14.7 mm | Outer (unused) holes, centre to centre |
-| `INNER_PITCH` | 4.9 mm | IN− and IN+ holes, centre to centre |
+| `HOLE_ROW` | 2.65 mm | Hole centres in from the module's hole edge (1.0 mm edge plus the 1.65 mm radius) |
+| `OUTER_PITCH` | 15.16 mm | Outer (unused) holes, centre to centre (18.46 mm across the outside edges, less one 3.3 mm hole) |
+| `INNER_PITCH` | 4.85 mm | IN− and IN+ holes, centre to centre |
+
+The board's mounting holes are 3.4 mm, which gives M3 screws a little play.
 
 Print `shunt-board-1to1.pdf` at 100 % (check the board measures 32 mm across on paper) and lay the module on its outline: the four holes should sit on the two mounting holes and the IN− and IN+ link pads.
 
-The case was lengthened by 15 mm so the power switch sits beyond the module: the board's far edge is now about 16.8 mm from the end wall, with the switch body and lugs in that space.
+Also check the stack against the switch. The module hangs under the board towards the switch end wall, so measure how far the switch body and its lugs reach into the case. The board's far edge sits about 1.8 mm short of the end wall.
 
 ## Ordering
 
