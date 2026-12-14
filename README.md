@@ -21,7 +21,9 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 
 *These are the firmware's real screen code, rendered on a PC (see [Screenshots](#screenshots)).*
 
-> **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts. Build and use it at your own risk.
+> **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts.
+>
+> It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
 
 ## Features
 
