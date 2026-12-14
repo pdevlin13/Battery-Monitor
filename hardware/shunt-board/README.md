@@ -11,6 +11,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 | `shunt-board-gerbers.zip` | Gerbers and drill files: upload this to the PCB maker |
 | `shunt-board-1to1.pdf` | Copper and silkscreen at 1:1. Print it at 100 % and lay the INA226 module on it |
 | `shunt-board.kicad_pcb` | The KiCad 7 board, if you want to edit it by hand |
+| `copper-clad-template.pdf` | For a hand-cut copper-clad board instead: the same outline and fixing holes at 1:1 on A4, to stick on the board and cut and drill through (drawn by `docs/diagrams/make_diagrams.py`) |
 | `make_shunt_board.py` | Generates all of the above |
 | `drc.txt` | KiCad's design-rule check. No errors; the warnings are silkscreen clipped by pads and the board edge |
 

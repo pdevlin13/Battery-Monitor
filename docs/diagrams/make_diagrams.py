@@ -337,6 +337,140 @@ def shunt_board():
     g.save("shunt-board.svg")
 
 
+# ---------- 3. copper-clad board cut to the PCB's outline, with fixing holes ----------
+# Board coordinates in mm: x across the case, y from the edge nearest the ESP32 (0) to the far edge (24).
+# Outline and holes match hardware/shunt-board/make_shunt_board.py, so the board fits the case's posts.
+CC_W, CC_H, CC_CH = 32.0, 24.0, 6.0
+CC_FIX = ((2.9, 16.6), (29.1, 16.6)); CC_FIX_D = 2.4
+CC_M3 = ((8.42, 21.35), (23.58, 21.35)); CC_M3_D = 3.4
+CC_PADS = {  # name: (x0, y0, x1, y1)
+    "strip": (0.6, 0.6, 31.4, 4.6),
+    "rad": (0.6, 5.6, 14.6, 13.2),
+    "bat": (17.4, 5.6, 31.4, 13.2),
+    "sm": (10.8, 15.6, 14.6, 19.6),
+    "sp": (17.4, 15.6, 21.2, 19.6),
+}
+
+
+def cc_outline():
+    return [(0, 0), (CC_W, 0), (CC_W, CC_H - CC_CH), (CC_W - CC_CH, CC_H), (CC_CH, CC_H), (0, CC_H - CC_CH)]
+
+
+def copper_clad():
+    S, OX, OY = 20.0, 240, 150            # px per mm; board's near-left corner at (OX, OY + 24 mm)
+    X = lambda x: OX + x * S
+    Y = lambda y: OY + (CC_H - y) * S      # far edge at the top
+    g = Svg(1200, 880)
+    g.text(30, 36, "Copper-clad shunt board with fixing holes", 20, bold=True)
+    g.text(30, 58, "Cut to the PCB's outline so it fits the same posts in the case. Top view, copper side; dimensions in mm.", 13, col=NOTE)
+    CU = "#d9a066"
+    pts = " ".join(f"{X(x)},{Y(y)}" for x, y in cc_outline())
+    g.add(f'<polygon points="{pts}" fill="#efe4cc" stroke="#7a6640" stroke-width="2"/>')
+    for k, (x0, y0, x1, y1) in CC_PADS.items():
+        g.rect(X(x0), Y(y1), (x1 - x0) * S, (y1 - y0) * S, CU, "#9a6a33", 1.2, 3)
+    for (x, y), d in [(p, CC_FIX_D) for p in CC_FIX] + [(p, CC_M3_D) for p in CC_M3]:
+        g.add(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{(d / 2 + 1.0) * S}" fill="none" stroke="#7a6640" stroke-width="1" stroke-dasharray="4 3"/>')
+        g.add(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{d / 2 * S}" fill="#ffffff" stroke="#333" stroke-width="1.5"/>')
+    for y in (7.6, 11.4):
+        g.rect(X(16 - 3.2), Y(y + 1.6), 6.4 * S, 3.2 * S, "#2b2b2b", "#111", 1.5, 2)
+        g.text(X(16), Y(y) + 5, "10 mΩ", 12, "middle", col="#ffffff", bold=True)
+    for x in (12.7, 19.3):
+        g.rect(X(x) - 10, Y(17.0), 20, 4.0 * S, "#4e6e8e", "#22384f", 1.5, 3)
+    g.text(X(12.7) - 16, Y(14.6), "10 Ω", 12, "end")
+    g.text(X(19.3) + 16, Y(14.6), "10 Ω", 12)
+    g.text(X(16), Y(2.6) + 5, "Negative strip: battery − and radio − (the ground point)", 13, "middle", bold=True)
+    g.text(X(1.4), Y(12.2) + 4, "Radio +", 13, bold=True)
+    g.text(X(30.6), Y(12.2) + 4, "Battery +", 13, "end", bold=True)
+    g.text(X(12.7), Y(17.8) + 4, "S−", 13, "middle", bold=True)
+    g.text(X(19.3), Y(17.8) + 4, "S+", 13, "middle", bold=True)
+    g.text(X(16), Y(22.0), "sense wires", 11, "middle", col=SIG)
+    g.text(X(16), Y(22.0) + 14, "to IN− and IN+", 11, "middle", col=SIG)
+    for x, y, col in ((3.0, 9.4, POS), (29.0, 9.4, POS), (3.0, 2.6, NEG), (29.0, 2.6, NEG)):
+        g.dot(X(x), Y(y), col, 7)
+    for x in (12.7, 19.3):
+        g.dot(X(x), Y(19.0), SIG, 4)
+    g.dot(X(11.0), Y(6.6), SIG, 5)
+    g.dot(X(16.0), Y(1.6), SIG, 5)
+    L, R = OX - 40, X(CC_W) + 40          # callout text anchors
+    def callout(x, y, tx, ty, text, anchor, col=INK):
+        g.line([(X(x), Y(y)), (tx, ty)], col, 1.2)
+        g.text(tx + (6 if anchor == "start" else -6), ty + 4, text, 12, anchor, col=col)
+    callout(3.0, 9.4, L, Y(9.4), "radio + lead", "end", POS)
+    callout(3.0, 2.6, L, Y(2.6), "radio − lead", "end")
+    callout(29.0, 9.4, R, Y(9.4), "battery + lead", "start", POS)
+    callout(29.0, 2.6, R, Y(2.6), "battery − lead", "start")
+    callout(2.9, 16.6, L, Y(16.6), "M2 fixing hole, Ø2.4", "end")
+    callout(29.1, 16.6, R, Y(16.6), "M2 fixing hole, Ø2.4", "start")
+    callout(8.42, 21.35, L, Y(22.6), "M3 hole, Ø3.4 (optional)", "end")
+    callout(23.58, 21.35, R, Y(22.6), "M3 hole, Ø3.4 (optional)", "start")
+    g.line([(X(11.0), Y(6.6)), (X(11.0), Y(-2.2))], SIG, 1.2)
+    g.text(X(11.0), Y(-2.2) + 16, "VBS wire (radio side, near the shunt)", 12, "end", col=SIG)
+    g.line([(X(16.0), Y(1.6)), (X(16.0), Y(-2.2))], SIG, 1.2)
+    g.text(X(16.0) + 6, Y(-2.2) + 16, "thin ground wire to INA226 GND", 12, col=SIG)
+    def dim_h(x0, x1, y, text):
+        g.line([(X(x0), y), (X(x1), y)], NOTE, 1)
+        for x in (x0, x1):
+            g.line([(X(x), y - 5), (X(x), y + 5)], NOTE, 1)
+        g.text((X(x0) + X(x1)) / 2, y - 6, text, 12, "middle", col=NOTE)
+    def dim_v(y0, y1, x, text):
+        g.line([(x, Y(y0)), (x, Y(y1))], NOTE, 1)
+        for y in (y0, y1):
+            g.line([(x - 5, Y(y)), (x + 5, Y(y))], NOTE, 1)
+        g.text(x + 8, (Y(y0) + Y(y1)) / 2 + 4, text, 12, col=NOTE)
+    dim_h(0, CC_W, Y(-5.0), "32 (edge nearest the ESP32 board)")
+    dim_h(0, 2.9, Y(-7.0), "2.9")
+    dim_h(CC_M3[0][0], CC_M3[1][0], Y(CC_H) - 16, "15.16")
+    dim_v(0, CC_H, 1150, "24")
+    dim_v(0, 16.6, 1120, "16.6")
+    dim_v(0, 21.35, 1090, "21.35")
+    g.text(X(16), Y(CC_H) - 42, "Far edge (power switch end); corners chamfered 6 × 6", 12, "middle", col=NOTE)
+    g.text(30, 820, "Keep all copper at least 1 mm clear of every hole (dashed rings): the screws and posts must not touch a + pad or the lining.", 12, col=NOTE)
+    g.text(30, 838, "The M3 holes are only needed to stack the INA226 module underneath on nylon spacers, as with the PCB.", 12, col=NOTE)
+    g.text(30, 856, "Print the 1:1 template, hardware/shunt-board/copper-clad-template.pdf, at 100 % to mark the cuts and holes.", 12, col=NOTE)
+    g.save("copper-clad-board.svg")
+
+
+def copper_clad_template():
+    """1:1 template on an A4 page, in real millimetres: two copies of the outline, copper areas
+    and hole centres, to print at 100 % and stick on the copper side as a cutting and drilling guide."""
+    W, H = 210.0, 297.0
+    it = []
+    def t(x, y, s, size=3.2, anchor="start", bold=False):
+        it.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" '
+                  f'font-weight="{"bold" if bold else "normal"}" style="{FONT}">{esc(s)}</text>')
+    t(20, 22, "Copper-clad shunt board: 1:1 template", 6, bold=True)
+    t(20, 31, "Print at 100 % (actual size, no scaling). Check the 10 mm bar, then stick a copy on the copper side.", 3.4)
+    t(20, 37, "Shaded: copper to keep. White: cut away or leave bare. Dashed rings: keep copper at least 1 mm clear of every hole.", 3.4)
+    t(20, 43, "Holes: M2 fixing Ø2.4 (both needed); M3 Ø3.4 (optional, to stack the INA226 module underneath on nylon spacers).", 3.4)
+    t(20, 49, "The edge nearest the ESP32 board is at the bottom of each copy. Two copies, in case one is spoiled.", 3.4)
+    it.append('<path d="M20,58h10M20,56.5v3M30,56.5v3" stroke="#000" stroke-width="0.3"/>')
+    t(33, 59.2, "10 mm", 3.2)
+    for ox in (30.0, 110.0):
+        oy = 70.0
+        X = lambda x: ox + x
+        Y = lambda y: oy + (CC_H - y)
+        pts = " ".join(f"{X(x)},{Y(y)}" for x, y in cc_outline())
+        it.append(f'<polygon points="{pts}" fill="none" stroke="#000" stroke-width="0.25"/>')
+        for k, (x0, y0, x1, y1) in CC_PADS.items():
+            it.append(f'<rect x="{X(x0)}" y="{Y(y1)}" width="{x1 - x0}" height="{y1 - y0}" fill="#e8c9a0" stroke="#000" stroke-width="0.15"/>')
+        for (x, y), d in [(q, CC_FIX_D) for q in CC_FIX] + [(q, CC_M3_D) for q in CC_M3]:
+            it.append(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{d / 2 + 1}" fill="#ffffff" stroke="#000" stroke-width="0.12" stroke-dasharray="0.6 0.4"/>')
+            it.append(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{d / 2}" fill="none" stroke="#000" stroke-width="0.2"/>')
+            it.append(f'<path d="M{X(x) - 0.8},{Y(y)}h1.6M{X(x)},{Y(y) - 0.8}v1.6" stroke="#000" stroke-width="0.12"/>')
+        t(X(16), Y(2.6) + 0.6, "NEGATIVE", 1.7, "middle", True)
+        t(X(7.6), Y(9.4) + 0.6, "RADIO +", 1.7, "middle", True)
+        t(X(24.4), Y(9.4) + 0.6, "BATT +", 1.7, "middle", True)
+        t(X(12.7), Y(17.6) + 0.6, "S−", 1.7, "middle", True)
+        t(X(19.3), Y(17.6) + 0.6, "S+", 1.7, "middle", True)
+        t(X(16), Y(-5), "edge nearest the ESP32", 2.4, "middle")
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">\n'
+           f'<rect width="100%" height="100%" fill="#ffffff"/>\n' + "\n".join(it) + "\n</svg>\n")
+    out = HERE.parent.parent / "hardware" / "shunt-board" / "copper-clad-template.svg"
+    out.write_text(svg, encoding="utf-8")
+    print("wrote", out.relative_to(HERE.parent.parent))
+
 if __name__ == "__main__":
     schematic()
     shunt_board()
+    copper_clad()
+    copper_clad_template()

@@ -77,6 +77,15 @@ The two shunt resistors and the two 10 Ω filter resistors sit on a small piece 
 
 The large copper pads carry the 10 A and spread the shunt's heat (about 0.5 W at 10 A), which keeps the readings stable.
 
+**Fix the board down.** A loose board can shift as the leads are moved, and a + pad can then press through the Kapton onto the copper lining. That's a dead short from the battery's positive to its negative, limited only by the fuse. Don't rely on the leads or the Kapton to hold it. The neatest answer is the [PCB](#the-optional-shunt-board-pcb). For copper-clad, cut the board to the PCB's outline and drill its two M2 fixing holes, so it screws to the same posts in the case:
+
+![Copper-clad shunt board cut to the PCB's outline, with fixing holes](diagrams/copper-clad-board.svg)
+
+- **Template:** print [copper-clad-template.pdf](../hardware/shunt-board/copper-clad-template.pdf) at 100 % (check its 10 mm bar), stick a copy on the copper side, then cut and drill through it.
+- **Keep copper clear of the holes:** at least 1 mm all round each hole, so neither the screws nor the lined posts can touch a + pad.
+- **The M3 holes are optional:** they let you stack the INA226 module underneath on nylon spacers, as with the PCB.
+- **Check before going further:** with a meter, there should be no continuity between either + pad and the negative strip, or between any pad and the fixing holes.
+
 ### The optional shunt board PCB
 
 Instead of the hand-cut board, you can order a small PCB for the same circuit from `hardware/shunt-board/`. It's 32 × 24 mm, two layers with 2 oz copper, and it stacks on top of the INA226 module, joined through the module's two unused outer holes with M3 nylon screws and 5 mm spacers.
@@ -139,8 +148,14 @@ The copper lining screens the electronics from your own transmitter's RF.
 3. **Divider:** drop it onto the shelves above the cell bay. It can move 0.5–1 mm in its bay; that's normal, as the board locates it.
 4. **Board:** sit the board's USB-end holes on the divider's locating pins and its far-end holes on the screw posts. Fix the far end with two **M2 self-tapping screws, 6 mm long or less**. Don't overtighten into PETG.
 5. **Switch, shunt board, INA226 and leads**, as in sections 5 and 6.
-6. **Before connecting a battery:** check with a meter that the battery Powerpole's + and − are not shorted (expect hundreds of kΩ or more, never a few ohms), and that no copper shows anywhere.
+6. **Before connecting a battery, check for shorts with a meter.** Measure between:
+   - the battery Powerpole's + and −
+   - the radio Powerpole's + and −
+   - the battery + and the copper lining (the bond wire, or a bare contact patch on a wall top)
+
+   Each should read hundreds of kΩ or more (the INA226's voltage input), never a few ohms. A low reading means the main positive is touching the negative or the lining somewhere: find it before going further. Also check that no copper shows anywhere except the lid contact patches.
 7. **Lid:** hook it in at the USB end first: hold it about 1.5 mm towards the far end, lower the USB end so the two hooks drop in inside the end wall, slide it towards the USB end so the barbs go into the slots, then lower the far end. Fit two M2.5 × 8 mm countersunk self-tapping screws at the far end (6–10 mm fits). Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
+8. **With the lid screwed down,** repeat the three checks in step 6. Closing the lid can press a lead or a pad against the lining.
 
 ## 9. Bring-up and calibration
 
