@@ -69,7 +69,7 @@ class FakeMonitor:
             self.say("session 0:12:05 (uptime 0:12:30, sensor gaps 0.0 s)")
             self.say("  used    412.3 mAh  5.512 Wh")
             self.say("  peak    6.01 A   min 13.12 V  max 14.10 V")
-            self.say("  average 2.046 A (session)  1.850 A (3 min)")
+            self.say("  average 2.046 A (session)  1.850 A (10 min)")
             self.say("  SoC     83.5 % (started 100 % of Bat 1, 2500 mAh), 1:07 left")
         elif cmd == "cell":
             self.say("monitor cell 3.952 V smoothed, 78 %, state 1 (0 USB, 1 ok, 2 low, 3 flat), "

@@ -179,13 +179,9 @@ Two things make it accurate:
 
 ### Time left
 
-Time left is the charge remaining divided by your recent average current. The average mostly reflects the last 3 minutes, so it follows changes in how you're operating:
-- During a busy pile-up, with lots of transmitting, time left drops.
-- During quieter spells it rises again, even though there's less charge left.
+Time left is the charge remaining divided by your recent average current. The average mostly reflects the last 10 minutes, so a short pile-up only nudges it, while a lasting change, such as a new band, mode or power level, shows within a few contacts. Expect it to drop a little during a busy spell and creep back afterwards.
 
 It shows `--:--` when the average current is below 50 mA (nothing much is drawing current) or the estimate is over 99 hours.
-
-**To come:** the averaging may be lengthened after the field test, to make time left steadier (issue #26).
 
 ## 8. The low-voltage alarm
 

@@ -64,7 +64,8 @@ constexpr uint32_t CELL_SLEEP_MSG_MS = 3000; // "sleeping" message before sleep
 
 // ---------------- Timing ----------------
 constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz
-constexpr float    STATS_EMA_TAU_S    = 180.0f; // current average for time remaining
+constexpr float    STATS_EMA_TAU_S    = 600.0f; // current average for time remaining (10 min:
+                                                // steady through a pile-up, issue #26)
 constexpr float    STATS_MAX_GAP_S    = 1.0f;   // longer sensor gaps aren't integrated
 constexpr uint32_t NVS_SAVE_MS        = 60000;  // session totals and log rows
 constexpr uint32_t RESUME_PROMPT_MS   = 5000;   // "Resume / New session" at power-up

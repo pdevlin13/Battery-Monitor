@@ -82,7 +82,7 @@ Look for:
   readings. Keep the CSV, so you can compare the options against a real
   activation.
 - **Was time remaining steady enough to trust?** If it swings with each
-  over, lengthen `STATS_EMA_TAU_S` (180 s now).
+  over, lengthen `STATS_EMA_TAU_S` (600 s now; it was 180 s until issue #26).
 - **Did the 10 s rows show the activation well enough for the blog?** If
   a shorter interval would help, `LOG_INTERVAL_MS` can drop to 5 s
   (halves how many hours fit in the log storage).
