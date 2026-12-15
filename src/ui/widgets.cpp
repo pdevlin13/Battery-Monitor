@@ -68,7 +68,7 @@ void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1
 }
 
 void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
-                  int shiftX, int shiftY) {
+                  int shiftX, int shiftY, int bannerW) {
   const int W = s.width(), H = s.height();
   if (critical && flashOn) {
     // The part of the picture that lands on the panel (the sprite is panel-sized).
@@ -79,16 +79,18 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
 
   uint16_t bg = critical ? col::BAD : col::WARN;
   uint16_t fg = critical ? col::TEXT : col::BG;
-  s.fillRect(0, 0, W, 17, bg);
+  int bw = bannerW > 0 ? bannerW : W;
+  s.fillRect(0, 0, bw, 17, bg);
   char b[40];
   snprintf(b, sizeof b, critical ? "BATTERY CRITICAL  %.2f V" : "LOW BATTERY  %.2f V", filteredV);
   s.setTextDatum(TC_DATUM);
   s.setTextColor(fg, bg);
-  s.drawString(b, W / 2, 1, 2);
+  s.drawString(b, bw / 2, 1, 2);
 }
 
-void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS) {
-  s.fillRect(0, 0, s.width(), 17, col::LABEL);
+void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS, int width) {
+  int w = width > 0 ? width : s.width();
+  s.fillRect(0, 0, w, 17, col::LABEL);
   char b[40];
   if (sleepInS == UINT32_MAX)   // power save off
     snprintf(b, sizeof b, "NO BATTERY");
@@ -96,7 +98,7 @@ void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS) {
     snprintf(b, sizeof b, "NO BATTERY   sleep in %lu min", (unsigned long)((sleepInS + 59) / 60));
   s.setTextDatum(TC_DATUM);
   s.setTextColor(col::BG, col::LABEL);
-  s.drawString(b, s.width() / 2, 1, 2);
+  s.drawString(b, w / 2, 1, 2);
 }
 
 void confirmReset(TFT_eSprite& s) {

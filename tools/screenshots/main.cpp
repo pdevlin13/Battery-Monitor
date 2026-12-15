@@ -174,7 +174,7 @@ int main(int argc, char** argv) {
     m.hoursLeft = -1;
     m.uptimeS = 2 * 60 + 20;
     screens::drawMain(frame, m);
-    widgets::noBatteryBanner(frame, m.sleepInS);
+    widgets::noBatteryBanner(frame, m.sleepInS, widgets::MAIN_BANNER_W);
   });
 
   shot("stats", [] { screens::drawStats(frame, baseModel()); });
@@ -267,17 +267,17 @@ int main(int argc, char** argv) {
   shot("alarm_warning_main", [&] {
     UiModel m = alarmed(AlarmLevel::Warn, 12.35f, false);
     screens::drawMain(frame, m);
-    widgets::alarmOverlay(frame, false, m.filteredV, m.flashOn);
+    widgets::alarmOverlay(frame, false, m.filteredV, m.flashOn, 0, 0, widgets::MAIN_BANNER_W);
   });
   shot("alarm_critical_main_flash_on", [&] {
     UiModel m = alarmed(AlarmLevel::Crit, 11.92f, true);
     screens::drawMain(frame, m);
-    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn);
+    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn, 0, 0, widgets::MAIN_BANNER_W);
   });
   shot("alarm_critical_main_flash_off", [&] {
     UiModel m = alarmed(AlarmLevel::Crit, 11.92f, false);
     screens::drawMain(frame, m);
-    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn);
+    widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn, 0, 0, widgets::MAIN_BANNER_W);
   });
   shot("alarm_warning_stats", [&] {
     UiModel m = alarmed(AlarmLevel::Warn, 12.35f, false);
