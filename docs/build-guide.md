@@ -108,7 +108,7 @@ Follow the wiring diagram.
 2. **Negative:** battery − and radio − are joined at **one solid point** inside the case (the ground strip or a soldered splice, good for 10 A). The negative is never broken.
 3. **Thin ground wire:** from that ground point to the INA226's GND, and on to an ESP32 GND pin. 0.25 mm² is plenty. This must be the **only** connection between the main negative and the ESP32.
 4. **Signal wires:** INA226 VCC to the board's 3V3, SDA to GPIO21, SCL to GPIO22.
-5. **Leads through the case:** the battery and radio leads leave through the notches in the long walls; the lid's tongues drop into the notches and clamp them. Clip a ferrite (mix 43) onto each lead where it leaves the case.
+5. **Leads through the case:** the battery and radio leads leave through the notches in the long walls; the lid's tongues drop into the notches and clamp them. Clip a ferrite (mix 43) onto each lead where it leaves the case. The clamp alone won't stop a hard tug on a lead pulling on the shunt board's joints, so restrain each lead inside the case as well: on the prototype a blob of hot-melt glue holds each lead to the case just inside its notch. A small cable tie pulled tight round the lead just inside the wall, so it can't pass back through the notch, also works. Either way, leave a little slack between the restraint and the solder joints, and give each lead a firm pull to check it doesn't move.
 
 **Where it all goes:** the INA226 module and the shunt board sit stacked in the space beyond the ESP32 board's far end, by the lead notches, with the shunt board on top. It's a snug fit. Don't run wires over the top of the shunt board: it carries the 10 A and gets warm under load (see Safety first).
 
