@@ -39,16 +39,21 @@ void cellIcon(TFT_eSprite& s, int x, int y, float pct, CellState state);
 void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1,
                 const char* line2);
 
+// The top-line banners below stop at this x on the Main screen, so the
+// monitor cell's voltage and icon at the right of that line stay visible.
+constexpr int MAIN_BANNER_W = 244;
+
 // No battery connected: a grey banner over the top line on every screen,
-// with the minutes left before the power-save sleep.
-void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS);
+// with the minutes left before the power-save sleep. width 0: full width.
+void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS, int width = 0);
 
 // Alarm overlay for every screen: a banner over the top line (amber for
 // warning, red for critical) and, when critical and flashOn, a red border.
 // shiftX/shiftY: the picture's shift (ui::setShift). The border is drawn on
 // the panel's edge, not the picture's, so a shift doesn't push it off.
+// bannerW 0: the banner is full width.
 void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
-                  int shiftX = 0, int shiftY = 0);
+                  int shiftX = 0, int shiftY = 0, int bannerW = 0);
 
 // The two overlays: the reset confirm (centre) and a short message (lower
 // half, so the big V and A stay visible).

@@ -65,11 +65,15 @@ void draw(const UiModel& m) {
       default: screens::drawDiag(frame, m); break;
     }
   }
+  // On Main, the banners leave the cell voltage and icon at the right showing.
+  bool onMain = !(mode == Mode::Menu || mode == Mode::Edit || mode == Mode::ConfirmReset) &&
+                controls.screen() == 0;
+  int bannerW = onMain ? widgets::MAIN_BANNER_W : 0;
   if (m.noBattery && m.alarm == AlarmLevel::None)
-    widgets::noBatteryBanner(frame, m.sleepInS);
+    widgets::noBatteryBanner(frame, m.sleepInS, bannerW);
   if (m.alarm != AlarmLevel::None)
     widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn,
-                          shiftX_, shiftY_);
+                          shiftX_, shiftY_, bannerW);
   if (mode == Mode::Prompt) {
     uint32_t left = (controls.promptLeftMs(millis()) + 999) / 1000;
     widgets::resumePrompt(frame, promptSaved_.mAh, promptSaved_.elapsedS, left,
