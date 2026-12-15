@@ -87,6 +87,15 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
   s.drawString(b, W / 2, 1, 2);
 }
 
+void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS) {
+  s.fillRect(0, 0, s.width(), 17, col::LABEL);
+  char b[40];
+  snprintf(b, sizeof b, "NO BATTERY   sleep in %lu min", (unsigned long)((sleepInS + 59) / 60));
+  s.setTextDatum(TC_DATUM);
+  s.setTextColor(col::BG, col::LABEL);
+  s.drawString(b, s.width() / 2, 1, 2);
+}
+
 void confirmReset(TFT_eSprite& s) {
   messageBox(s, 40, 80, col::BAD, "Reset session?", "Hold again: reset   Press: cancel");
 }

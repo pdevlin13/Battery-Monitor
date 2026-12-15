@@ -43,7 +43,7 @@ static Settings settings = defaultSettings();   // loaded from NVS in setup()
 static bool    watch  = false;           // print 1 s averages to serial
 
 static Alarm battAlarm({DEFAULT_WARN_V, DEFAULT_CRIT_V, ALARM_HYSTERESIS_V, ALARM_HOLD_MS},
-                       ALARM_FILTER_S);
+                       ALARM_FILTER_S, NO_BATTERY_V);
 static int8_t alarmOverride = -1;        // bring-up: force a level; -1 = real alarm
 
 
@@ -174,6 +174,12 @@ static void alarmUpdate() {
   static AlarmLevel last = AlarmLevel::None;
   AlarmLevel lvl = alarmLevel();
   backlight::forceFull(lvl == AlarmLevel::Crit);
+  static bool noBatt = false;
+  if (battAlarm.noBattery() != noBatt) {
+    noBatt = battAlarm.noBattery();
+    backlight::setNoBattery(noBatt);
+    Serial.println(noBatt ? "no battery connected" : "battery connected");
+  }
   if (lvl != last) {
     static const char* const names[] = {"cleared", "WARNING", "CRITICAL"};
     Serial.printf("alarm %s (filtered %.3f V)\n", names[(int)lvl], battAlarm.filteredV());
@@ -298,6 +304,8 @@ static UiModel buildModel() {
   m.alarm        = alarmLevel();
   m.filteredV    = battAlarm.filteredV();
   m.flashOn      = (millis() / 500) % 2;
+  m.noBattery    = battAlarm.noBattery() && sensor::ok();
+  m.sleepInS     = noBattery.leftMs(millis()) / 1000;
   return m;
 }
 

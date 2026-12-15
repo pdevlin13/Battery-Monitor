@@ -39,6 +39,10 @@ void cellIcon(TFT_eSprite& s, int x, int y, float pct, CellState state);
 void messageBox(TFT_eSprite& s, int y, int h, uint16_t border, const char* line1,
                 const char* line2);
 
+// No battery connected: a grey banner over the top line on every screen,
+// with the minutes left before the power-save sleep.
+void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS);
+
 // Alarm overlay for every screen: a banner over the top line (amber for
 // warning, red for critical) and, when critical and flashOn, a red border.
 // shiftX/shiftY: the picture's shift (ui::setShift). The border is drawn on

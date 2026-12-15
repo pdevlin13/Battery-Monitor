@@ -149,6 +149,42 @@ static void test_thresholds_adjustable() {
   TEST_ASSERT_EQUAL(AlarmLevel::Warn, a.level());
 }
 
+// ---------------- No battery ----------------
+static void test_no_battery_is_not_an_alarm() {
+  Alarm a(kCfg, 10, 5.0f);
+  feed(a, 0, 60000, [](uint32_t) { return 0.0f; });
+  TEST_ASSERT_TRUE(a.noBattery());
+  TEST_ASSERT_EQUAL(AlarmLevel::None, a.level());
+}
+
+static void test_unplugging_clears_an_alarm_at_once() {
+  Alarm a(kCfg, 10, 5.0f);
+  feed(a, 0, 30000, [](uint32_t) { return 11.5f; });
+  TEST_ASSERT_EQUAL(AlarmLevel::Crit, a.level());
+  a.add(0.0f, 30035);
+  TEST_ASSERT_TRUE(a.noBattery());
+  TEST_ASSERT_EQUAL(AlarmLevel::None, a.level());
+}
+
+static void test_reconnecting_raises_no_false_alarm() {
+  // Without a fresh start, 0 V readings in the 10 s average would pull it
+  // below 12.4 V for ~9 s after connecting, past the 5 s hold.
+  Alarm a(kCfg, 10, 5.0f);
+  feed(a, 0, 20000, [](uint32_t) { return 0.0f; });
+  uint32_t hit = feed(a, 20000, 60000, [](uint32_t) { return 13.2f; }, AlarmLevel::Warn);
+  TEST_ASSERT_EQUAL_UINT32(0, hit);
+  TEST_ASSERT_FALSE(a.noBattery());
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 13.2f, a.filteredV());
+}
+
+static void test_flat_battery_still_alarms() {
+  // A deeply discharged pack is still far above 5 V.
+  Alarm a(kCfg, 10, 5.0f);
+  feed(a, 0, 30000, [](uint32_t) { return 10.5f; });
+  TEST_ASSERT_FALSE(a.noBattery());
+  TEST_ASSERT_EQUAL(AlarmLevel::Crit, a.level());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_filter_is_10s_average);
@@ -162,5 +198,9 @@ int main() {
   RUN_TEST(test_no_trigger_from_6A_tx_pulses);
   RUN_TEST(test_real_low_battery_still_triggers_during_tx);
   RUN_TEST(test_thresholds_adjustable);
+  RUN_TEST(test_no_battery_is_not_an_alarm);
+  RUN_TEST(test_unplugging_clears_an_alarm_at_once);
+  RUN_TEST(test_reconnecting_raises_no_false_alarm);
+  RUN_TEST(test_flat_battery_still_alarms);
   return UNITY_END();
 }

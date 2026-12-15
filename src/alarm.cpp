@@ -55,12 +55,14 @@ float VoltFilter::value() const {
 }
 
 // ---------------- Alarm ----------------
-Alarm::Alarm(const AlarmConfig& cfg, int filterSeconds) : cfg_(cfg), filter_(filterSeconds) {}
+Alarm::Alarm(const AlarmConfig& cfg, int filterSeconds, float absentV)
+    : cfg_(cfg), filter_(filterSeconds), absentV_(absentV) {}
 
 void Alarm::reset() {
   filter_.reset();
   warn_ = Level();
   crit_ = Level();
+  noBattery_ = false;
 }
 
 void Alarm::Level::update(float v, float threshold, const AlarmConfig& c, uint32_t now) {
@@ -84,6 +86,12 @@ void Alarm::Level::update(float v, float threshold, const AlarmConfig& c, uint32
 }
 
 void Alarm::add(float volts, uint32_t now) {
+  if (volts < absentV_) {
+    if (!noBattery_) reset();   // clears any alarm and the average
+    noBattery_ = true;
+    return;
+  }
+  noBattery_ = false;
   filter_.add(volts, now);
   float v = filter_.value();
   warn_.update(v, cfg_.warnV, cfg_, now);

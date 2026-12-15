@@ -6,6 +6,10 @@
 // trigger it. A level is raised only after the filtered voltage has stayed
 // below its threshold for holdMs, and clears only above threshold +
 // hysteresis.
+//
+// Readings below absentV mean no battery is connected: no alarm, and the
+// average starts again from the battery's own voltage when one is connected,
+// so the 0 V readings can't raise a false alarm on reconnecting.
 
 #include <stdint.h>
 
@@ -46,7 +50,7 @@ struct AlarmConfig {
 
 class Alarm {
  public:
-  explicit Alarm(const AlarmConfig& cfg, int filterSeconds = 10);
+  explicit Alarm(const AlarmConfig& cfg, int filterSeconds = 10, float absentV = 0.0f);
 
   void setConfig(const AlarmConfig& cfg) { cfg_ = cfg; }
   const AlarmConfig& config() const { return cfg_; }
@@ -56,6 +60,7 @@ class Alarm {
   void add(float volts, uint32_t nowMs);
 
   AlarmLevel level() const;
+  bool  noBattery() const { return noBattery_; }
   bool  filteredValid() const { return filter_.valid(); }
   float filteredV() const { return filter_.value(); }
 
@@ -71,4 +76,6 @@ class Alarm {
   AlarmConfig cfg_;
   VoltFilter  filter_;
   Level       warn_, crit_;
+  float       absentV_;
+  bool        noBattery_ = false;
 };

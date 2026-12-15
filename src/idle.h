@@ -22,6 +22,10 @@ class IdleTimer {
     return d > 0 ? (uint32_t)d : 0;
   }
   bool expired(uint32_t nowMs) const { return idleMs(nowMs) >= limitMs_; }
+  uint32_t leftMs(uint32_t nowMs) const {
+    uint32_t idle = idleMs(nowMs);
+    return idle < limitMs_ ? limitMs_ - idle : 0;
+  }
 
  private:
   float    minV_;

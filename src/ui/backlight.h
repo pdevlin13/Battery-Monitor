@@ -24,6 +24,10 @@ bool dimmed();
 // in which case the press only wakes the screen and should be ignored.
 bool wake(uint32_t now);
 
+// No battery connected: dim at once and again 60 s after each press, as if
+// auto-dim were on. Off again restores the chosen level (unless auto-dim is on).
+void setNoBattery(bool on);
+
 // Critical alarm: full brightness, auto-dim suspended.
 void forceFull(bool on);
 

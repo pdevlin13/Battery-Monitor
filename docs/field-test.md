@@ -46,6 +46,7 @@ Do these in order; each is saved straight away.
 | Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
 | Resume | Run 3 min, `stats`, power off, on, double press to Resume, long press | Totals back to within 60 s |
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
+| No battery | Unplug the battery, then plug it back in | Grey "NO BATTERY" banner with the minutes to sleep, dashes on Main, dimmed backlight, no alarm. On reconnecting: banner gone, normal brightness, no false warning |
 | Power save | No battery, no USB, leave it switched on | "No battery 30 min", deep sleep after 30 min. A battery or a press restarts the time. Switch off and on: the prompt defaults to New |
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA; the INA226 is powered down first) |
 | Log export | Desktop app, Logs tab: Download new, then Graph selected (opens the Graph tab) (or `python tools/download.py COMx` and `python tools/plot.py logs/*.csv`) | One CSV per session; each graphs |
