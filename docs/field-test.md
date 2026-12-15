@@ -46,7 +46,8 @@ Do these in order; each is saved straight away.
 | Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
 | Resume | Run 3 min, `stats`, power off, on, double press to Resume, long press | Totals back to within 60 s |
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
-| Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA) |
+| Power save | No battery, no USB, leave it switched on | "No battery 30 min", deep sleep after 30 min. A battery or a press restarts the time. Switch off and on: the prompt defaults to New |
+| Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA; the INA226 is powered down first) |
 | Log export | Desktop app, Logs tab: Download new, then Graph selected (opens the Graph tab) (or `python tools/download.py COMx` and `python tools/plot.py logs/*.csv`) | One CSV per session; each graphs |
 | Battery switch | Menu → Battery → Bat 2, hold to save; then power off and on | "Bat 2: new session"; Main shows Bat 2's name and capacity; after the power cycle Bat 2 is still in use |
 | Desktop app | `python tools/monitor_gui.py`, Connect, Settings tab: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |

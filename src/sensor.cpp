@@ -209,6 +209,10 @@ bool zeroing() { return zeroLeft_ > 0; }
 
 void forceReinit() { reinit(millis()); }
 
+void powerDown() {
+  if (present_) writeReg(REG_CONFIG, kConfig & ~0x0007);   // MODE = 000: power-down
+}
+
 void dumpRegisters(Print& out) {
   const struct { uint8_t r; const char* n; } regs[] = {
     {REG_CONFIG, "CONFIG"}, {REG_SHUNT, "SHUNT"}, {REG_BUS, "BUS"}, {REG_POWER, "POWER"},

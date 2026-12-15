@@ -219,6 +219,8 @@ The monitor runs from its own small LiPo cell, separate from the radio battery, 
 2. Switch the monitor off and on.
 3. At the prompt, Resume is already highlighted, so the session carries on.
 
+**No-battery sleep:** if the monitor is switched on with no battery connected for 30 minutes, for example by accident in a rucksack, it shows "No battery 30 min", saves the session and goes to sleep, so its cell isn't run flat. Connecting a battery, or pressing the button, starts the 30 minutes again, and so does the desktop app while it's connected. To wake it, switch it off and on; the prompt defaults to New. If USB is plugged in, the board runs from USB and the switch won't restart it: unplug USB first.
+
 **Run time:** **To come**, after a full run-down test.
 
 ## 10. The desktop app
@@ -294,13 +296,13 @@ If the flasher won't connect, hold the BOOT button while you click Connect and l
 
 | Problem | What to check |
 | --- | --- |
-| Screen blank | The monitor's switch is on; the cell isn't flat (charge it from USB with the switch on) |
+| Screen blank | The monitor's switch is on; the cell isn't flat (charge it from USB with the switch on). If it was left on with no battery, it sleeps after 30 minutes: switch off and on (unplug USB first if it's plugged in) |
 | Screen blank after the BOOT tab was held at switch-on | It started in download mode. Switch off and on without pressing it |
 | Monitor restarts on its own | The EN (reset) button is being pressed: check nothing presses on it. Otherwise, check the cell's charge |
 | Main says the sensor is missing | The INA226 isn't answering. Run `i2c` on the Console tab; the [README](../README.md#if-the-ina226-isnt-found) has the steps. The monitor keeps retrying and recovers on its own when it answers |
 | Current reads tens of mA with nothing connected | Run Zero again with no load. If it's still high, VBS may be wired through the filter resistor rather than straight from the shunt pad (see the build guide) |
 | State of charge looks wrong | The capacity and start charge for the battery in use (Settings tab) |
-| Time left jumps about | Normal: it follows the last few minutes' current (see [section 7](#time-left)) |
+| Time left drifts during a pile-up | Normal: it follows your current averaged over about 10 minutes (see [section 7](#time-left)) |
 | Alarm came on during a long FM over | See [section 8](#8-the-low-voltage-alarm): check the voltage on receive |
 | Desktop app can't find the monitor | The USB lead carries data, the CH340 driver is installed, and no other program has the port open |
 | Picture slightly off-centre in the window | `pattern` on the Console tab shows the screen's edges; `shift <x> [y]` moves the picture a few pixels |

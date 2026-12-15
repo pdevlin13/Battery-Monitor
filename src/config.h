@@ -62,6 +62,13 @@ constexpr float CELL_TAU_S         = 10.0f; // smoothing of the cell reading
 constexpr uint32_t CELL_SAMPLE_MS  = 1000;
 constexpr uint32_t CELL_SLEEP_MSG_MS = 3000; // "sleeping" message before sleep
 
+// ---------------- Power save ----------------
+// Switched on by accident (in a rucksack): with no battery for this long,
+// save and deep sleep; a power cycle wakes it. Any battery reading, button
+// press or serial command restarts the time.
+constexpr float    NO_BATTERY_V        = 5.0f;              // below this: no battery
+constexpr uint32_t NO_BATTERY_SLEEP_MS = 30UL * 60 * 1000;  // 30 min
+
 // ---------------- Timing ----------------
 constexpr uint32_t UI_REFRESH_MS      = 250;    // numbers at 4 Hz
 constexpr float    STATS_EMA_TAU_S    = 600.0f; // current average for time remaining (10 min:

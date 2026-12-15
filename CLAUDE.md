@@ -186,6 +186,7 @@ The monitor must not interfere with the receiver and must run all day on its own
 - **Radios off:** Wi-Fi and Bluetooth are never initialised, so they stay off. Do not include `WiFi.h`, call `WiFi.mode()` or `btStop()`, or use any BT library: each links a full radio stack (about 580 KB of flash between them) to switch off something that was never on.
 - **Low power:** CPU at 80 MHz; target under 100 mA average from the cell at 50 % backlight.
 - **Monitor cell:** read through the GPIO34 divider using calibrated ADC; warn at 3.5 V, save session and enter deep sleep at 3.3 V. The sleep has no wake source: charge the cell, then switch off and on. Waking on the BOOT button isn't used because the button would still be held as the chip restarts, and GPIO0 low at reset starts the download mode.
+- **Power save:** if no battery has been seen (no reading of 5 V or more) for 30 minutes, save the session and deep sleep the same way, so a monitor switched on by accident in a rucksack doesn't run its cell flat. Any battery reading, button press or serial command restarts the time, so the desktop app keeps it awake on the bench. The next power-up defaults to New. Before either sleep, put the INA226 into power-down (about 0.33 mA saved). On USB power the switch doesn't restart the board: unplug USB, then switch off and on.
 - **Robustness against RF:** I²C at 100 kHz, error retry and re-init, task watchdog enabled, no blocking delays in the main loop.
 - **Safety of the radio path:** firmware never switches or interrupts the main current; a firmware crash must not affect the radio.
 - **Strapping pins:** do not drive GPIO0 at boot; leave GPIO12 unused.
@@ -230,6 +231,7 @@ src/
   stats.*         coulomb counting, peaks, averages, SoC, time remaining
   alarm.*         filtered voltage, thresholds, hysteresis
   cell.*          monitor cell ADC, low-cell sleep
+  idle.h          power save: no battery for 30 min, sleep
   settings.*      NVS load/save, battery profiles, presets
   config_kv.*     key=value settings protocol (config / set)
   controls.*      single-button state machine
@@ -256,6 +258,7 @@ Build in this order, each milestone working on the hardware before the next star
 11. **Single-button controls:** replace the two-button scheme built in milestones 4–7 with the single-button controls above (menu, value steps, timeout, power-up prompt). Update the serial button-simulation commands, the README's "Using it" section and `docs/field-test.md` to match. GPIO33 is no longer used.
 12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and the desktop configuration tool.
 13. **Desktop app:** merge the configuration tool, calibration and log download and graphs into one window, `tools/monitor_gui.py`, with live readings and a serial console. `download.py` and `plot.py` stay as command-line tools.
+14. **Power save:** deep sleep after 30 minutes with no battery connected, in case the monitor is switched on by accident (`idle.h`, host-tested).
 
 ## Testing and acceptance
 
@@ -271,6 +274,7 @@ The firmware is done when every check below passes on the built unit.
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
 | RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
+| Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
 | Battery profiles | Choose another battery from the menu; power cycle | New session on the new battery's capacity and alarms; the choice survives the power cycle |
 | Desktop app | With `monitor_gui.py`: read, edit, write and read back the settings; save and load a file; calibrate; download and graph a session | Values match; no reset of the board |
