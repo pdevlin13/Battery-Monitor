@@ -24,7 +24,7 @@ class FakeMonitor:
         for i in range(1, 5):
             self.cfg.update({f"bat{i}.name": f"Bat {i}", f"bat{i}.capacity": "2500",
                              f"bat{i}.chem": "lifepo4", f"bat{i}.alarm": "12.40,12.00"})
-        self.cfg.update({"start": "100", "backlight": "50", "autodim": "0", "graph": "2",
+        self.cfg.update({"start": "100", "backlight": "50", "autodim": "0", "powersave": "1", "graph": "2",
                          "shunt": "0.005000", "gain": "1.00000", "vgain": "1.00000",
                          "zero_ma": "0.00", "cellgain": "1.0000"})
         self.out = b""
@@ -170,7 +170,7 @@ def check(cond, msg):
 # ---------------- monitor_link ----------------
 port = link.open_port("COM9")
 cfg = link.read_config(port)
-check(cfg["bat1.name"] == "Bat 1" and len(cfg) == 27, "read_config skips status lines")
+check(cfg["bat1.name"] == "Bat 1" and len(cfg) == 28, "read_config skips status lines")
 check(link.validate(cfg) == [], "defaults validate")
 check(set(link.all_keys()) == set(cfg) - {"version"}, "all_keys matches the firmware's keys")
 

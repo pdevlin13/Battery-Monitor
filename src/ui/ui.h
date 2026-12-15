@@ -43,8 +43,11 @@ struct UiModel {
   float         filteredV;     // what the alarm judges (~10 s average)
   bool          flashOn;       // critical: border and V figure flash red
   bool          noBattery;     // reading below NO_BATTERY_V: banner, no figures
-  uint32_t      sleepInS;      // power save: seconds until the no-battery sleep
+  uint32_t      sleepInS;      // power save: seconds until the no-battery sleep;
+                               // UI_NO_SLEEP when power save is off
 };
+
+constexpr uint32_t UI_NO_SLEEP = UINT32_MAX;
 
 namespace ui {
 

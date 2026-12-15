@@ -507,6 +507,7 @@ class SettingsTab:
         self.start = tk.StringVar()
         self.backlight = tk.StringVar()
         self.autodim = tk.BooleanVar()
+        self.powersave = tk.BooleanVar()
         self.graph = tk.StringVar()
         ttk.Label(gen, text="Start charge %").grid(row=0, column=0, sticky="w")
         ttk.Spinbox(gen, from_=1, to=100, increment=10, textvariable=self.start,
@@ -519,6 +520,9 @@ class SettingsTab:
                      state="readonly").grid(row=0, column=5, padx=4)
         ttk.Checkbutton(gen, text="Auto-dim after 60 s", variable=self.autodim).grid(
             row=0, column=6, padx=(12, 0))
+        ttk.Checkbutton(gen, text="Power save (sleep after 30 min with no battery)",
+                        variable=self.powersave).grid(row=1, column=0, columnspan=7, sticky="w",
+                                                      pady=(2, 4))
 
         cal = ttk.LabelFrame(f, text="Stored calibration (use the Calibration tab to measure "
                                      "it; type values here only to restore them)")
@@ -546,6 +550,7 @@ class SettingsTab:
         self.start.set(cfg.get("start", ""))
         self.backlight.set(cfg.get("backlight", ""))
         self.autodim.set(cfg.get("autodim") == "1")
+        self.powersave.set(cfg.get("powersave", "1") == "1")
         self.graph.set(cfg.get("graph", ""))
         for key, var in self.cal.items():
             var.set(cfg.get(key, ""))
@@ -558,6 +563,7 @@ class SettingsTab:
         cfg["start"] = self.start.get().strip()
         cfg["backlight"] = self.backlight.get()
         cfg["autodim"] = "1" if self.autodim.get() else "0"
+        cfg["powersave"] = "1" if self.powersave.get() else "0"
         cfg["graph"] = self.graph.get()
         for key, var in self.cal.items():
             cfg[key] = var.get().strip()

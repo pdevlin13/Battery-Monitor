@@ -111,6 +111,22 @@ static void test_cycling_items_wrap() {
   TEST_ASSERT_TRUE(s.autoDim);
 }
 
+static void test_power_save_on_by_default_and_toggles() {
+  Settings s = defaultSettings();
+  TEST_ASSERT_TRUE(s.powerSave);
+  char b[24];
+  menu::format(s, menu::PowerSave, b, sizeof b);
+  TEST_ASSERT_EQUAL_STRING("On", b);
+  TEST_ASSERT_EQUAL_STRING("Power save", menu::label(menu::PowerSave));
+  menu::step(s, menu::PowerSave);
+  TEST_ASSERT_FALSE(s.powerSave);
+  menu::format(s, menu::PowerSave, b, sizeof b);
+  TEST_ASSERT_EQUAL_STRING("Off", b);
+  menu::step(s, menu::PowerSave);
+  TEST_ASSERT_TRUE(s.powerSave);
+  TEST_ASSERT_FALSE(menu::isAction(menu::PowerSave));
+}
+
 static void test_battery_profiles() {
   Settings s = defaultSettings();
   TEST_ASSERT_EQUAL_STRING("Bat 1", s.bat[0].name);
@@ -204,6 +220,7 @@ int main() {
   RUN_TEST(test_capacity_steps_through_list_and_wraps);
   RUN_TEST(test_start_pct_10_percent_steps_wrap);
   RUN_TEST(test_cycling_items_wrap);
+  RUN_TEST(test_power_save_on_by_default_and_toggles);
   RUN_TEST(test_battery_profiles);
   RUN_TEST(test_validate_repairs_battery_names);
   RUN_TEST(test_actions_change_nothing);

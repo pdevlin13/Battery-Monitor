@@ -137,6 +137,7 @@ Everything is done with one button, pressed through the flexible tab in the lid.
 | Chemistry | LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S | Loads that chemistry's alarm voltages |
 | Warning V, Critical V | 0.1 V steps | Of the battery in use |
 | Auto-dim | On, off | Dims the backlight after 60 s without a press |
+| Power save | On, off | On (the default): sleeps after 30 minutes with no battery connected. See [The monitor's own cell](#9-the-monitors-own-cell) |
 | Reset session | | Needs a second long press to confirm |
 | Exit | | |
 
@@ -212,7 +213,7 @@ The monitor runs from its own small LiPo cell, separate from the radio battery, 
 - **Off:** full.
 - **Blinking:** no cell connected.
 
-Charging with no radio battery connected, the monitor goes to sleep after 30 minutes (see No-battery sleep below). That's normal: the charger works on its own, so the cell carries on charging while the monitor sleeps, and the charge light still shows its progress. To keep the screen on while charging, leave the desktop app connected. Afterwards, unplug USB, then switch off and on to wake it.
+Charging with no radio battery connected, the monitor goes to sleep after 30 minutes (see No-battery sleep below). That's normal: the charger works on its own, so the cell carries on charging while the monitor sleeps, and the charge light still shows its progress. To keep the screen on while charging, leave the desktop app connected, or turn **Power save** off in the menu. Afterwards, unplug USB, then switch off and on to wake it.
 
 **The cell icon** at the top right of every screen shows its charge:
 - **USB:** running from USB.
@@ -226,6 +227,8 @@ Charging with no radio battery connected, the monitor goes to sleep after 30 min
 3. At the prompt, Resume is already highlighted, so the session carries on.
 
 **No-battery sleep:** if the monitor is switched on with no battery connected for 30 minutes, for example by accident in a rucksack, it counts down on the "NO BATTERY" banner, then shows "No battery 30 min", saves the session and goes to sleep, so its cell isn't run flat. Connecting a battery, or pressing the button, starts the 30 minutes again, and so does the desktop app while it's connected. To wake it, switch it off and on; the prompt defaults to New. If USB is plugged in, the board runs from USB and the switch won't restart it: unplug USB first.
+
+To stop it sleeping, for a long session on the bench or on charge, turn **Power save** off in the menu (or untick it in the desktop app's Settings tab). The banner then shows just "NO BATTERY", with no countdown. Remember to turn it back on before packing the monitor away.
 
 **Run time:** **To come**, after a full run-down test.
 

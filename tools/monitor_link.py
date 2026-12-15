@@ -32,7 +32,7 @@ BACKLIGHT_LEVELS = ("25", "50", "100")
 GRAPH_WINDOWS = ("2", "10", "30")
 
 BATTERY_FIELDS = ("name", "capacity", "chem", "alarm")
-GENERAL_KEYS = ("start", "backlight", "autodim", "graph")
+GENERAL_KEYS = ("start", "backlight", "autodim", "powersave", "graph")
 CAL_KEYS = ("shunt", "gain", "vgain", "zero_ma", "cellgain")
 
 
@@ -144,6 +144,8 @@ def validate(cfg):
         errors.append("backlight: 25, 50 or 100")
     if cfg.get("autodim") not in ("0", "1"):
         errors.append("autodim: 0 or 1")
+    if cfg.get("powersave") not in ("0", "1"):
+        errors.append("powersave: 0 or 1")
     if cfg.get("graph") not in GRAPH_WINDOWS:
         errors.append("graph: 2, 10 or 30")
     number("shunt", 0.001, 0.02)

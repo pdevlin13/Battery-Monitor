@@ -40,7 +40,7 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
 - **No battery:** with no battery connected it shows "NO BATTERY" and dims the screen, rather than raising the alarm.
-- **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep too. Switch off and on to wake it.
+- **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep too. Switch off and on to wake it. Power save can be turned off in the menu.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it on the PC.
 - **Desktop app:** one window on the PC for live readings, the settings (edit, save to a file, write back), calibration step by step, and downloading and graphing the logs.
@@ -140,7 +140,7 @@ Everything is done with the board's BOOT button: a single press, a double press,
 | Reset confirm | Cancel | Cancel | Reset the session |
 | Power-up prompt | – | Switch between Resume and New | Confirm now |
 
-The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes (30 s while you're editing a value), and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
+The menu items are battery, backlight, graph window, capacity, start charge, chemistry preset (LiFePO4 4S, Li-ion 3S, SLA, LiPo 3S), warning and critical voltage, auto-dim, power save, reset session and exit. Capacity, chemistry and the alarm voltages belong to the battery in use. With no press for 10 s the menu closes (30 s while you're editing a value), and an unsaved edit is dropped. Calibration (shunt, gains, zero) is by serial command or the desktop tool.
 
 <p>
   <img src="docs/images/menu_choosing_battery.png" width="320" alt="Menu choosing battery 2, Bioenno 3A, with its 3000 mAh capacity shown below">
@@ -262,7 +262,7 @@ Type `help` for the list on the monitor itself.
 
 If the display sits slightly off-centre in the case window, `pattern` shows a 1-pixel white border on the panel's outermost pixels: any side you can't see is under the bezel. `shift <x> [y]` then moves the picture by that many pixels (positive is right or down, up to 12). The same amount is lost off the opposite edge, and the screens keep 2–4 pixels of margin there. The setting is saved straight away and isn't affected by `defaults`. The prototype needed `shift 3` with its first lid; the current lid (hardware/enclosure) brings that down to `shift 1`.
 
-`config` and `set` are what the desktop app uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
+`config` and `set` are what the desktop app uses, and work by hand too. Keys are `active` (1–4), `bat1.name` … `bat4.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `sla` or `lipo3s`; this also loads its alarm preset), `batN.alarm=<warn>,<crit>`, `start`, `backlight` (25, 50, 100), `autodim` (0, 1), `powersave` (0, 1), `graph` (2, 10, 30), `shunt`, `gain`, `vgain`, `zero_ma` and `cellgain`. For example `set bat2.capacity=6000`. Each reply is `# ok …` or `# err <key>: <why>`, and a refused value changes nothing.
 
 ## Getting the logs off
 

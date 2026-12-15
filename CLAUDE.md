@@ -116,7 +116,7 @@ Four screens in landscape (320×170), high-contrast large digits on black, drawn
 | Main | Large V and A, W, SoC bar with %, time remaining, uptime, cell icon, alarm banner |
 | Graph | Scrolling V (top) and A (bottom) traces with min/max labels; window 2, 10 or 30 min |
 | Stats | mAh, Wh, peak A, min V, max V, average A, uptime |
-| Menu | Battery (1–4), backlight, graph window, capacity, start %, chemistry preset, warning V, critical V, auto-dim, reset session, exit. Capacity, chemistry and the alarm voltages are the active battery's. Calibration (shunt, gains, zero) is by serial command or the desktop tool only |
+| Menu | Battery (1–4), backlight, graph window, capacity, start %, chemistry preset, warning V, critical V, auto-dim, power save, reset session, exit. Capacity, chemistry and the alarm voltages are the active battery's. Calibration (shunt, gains, zero) is by serial command or the desktop tool only |
 
 **Button (single-button controls)**
 
@@ -157,7 +157,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 - Chemistry preset: LiFePO4 4S (sets alarm defaults); also Li-ion 3S, LiPo 3S and SLA presets
 - Shunt resistance: 0.005 Ω; current gain: 1.000; voltage gain: 1.000; zero offset: 0 mA (measured with no load)
 - Calibration changed over serial (`calA`, `calV`, `zero`, `shunt`, `gain`, `vgain`) is saved straight away
-- Backlight level, auto-dim on/off, graph window
+- Backlight level, auto-dim on/off, graph window, power save on/off (default on)
 
 **Battery profiles**
 
@@ -165,7 +165,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 
 **Configuration protocol and desktop app**
 
-- `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `lipo3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
+- `config` prints every setting as `key=value` between `# begin config` and `# end config`; `set key=value` changes one and answers `# ok key=value` or `# err key: why`, changing nothing on an error. Keys: `active`, `batN.name`, `batN.capacity`, `batN.chem` (`lifepo4`, `liion3s`, `lipo3s`, `sla`; loads that chemistry's alarm preset), `batN.alarm=warn,crit`, `start`, `backlight`, `autodim`, `powersave`, `graph`, `shunt`, `gain`, `vgain`, `zero_ma`, `cellgain`. The format lives in `config_kv.*`, which is host-tested.
 - `tools/monitor_gui.py` (Python + Tkinter) is the one desktop app, with tabs for live readings (`watch` plus `stats`, `cell` and `alarm` every 5 s), settings, calibration, logs, graphs and a serial console. Settings: reads the config, edits it in a form, saves and loads JSON files, and writes back only what changed: a battery's alarm after its chemistry, and `active` last, after asking, since it starts a new session. Calibration: `zero`, `calV`, `calA` and `calCell` with the meter reading typed in and the monitor's reading alongside; it asks before a correction over 5 %, and a calibration always updates the form, so a later Write can't put old gains back. Logs: list, download and `clear`. Graph: the session CSVs on the PC, graphed in the tab (`plot.draw`) with title and alarm lines, the summary to copy and save as PNG; it works without the monitor. It holds one connection open, used by a worker thread, opened without toggling DTR/RTS; the serial code is in `tools/monitor_link.py`, shared with `download.py`, and `tools/test_monitor_link.py` tests it all against a simulated monitor.
 
 **Session persistence**
@@ -187,7 +187,7 @@ The monitor must not interfere with the receiver and must run all day on its own
 - **Radios off:** Wi-Fi and Bluetooth are never initialised, so they stay off. Do not include `WiFi.h`, call `WiFi.mode()` or `btStop()`, or use any BT library: each links a full radio stack (about 580 KB of flash between them) to switch off something that was never on.
 - **Low power:** CPU at 80 MHz; target under 100 mA average from the cell at 50 % backlight.
 - **Monitor cell:** read through the GPIO34 divider using calibrated ADC; warn at 3.5 V, save session and enter deep sleep at 3.3 V. The sleep has no wake source: charge the cell, then switch off and on. Waking on the BOOT button isn't used because the button would still be held as the chip restarts, and GPIO0 low at reset starts the download mode.
-- **Power save:** if no battery has been seen (no reading of 5 V or more) for 30 minutes, save the session and deep sleep the same way, so a monitor switched on by accident in a rucksack doesn't run its cell flat. Any battery reading, button press or serial command restarts the time, so the desktop app keeps it awake on the bench. The next power-up defaults to New. Before either sleep, put the INA226 into power-down (about 0.33 mA saved). On USB power the switch doesn't restart the board: unplug USB, then switch off and on.
+- **Power save:** if no battery has been seen (no reading of 5 V or more) for 30 minutes, save the session and deep sleep the same way, so a monitor switched on by accident in a rucksack doesn't run its cell flat. Any battery reading, button press or serial command restarts the time, so the desktop app keeps it awake on the bench. The next power-up defaults to New. Power save is on by default and can be turned off in the menu or with `powersave=0`, for long bench or charging sessions; the "NO BATTERY" banner then shows no countdown. Before either sleep, put the INA226 into power-down (about 0.33 mA saved). On USB power the switch doesn't restart the board: unplug USB, then switch off and on.
 - **Robustness against RF:** I²C at 100 kHz, error retry and re-init, task watchdog enabled, no blocking delays in the main loop.
 - **Safety of the radio path:** firmware never switches or interrupts the main current; a firmware crash must not affect the radio.
 - **Strapping pins:** do not drive GPIO0 at boot; leave GPIO12 unused.
@@ -259,7 +259,7 @@ Build in this order, each milestone working on the hardware before the next star
 11. **Single-button controls:** replace the two-button scheme built in milestones 4–7 with the single-button controls above (menu, value steps, timeout, power-up prompt). Update the serial button-simulation commands, the README's "Using it" section and `docs/field-test.md` to match. GPIO33 is no longer used.
 12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and the desktop configuration tool.
 13. **Desktop app:** merge the configuration tool, calibration and log download and graphs into one window, `tools/monitor_gui.py`, with live readings and a serial console. `download.py` and `plot.py` stay as command-line tools.
-14. **Power save:** deep sleep after 30 minutes with no battery connected, in case the monitor is switched on by accident (`idle.h`, host-tested).
+14. **Power save:** deep sleep after 30 minutes with no battery connected, in case the monitor is switched on by accident (`idle.h`, host-tested). A menu setting turns it off.
 
 ## Testing and acceptance
 
@@ -276,7 +276,7 @@ The firmware is done when every check below passes on the built unit.
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
 | RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
-| Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New |
+| Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New. With power save off in the menu, no countdown and no sleep |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
 | Battery profiles | Choose another battery from the menu; power cycle | New session on the new battery's capacity and alarms; the choice survives the power cycle |
 | Desktop app | With `monitor_gui.py`: read, edit, write and read back the settings; save and load a file; calibrate; download and graph a session | Values match; no reset of the board |

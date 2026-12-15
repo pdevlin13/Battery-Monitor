@@ -73,6 +73,7 @@ void configLines(const Settings& s, void (*out)(const char*, void*), void* ctx) 
   line("start=%u", (unsigned)s.startPct);
   line("backlight=%u", (unsigned)BL_LEVELS_PCT[s.backlightIndex % sizeof BL_LEVELS_PCT]);
   line("autodim=%d", s.autoDim ? 1 : 0);
+  line("powersave=%d", s.powerSave ? 1 : 0);
   line("graph=%u", (unsigned)kGraphMin[s.graphWindow % 3]);
   line("shunt=%.6f", (double)s.shuntOhm);
   line("gain=%.5f", (double)s.currentGain);
@@ -133,6 +134,9 @@ bool configSet(Settings& s, const char* key, const char* value, char* err, size_
   } else if (!strcmp(key, "autodim")) {
     if (!parseLong(value, &iv) || (iv != 0 && iv != 1)) return fail(err, n, "autodim: 0 or 1"), false;
     t.autoDim = iv == 1;
+  } else if (!strcmp(key, "powersave")) {
+    if (!parseLong(value, &iv) || (iv != 0 && iv != 1)) return fail(err, n, "powersave: 0 or 1"), false;
+    t.powerSave = iv == 1;
   } else if (!strcmp(key, "graph")) {
     int i = 0;
     if (!parseLong(value, &iv)) iv = -1;
