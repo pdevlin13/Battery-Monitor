@@ -305,7 +305,7 @@ static UiModel buildModel() {
   m.filteredV    = battAlarm.filteredV();
   m.flashOn      = (millis() / 500) % 2;
   m.noBattery    = battAlarm.noBattery() && sensor::ok();
-  m.sleepInS     = noBattery.leftMs(millis()) / 1000;
+  m.sleepInS     = settings.powerSave ? noBattery.leftMs(millis()) / 1000 : UI_NO_SLEEP;
   return m;
 }
 
@@ -619,7 +619,7 @@ void loop() {
   alarmUpdate();
   zeroUpdate();
   cellUpdate(now);
-  if (!sleepAt && noBattery.expired(now)) {
+  if (!sleepAt && settings.powerSave && noBattery.expired(now)) {
     Serial.printf("no battery for %lu min: sleeping\n", (unsigned long)(NO_BATTERY_SLEEP_MS / 60000));
     startSleep(now, "No battery 30 min", "Sleeping. Switch off/on to wake", false);
   }

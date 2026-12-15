@@ -1,14 +1,19 @@
 #include "settings_nvs.h"
 
 #include <Preferences.h>
+#include <stddef.h>
+#include <string.h>
 
 namespace {
 constexpr const char* NS  = "batmon";
 constexpr const char* KEY = "settings";
 // Bump when Settings changes layout. A mismatch loads defaults, which
 // loses calibration: once units are in use, migrate old records instead.
-// v2: cellGain added; v3: four battery profiles (before any unit had saved settings).
-constexpr uint16_t VERSION = 3;
+// v2: cellGain added; v3: four battery profiles (before any unit had saved settings);
+// v4: powerSave added at the end. A v3 record is the same bytes without it, so
+// it loads with power save on.
+constexpr uint16_t VERSION = 4;
+constexpr uint16_t V3_SIZE = offsetof(Settings, powerSave);
 
 constexpr const char* SESSION_KEY = "session";
 constexpr uint16_t SESSION_VERSION = 3;   // v2 flatSleep, v3 battery (no unit in use yet)
@@ -33,10 +38,17 @@ bool load(Settings& out) {
   Preferences p;
   if (!p.begin(NS, true)) return false;
   Record r;
-  size_t n = p.isKey(KEY) && p.getBytesLength(KEY) == sizeof r ? p.getBytes(KEY, &r, sizeof r) : 0;
+  const size_t v3Len = offsetof(Record, s) + V3_SIZE;
+  size_t len = p.isKey(KEY) ? p.getBytesLength(KEY) : 0;
+  size_t n = len == sizeof r || len == v3Len ? p.getBytes(KEY, &r, sizeof r) : 0;
   p.end();
-  if (n != sizeof r || r.version != VERSION || r.size != sizeof(Settings)) return false;
-  out = r.s;
+  if (n == sizeof r && r.version == VERSION && r.size == sizeof(Settings)) {
+    out = r.s;
+  } else if (n == v3Len && r.version == 3 && r.size == V3_SIZE) {
+    memcpy(&out, &r.s, V3_SIZE);   // out keeps the default for everything after
+  } else {
+    return false;
+  }
   validate(out);   // repair anything out of range
   return true;
 }

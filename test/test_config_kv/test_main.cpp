@@ -38,7 +38,8 @@ static void test_defaults_listed() {
   TEST_ASSERT_EQUAL_STRING("start=100", v[18].c_str());
   TEST_ASSERT_EQUAL_STRING("backlight=50", v[19].c_str());
   TEST_ASSERT_EQUAL_STRING("cellgain=1.0000", v.back().c_str());
-  TEST_ASSERT_EQUAL(27, (int)v.size());
+  TEST_ASSERT_EQUAL_STRING("powersave=1", v[21].c_str());
+  TEST_ASSERT_EQUAL(28, (int)v.size());
 }
 
 // Everything the monitor prints can be sent back and gives the same settings.
@@ -89,7 +90,7 @@ static void test_rejects_bad_values_unchanged() {
     "bat1.name=Far too long a name",
     "bat5.name=x",
     "active=0", "active=5",
-    "start=0", "backlight=75", "autodim=2", "graph=5",
+    "start=0", "backlight=75", "autodim=2", "powersave=2", "powersave=on", "graph=5",
     "gain=1.5", "shunt=0.5", "shunt=abc",
     "version=2", "colour=red",
   };
@@ -100,6 +101,18 @@ static void test_rejects_bad_values_unchanged() {
   }
   set(s, "bat1.alarm=12.0,12.4", err);
   TEST_ASSERT_EQUAL_STRING("alarm: 8-15 V, warning above critical", err);
+}
+
+static void test_powersave_key() {
+  Settings s = defaultSettings();
+  auto l = lines(s);
+  bool found = false;
+  for (auto& x : l) found |= x == "powersave=1";
+  TEST_ASSERT_TRUE(found);
+  TEST_ASSERT_TRUE(set(s, "powersave=0"));
+  TEST_ASSERT_FALSE(s.powerSave);
+  TEST_ASSERT_TRUE(set(s, "powersave=1"));
+  TEST_ASSERT_TRUE(s.powerSave);
 }
 
 static void test_names_may_contain_spaces_and_equals() {
@@ -115,5 +128,6 @@ int main() {
   RUN_TEST(test_chem_loads_preset_thresholds);
   RUN_TEST(test_rejects_bad_values_unchanged);
   RUN_TEST(test_names_may_contain_spaces_and_equals);
+  RUN_TEST(test_powersave_key);
   return UNITY_END();
 }

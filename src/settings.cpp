@@ -56,6 +56,7 @@ Settings defaultSettings() {
   s.autoDim        = false;
   s.graphWindow    = DEFAULT_GRAPH_WINDOW;
   s.cellGain       = 1.0f;
+  s.powerSave      = true;
   return s;
 }
 
@@ -118,7 +119,7 @@ const int NUM_CAPACITIES = sizeof CAPACITIES / sizeof CAPACITIES[0];
 const char* label(int item) {
   static const char* const kLabels[COUNT] = {
     "Battery", "Backlight", "Graph window", "Capacity", "Start charge", "Chemistry",
-    "Warning",   "Critical",     "Auto-dim", "Reset session", "Exit",
+    "Warning",   "Critical",     "Auto-dim", "Power save", "Reset session", "Exit",
   };
   return item >= 0 && item < COUNT ? kLabels[item] : "";
 }
@@ -140,6 +141,7 @@ void format(const Settings& s, int item, char* b, size_t n) {
     case WarnV:     snprintf(b, n, "%.1f V", activeBattery(s).warnV); break;
     case CritV:     snprintf(b, n, "%.1f V", activeBattery(s).critV); break;
     case AutoDim:   snprintf(b, n, "%s", s.autoDim ? "On" : "Off"); break;
+    case PowerSave: snprintf(b, n, "%s", s.powerSave ? "On" : "Off"); break;
     default: if (n) b[0] = 0;
   }
 }
@@ -184,6 +186,9 @@ void step(Settings& s, int item) {
     }
     case AutoDim:
       s.autoDim = !s.autoDim;
+      break;
+    case PowerSave:
+      s.powerSave = !s.powerSave;
       break;
     default:
       break;

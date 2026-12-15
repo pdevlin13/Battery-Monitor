@@ -13,6 +13,7 @@
 //   start=100                     start charge %, 1-100
 //   backlight=50                  25 | 50 | 100
 //   autodim=0                     0 | 1
+//   powersave=1                   0 | 1: sleep after 30 min with no battery
 //   graph=2                       2 | 10 | 30 minutes
 //   shunt=0.005000                ohm
 //   gain=1.00000  vgain=1.00000   current and voltage gain, 0.8-1.2

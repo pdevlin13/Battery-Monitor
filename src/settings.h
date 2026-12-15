@@ -29,6 +29,8 @@ struct Settings {
   bool      autoDim;
   uint8_t   graphWindow;      // into GraphHistory::WINDOW_MIN
   float     cellGain;         // monitor cell divider correction (serial calCell)
+  bool      powerSave;        // sleep after 30 min with no battery (idle.h).
+                              // Kept last: settings_nvs migrates v3 records by length.
 };
 
 Settings defaultSettings();
@@ -54,7 +56,7 @@ namespace menu {
 
 // Capacity, Chemistry, Warning and Critical edit the selected battery.
 enum Item : uint8_t {
-  BatteryItem, Backlight, GraphWin, Capacity, StartPct, Chem, WarnV, CritV, AutoDim, Reset, Exit,
+  BatteryItem, Backlight, GraphWin, Capacity, StartPct, Chem, WarnV, CritV, AutoDim, PowerSave, Reset, Exit,
   COUNT
 };
 
