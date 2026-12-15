@@ -41,7 +41,6 @@ The wiring and shunt board diagrams are drawn by `diagrams/make_diagrams.py`. Ed
 Print the three parts in `hardware/enclosure/`: `base.stl`, `lid.stl` and `divider.stl`. They're already laid flat for printing.
 
 - Use **PETG**. PLA is fine for a test fit but softens at 55–60 °C, which a car or a summer summit can reach.
-- Print the lid with 4 perimeters so the BOOT tab's hinge is strong.
 - Do a test fit with the bare ESP32 board before lining anything. The board should sit on the divider's two locating pins at the USB end and on the two screw posts at the far end, and the USB-C plug should go in with the lid on.
 
 The case was refined over six test fits on the prototype. If your board differs, every dimension is a named setting at the top of `case.py`; the [enclosure README](../hardware/enclosure/README.md) explains them and how to regenerate the STLs.
