@@ -188,7 +188,9 @@ It shows `--:--` when the average current is below 50 mA (nothing much is drawin
 
 The alarm is on screen only; there's no buzzer.
 
-<img src="images/alarm_warning_main.png" width="320" alt="Main screen with the amber warning banner">
+<img src="images/alarm_warning_main.png" width="320" alt="Main screen with the amber warning banner"> <img src="images/alarm_critical_main.png" width="320" alt="Main screen at critical: red BATTERY CRITICAL banner, red border and red voltage figure">
+
+*Warning (left) and critical (right). At critical the red border and voltage figure flash.*
 
 - **Warning:** an amber banner on every screen.
 - **Critical:** the screen border and the voltage figure flash red, and the backlight goes to full brightness. Auto-dim stays off until the alarm clears.
