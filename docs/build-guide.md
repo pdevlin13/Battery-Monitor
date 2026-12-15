@@ -10,7 +10,7 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 ## Safety first
 
-- **Fuse the battery lead.** The monitor has no fuse of its own. Fit an inline fuse rated for the radio, close to the battery: it protects the radio's supply and the monitor's 10 A path.
+- **Fuse the battery lead.** The monitor has no fuse of its own. Fit an inline fuse rated for the radio, it must be on the battery side of the monitor: it protects the radio's supply and the monitor's 10 A path.
 - **LiPo pouch cells catch fire when pierced or shorted.** The ESP32 board's header pins point straight at the cell, so trim them, cover the stubs with Kapton and fit the printed divider. Leave the cell room to swell, and never clamp it tight.
 - **Copper lining is a conductor next to your wiring.** All of it must be covered with Kapton before anything goes into the case, except the small patches on the wall tops where the lid's lining touches (section 7), which are outside the space where the wiring goes.
 - **Polarity.** There's no reverse-polarity protection. Assemble the Powerpoles to the usual convention (red +) and check the board's JST socket against the cell's leads with a meter before plugging in.
