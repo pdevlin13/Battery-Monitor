@@ -23,7 +23,7 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Enclosure lining | Copper foil tape with conductive adhesive (conducts on both sides), about 25 mm wide | 1 roll | 4.00 | 4.00 | RF screening. Overlap the strips; bond to common ground at one point. See the [build guide](build-guide.md) |
 | Lining insulation | Kapton (polyimide) tape, about 25 mm wide | 1 roll | 4.00 | 4.00 | Covers all the copper; watch cut edges at the window, button and lead exits |
 | Circuit board | Small piece of single-sided copper-clad board for the shunt and filter resistors (as built), or the shunt board PCB in `hardware/shunt-board/` (not yet built; 2 layers, 2 oz copper, plus 2 × M3 × 12 mm nylon screws with nuts, 2 × M3 × 5 mm nylon spacers and 2 × M2 × 6 mm self-tapping screws) | 1 | 4.00 | 4.00 | Cut the copper into pads with a Dremel or knife; the large pads carry 10 A and spread the shunt's heat. Keep the shunt path short |
-| Sundries | 2 × M2 × 6 mm self-tapping screws (ESP32 board; no longer than 6 mm); 2 × M2.5 × 8 mm countersunk self-tapping screws (lid; 6–10 mm fits); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; heatshrink | 1 | 4.00 | 4.00 | |
+| Sundries | 2 × M2 × 6 mm self-tapping screws (ESP32 board; no longer than 6 mm); 2 × M2.5 × 8 mm countersunk self-tapping screws (lid; 6–10 mm fits); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; short length of 0.5 mm² thin-wall wire (about 11 A) for the lining bond; heatshrink | 1 | 4.00 | 4.00 | |
 | **Total** | Core parts, as listed above | | | **58.81** | Excluding the optional display window below |
 | Display window (optional) | 2 mm clear acrylic + thin gasket | 1 | 2.00 | 2.00 | Protects the screen in a rucksack |
 
