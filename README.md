@@ -6,6 +6,8 @@ ESP32 firmware, and build information, for a small inline battery monitor. It si
 
 Setup and calibration are done from a PC with the [desktop app](#desktop-app), `tools/monitor_gui.py`: name your batteries, calibrate against a meter step by step, and download and graph the logs, all in one window.
 
+No Windows? Everything the desktop app does can also be done with plain [serial commands](#serial-commands) from any serial terminal at 115200 baud, on Linux, macOS or anything else: `config` and `set` for the battery settings, `zero`, `calV`, `calA` and `calCell` for calibration, and `list` and `dump` for the logs. The desktop app is written in Python, so it may run on Linux and macOS too, but it has only been tried on Windows.
+
 **Documents:** the [user manual](docs/user-manual.md) covers using it; the [build guide](docs/build-guide.md) covers building one.
 
 **Web flasher:** [install the firmware from your browser](https://pdevlin13.github.io/Battery-Monitor/), in Chrome or Edge on a computer, with nothing to install. See [Flashing from your browser](#flashing-from-your-browser).
