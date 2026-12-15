@@ -98,7 +98,7 @@ CAL = \frac{0.00512}{I_{LSB} \cdot R_{shunt}} = \frac{0.00512}{0.0005 \cdot 0.00
 **State of charge and time remaining**
 
 - SoC % = (capacity × start % − mAh used) ÷ capacity.
-- Time remaining = remaining mAh ÷ average current, using an exponential moving average with about a 3-minute time constant, because SSB and CW current is bursty.
+- Time remaining = remaining mAh ÷ average current, using an exponential moving average with about a 10-minute time constant, because SSB and CW current is bursty. (3 minutes at first; the 13 Dec 2026 activation showed it swinging with each pile-up, issue #26.)
 - Show "--:--" when average current is below 50 mA or the estimate exceeds 99 h.
 
 **Alarm logic**

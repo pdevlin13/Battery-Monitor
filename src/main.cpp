@@ -313,7 +313,7 @@ static void printStats() {
   Serial.printf("  used    %.1f mAh  %.3f Wh\n", t.mAh, t.Wh);
   if (t.readings)
     Serial.printf("  peak    %.2f A   min %.2f V  max %.2f V\n", t.peakA, t.minV, t.maxV);
-  Serial.printf("  average %.3f A (session)  %.3f A (3 min)\n", session.avgA(), session.emaA());
+  Serial.printf("  average %.3f A (session)  %.3f A (10 min)\n", session.avgA(), session.emaA());
   Serial.printf("  SoC     %.1f %% (started %u %% of %s, %lu mAh), %s left\n",
                 socPct(bat.capacityMah, settings.startPct, t.mAh), settings.startPct, bat.name,
                 (unsigned long)bat.capacityMah, rem);

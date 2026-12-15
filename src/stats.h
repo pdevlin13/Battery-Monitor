@@ -22,7 +22,7 @@ class Stats {
  public:
   // emaTauS: time constant of the current average used for time remaining.
   // maxGapS: longer gaps between readings are timed but not integrated.
-  explicit Stats(float emaTauS = 180.0f, float maxGapS = 1.0f);
+  explicit Stats(float emaTauS = 600.0f, float maxGapS = 1.0f);
 
   void reset();
   void restore(const SessionTotals& t);   // replace the totals outright
@@ -35,7 +35,7 @@ class Stats {
 
   const SessionTotals& totals() const { return t_; }
   float avgA() const;   // session average: charge / time
-  float emaA() const;   // ~3 min moving average, for time remaining
+  float emaA() const;   // ~10 min moving average, for time remaining
 
  private:
   SessionTotals t_;

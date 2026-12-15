@@ -178,12 +178,22 @@ static void test_valid_totals() {
 }
 
 // ---------------- Moving average ----------------
-static void test_ema_time_constant_about_3_min() {
+static void test_ema_time_constant_about_10_min() {
   Stats s;
   uint32_t t = run(s, 0, 1.0, 13.0f, [](double) { return 0.0f; });
-  run(s, t, 180.0, 13.0f, [](double) { return 1.0f; });
+  run(s, t, 600.0, 13.0f, [](double) { return 1.0f; });
   // One time constant after a step: 1 - 1/e = 63 %
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.632f, s.emaA());
+}
+
+static void test_pile_up_moves_time_remaining_little() {
+  // Issue #26: 15 min at 0.5 A, then a 3-minute pile-up averaging 2 A.
+  // A 3-minute average would reach about 1.45 A and nearly halve time left;
+  // the 10-minute one stays under 0.9 A.
+  Stats s;
+  uint32_t t = run(s, 0, 900.0, 13.0f, [](double) { return 0.5f; });
+  run(s, t, 180.0, 13.0f, [](double) { return 2.0f; });
+  TEST_ASSERT_FLOAT_WITHIN(0.02f, 0.889f, s.emaA());
 }
 
 static void test_time_remaining_stable_under_bursty_ssb() {
@@ -243,7 +253,8 @@ int main() {
   RUN_TEST(test_merge_adds_saved_session);
   RUN_TEST(test_merge_into_empty_and_of_empty);
   RUN_TEST(test_valid_totals);
-  RUN_TEST(test_ema_time_constant_about_3_min);
+  RUN_TEST(test_ema_time_constant_about_10_min);
+  RUN_TEST(test_pile_up_moves_time_remaining_little);
   RUN_TEST(test_time_remaining_stable_under_bursty_ssb);
   RUN_TEST(test_soc);
   RUN_TEST(test_hours_remaining);
