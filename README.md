@@ -1,6 +1,6 @@
 # Inline Battery Monitor
 
-ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (up to 30 W) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
+ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (up to 10 A peak current, which suits most portable radios up to about 30 W) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
 > **Beta:** this project is still in beta, as it isn't fully tested yet. There will likely be problems I haven't come across, so please bear that in mind before building one. I've built and tested a unit and it works well so far, and there will be hardware and firmware improvements over the coming weeks. If you build one, please share your experience by [opening an issue](https://github.com/pdevlin13/Battery-Monitor/issues).
 
@@ -29,7 +29,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 
 > **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts.
 >
-> It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused on the battery side of the monitor. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
+> It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused, with a fuse no greater than 10 A, on the battery side of the monitor. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
 
 ## Features
 
@@ -62,7 +62,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
-Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so fit an inline fuse rated for the radio on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
+Rated for a maximum peak current of 10 A and 16 V. That suits most portable radios up to about 30 W output, which peak at about 6–8 A; check your radio's current at the power you use, as a 100 W radio turned down can draw more than one built for 30 W. The monitor has no fuse of its own, so fit an inline fuse rated for the radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
 ### Pins
 
