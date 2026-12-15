@@ -27,8 +27,8 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 
 | | |
 | --- | --- |
-| Use | Between a 12 V battery and an HF or 2 m radio of up to 30 W |
-| Ratings | 10 A continuous, 16 V maximum |
+| Use | Between a 12 V battery and an HF or 2 m radio: most portable radios up to about 30 W |
+| Ratings | 10 A maximum peak current, 16 V maximum. Check your radio's current at the power you use |
 | Readings | Volts (2 decimals), amps (2 decimals below 10 A), watts (1 decimal), 4 times a second |
 | Accuracy after calibration | Current ±(0.5 % of reading + 20 mA), voltage ±20 mV |
 | Sensor | INA226 across a 5 mΩ shunt in the positive lead, about 28 readings a second |
@@ -45,8 +45,8 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 
 ## 2. Safety
 
-- **Fuse the battery lead.** The monitor has no fuse of its own. Use an inline fuse rated for your radio, and no larger than 10 A, on the battery side of the monitor, close to the battery, so it protects the monitor as well as the radio.
-- **Keep within 10 A and 16 V.** At 10 A the shunt warms up (about 0.5 W); short transmit bursts keep it much cooler.
+- **Fuse the battery lead.** The monitor has no fuse of its own. Use an inline fuse rated for your radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery, so it protects the monitor as well as the radio.
+- **Keep within 10 A peak and 16 V.** At 10 A the shunt warms up (about 0.5 W); short transmit bursts keep it much cooler.
 - **Powerpole polarity:** there's no reverse-polarity protection, so the Powerpoles must be assembled to the usual convention (red +).
 - **Ground loops:** if the radio is also connected to earthed equipment, such as a mains power supply or a PC over a CAT lead, don't have the monitor's USB plugged into a PC at the same time. It makes a ground loop through the monitor's thin internal ground wire.
 - **The LiPo cell:** charge it from USB only, don't leave the monitor charging in a hot car, and stop using it if the case starts to bulge.

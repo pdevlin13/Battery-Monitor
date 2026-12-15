@@ -12,7 +12,7 @@ The hardware is ordered. This brief is for Claude Code: it defines the hardware,
 
 ## Hardware
 
-All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 6–8 A peak) and 16 V maximum.
+All parts are ordered. The design limit is a maximum peak current of 10 A (a radio of about 30 W draws about 6–8 A peak; a 100 W radio turned down can draw more) and 16 V maximum.
 
 | Part | Detail | Notes for firmware |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 110 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
-The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio and no larger than 10 A, on the battery side of the monitor, close to the battery; a short blows a 10 A fuse in milliseconds, while the shunt is rated 20 A and the wiring and Powerpoles more), which also protects the monitor's main current path.
+The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery; a short blows a 10 A fuse in milliseconds, while the shunt is rated 20 A and the wiring and Powerpoles more), which also protects the monitor's main current path.
 
 ## Pin map and wiring
 
