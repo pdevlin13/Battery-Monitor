@@ -137,8 +137,9 @@ The copper lining screens the electronics from your own transmitter's RF.
 5. **Line the inside of the lid** around the window.
 6. **Bond the lining to ground at one point.** Don't solder onto foil that's already on the PETG: the heat can melt the plastic. On the prototype, the end of the bond wire is stripped back about 20 mm, laid flat on the base's lining and taped down with another piece of conductive copper tape, so there's no soldering at all. Soldering the wire to a small tab of copper tape before sticking the tab down also works. Use automotive cable of at least 0.5 mm² to ISO 6722, temperature Class B (100 °C) or higher, which comfortably carries anything the 10 A fuse lets through, and take the other end **straight to the main ground point** (the negative strip or splice from section 5), not to the INA226's or the ESP32's GND pin, and with no fuse in it. In normal use the bond carries almost nothing, but if a + pad or lead ever presses through onto the lining, this wire is the short-circuit path: it must carry enough current to blow the main fuse at once, and keep that current out of the electronics. A fuse in the bond would blow first and leave the lining silently sitting at battery positive.
 7. **Bond the lid's lining too.** On the prototype, a few strips of the base's lining are folded over the top edge of the walls, close to where the lid screws down. When the lid is screwed on, its lining presses against them, which bonds the lid to ground with no wire. Leave those folded-over patches, and the parts of the lid's lining that land on them, free of Kapton. (A short flexible wire from the lid's lining to the ground point works too.)
-8. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip. Check the lid too, with it screwed down.
-9. **Cover all the rest of the copper with Kapton,** leaving only the lid contact patches from step 7 bare. Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
+8. **Leave test tabs outside the case.** Once the case is closed you can't reach the lining, so bring a short tail of copper tape out through the joint between lid and base from each: one from the lid's lining, folded over its edge onto the outside, and one from the base's lining onto the outside of the wall below it. Put them at the screwed end, beside the folded-over patches from step 7: the screws clamp the lid's foil onto the base's there, so the tabs test the joint that actually carries the bond. They let you check the lid-to-base bond, and each half to ground, with the lid screwed down (section 8, step 8). After testing, trim them off flush at the joint with a sharp craft knife.
+9. **Check continuity** with a meter between the far corners of the lining and the bond wire: it should read well under 1 Ω everywhere. If a strip reads open, press its overlaps down again or bridge it with another strip.
+10. **Cover all the rest of the copper with Kapton,** leaving only the lid contact patches from step 7 and the test tabs from step 8 bare. Overlap the Kapton strips, and wrap a second layer over every cut edge: the window, the USB opening, the lead notches and the switch hole. Those are the places where a lead or a component pin can rub through.
 
 > **On the prototype** the lining was first left unbonded (it was forgotten before the case was closed). Even then, a 5 W 2 m handheld transmitting FM on 145.375 MHz, held directly on top of the case, didn't move the readings at all. It has since been bonded as in step 6. Bond yours anyway: that's what makes the lining a proper screen rather than a floating piece of metal, and the 30 W HF checks are still to come.
 
@@ -154,9 +155,17 @@ The copper lining screens the electronics from your own transmitter's RF.
    - the radio Powerpole's + and −
    - the battery + and the copper lining (the bond wire, or a bare contact patch on a wall top)
 
-   Each should read hundreds of kΩ or more (the INA226's voltage input), never a few ohms. A low reading means the main positive is touching the negative or the lining somewhere: find it before going further. Also check that no copper shows anywhere except the lid contact patches.
+   Each should read hundreds of kΩ or more (the INA226's voltage input), never a few ohms. A low reading means the main positive is touching the negative or the lining somewhere: find it before going further. Also check that no copper shows anywhere except the lid contact patches and the test tabs.
 7. **Lid:** hook it in at the USB end first: hold it about 1.5 mm towards the far end, lower the USB end so the two hooks drop in inside the end wall, slide it towards the USB end so the barbs go into the slots, then lower the far end. Fit two M2.5 × 8 mm countersunk self-tapping screws at the far end (6–10 mm fits). Check the BOOT tab presses the button with a click, and that the EN (reset) button isn't easy to press by accident.
-8. **With the lid screwed down,** repeat the three checks in step 6. Closing the lid can press a lead or a pad against the lining.
+8. **With the lid screwed down,** repeat the three checks in step 6, using the test tabs from section 7 for the lining. Closing the lid can press a lead or a pad against the lining. Then check the bonding through the tabs:
+   - lid tab to base tab: well under 1 Ω
+   - each tab to the battery Powerpole's −: well under 1 Ω
+
+   When everything passes, trim the tabs off flush at the joint with a sharp craft knife, taking care not to score the case or lift the tape inside.
+
+   <img src="images/build/lining-test-tabs.jpg" width="480" alt="The closed prototype case with two copper test tabs at the switch end, one from the lid and one from the base"> <img src="images/build/lining-test-tabs-side.jpg" width="480" alt="Side view of the test tabs folded out through the joint between lid and base">
+
+   *Test tabs on the prototype, at the screwed end: the lid's tab folds over the edge of the lid, and the base's tab sits on the wall just below the joint. Both are trimmed off once the checks pass.*
 
 ## 9. Bring-up and calibration
 
