@@ -24,6 +24,7 @@
 #include "config.h"
 #include "config_kv.h"
 #include "graph_data.h"
+#include "idle.h"
 #include "ina226_math.h"
 #include "logger.h"
 #include "sensor.h"
@@ -100,12 +101,16 @@ static void beginSession(bool resume, uint32_t startMs) {
 // ---------------- Monitor cell ----------------
 static CellMonitor cellMon({CELL_PRESENT_V, CELL_WARN_V, CELL_WARN_CLEAR_V, CELL_SLEEP_V,
                             CELL_SLEEP_HOLD_MS, CELL_TAU_S});
-static uint32_t sleepAt = 0;   // non-zero: deep sleep at this millis()
+static uint32_t sleepAt = 0;       // non-zero: deep sleep at this millis()
+static bool     sleepResume = false;   // offer Resume first at the next power-up
+static IdleTimer noBattery(NO_BATTERY_V, NO_BATTERY_SLEEP_MS);
 
-static void startSleep(uint32_t now, const char* why) {
+// resume: a low-cell sleep, so the next power-up offers Resume by default.
+static void startSleep(uint32_t now, const char* title, const char* why, bool resume) {
   if (sleepAt) return;
-  saveSession(true);   // again just before sleeping, in loop()
-  ui::showMessage("Monitor cell flat", why);   // shown by the next 4 Hz redraw
+  sleepResume = resume;
+  saveSession(resume);   // again just before sleeping, in loop()
+  ui::showMessage(title, why);   // shown by the next 4 Hz redraw
   sleepAt = now + CELL_SLEEP_MSG_MS;
   if (!sleepAt) sleepAt = 1;
 }
@@ -123,7 +128,8 @@ static void cellUpdate(uint32_t now) {
                 after == CellState::Usb ? "absent (USB)" : after == CellState::Ok ? "ok"
                 : after == CellState::Low ? "LOW" : "FLAT", cellMon.volts());
   if (after == CellState::Low) ui::toast("Monitor cell low");
-  if (after == CellState::Flat) startSleep(now, "Saved. Charge, then switch off/on");
+  if (after == CellState::Flat)
+    startSleep(now, "Monitor cell flat", "Saved. Charge, then switch off/on", true);
 }
 
 // Idle I2C lines sit high through the module's pull-ups. With the ESP32's
@@ -257,6 +263,7 @@ static void doAction(Action a) {
 }
 
 static void onPress(Press p) {
+  noBattery.activity(millis());
   static const char* const names[] = {"single", "double", "long"};
   doAction(ui::press(p, settings));
   char where[48];
@@ -407,7 +414,7 @@ static void handleCommand(String cmd) {
     saveSettings();
     Serial.printf("cell gain %.4f saved\n", g);
   } else if (cmd == "sleep") {
-    startSleep(millis(), "Sleep test: switch off/on to wake");
+    startSleep(millis(), "Monitor cell flat", "Sleep test: switch off/on to wake", true);
   } else if (cmd == "settings") {
     printSettings();
   } else if (cmd == "defaults") {
@@ -491,7 +498,10 @@ static void pollSerial() {
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\n' || c == '\r') {
-      if (buf.length()) handleCommand(buf);
+      if (buf.length()) {
+        noBattery.activity(millis());   // the desktop app polls: keep awake
+        handleCommand(buf);
+      }
       buf = "";
     } else if (buf.length() < 100) {   // 'set bat1.name=...' fits
       buf += c;
@@ -596,12 +606,18 @@ void loop() {
     graph.add(r.busV, r.currentA, now);
     battAlarm.add(r.busV, now);
     logger::add(r.busV, r.currentA);
+    noBattery.reading(r.busV, now);
   }
   alarmUpdate();
   zeroUpdate();
   cellUpdate(now);
+  if (!sleepAt && noBattery.expired(now)) {
+    Serial.printf("no battery for %lu min: sleeping\n", (unsigned long)(NO_BATTERY_SLEEP_MS / 60000));
+    startSleep(now, "No battery 30 min", "Sleeping. Switch off/on to wake", false);
+  }
   if (sleepAt && (int32_t)(now - sleepAt) >= 0) {
-    saveSession(true);
+    saveSession(sleepResume);
+    sensor::powerDown();
     power::deepSleep();
   }
   logger::tick(now, session.totals().mAh, (int)alarmLevel());

@@ -39,6 +39,7 @@ Setup and calibration are done from a PC with the [desktop app](#desktop-app), `
 - **Graphs:** scrolling voltage and current over 2, 10 or 30 minutes.
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
+- **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep too. Switch off and on to wake it.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it on the PC.
 - **Desktop app:** one window on the PC for live readings, the settings (edit, save to a file, write back), calibration step by step, and downloading and graphing the logs.
@@ -317,6 +318,7 @@ src/
   graph_data.*      graph history for the three windows
   alarm.*           filtered voltage, thresholds, hysteresis
   cell.*, power.*   monitor cell and deep sleep
+  idle.h            power save: sleep with no battery for 30 min
   settings*.*       settings, battery profiles, presets, NVS storage
   config_kv.*       key=value settings protocol for config / set
   controls.*        single-button state machine

@@ -50,6 +50,9 @@ void startZero();
 bool zeroing();
 
 void forceReinit();
+// Before deep sleep: stop converting (about 0.33 mA saved). begin() at
+// the next power-up configures it again.
+void powerDown();
 void dumpRegisters(Print& out);
 
 }  // namespace sensor
