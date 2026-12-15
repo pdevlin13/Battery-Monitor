@@ -139,6 +139,7 @@ One button, read with OneButton's click, double-click and long-press events. A s
 
 - Warning: amber banner on every screen.
 - Critical: whole screen border and voltage figure flash red, backlight forced to full and auto-dim suspended.
+- No battery (a reading below 5 V): no alarm. A grey "NO BATTERY" banner on every screen with the minutes until the power-save sleep, dashes for V, A and W on Main, and the backlight dimmed (a press brightens it for 60 s). The alarm's 10 s average starts again when a battery is connected, so the 0 V readings can't raise a false alarm.
 
 **Refresh and backlight**
 
@@ -270,6 +271,7 @@ The firmware is done when every check below passes on the built unit.
 | Voltage accuracy | Compare at 11, 13 and 14.6 V | Within ±20 mV |
 | Charge counting | Known constant load for 1 hour | mAh within ±2 % of current × time |
 | Alarm | Lower PSU through thresholds; pulse load to mimic TX | Triggers after 5 s below threshold; no trigger from 6 A TX pulses; clears with hysteresis |
+| No battery | Unplug the battery, then plug it back in | "NO BATTERY" banner and dimmed backlight, no alarm; no false alarm on reconnecting |
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
 | RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |

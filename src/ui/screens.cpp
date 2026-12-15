@@ -24,6 +24,7 @@ static uint16_t voltsColour(const UiModel& m) {
 void drawMain(TFT_eSprite& s, const UiModel& m) {
   char b[32], u[16];
   bool ok = m.sensorOk;
+  bool live = ok && !m.noBattery;   // dashes rather than 0.00 with no battery
 
   // Top bar
   formatHms(m.uptimeS, u, sizeof u);
@@ -48,13 +49,13 @@ void drawMain(TFT_eSprite& s, const UiModel& m) {
   cellIcon(s, 290, 3, m.cellPct, m.cellState);
 
   // Big V and A
-  fmtVolts(b, sizeof b, m.reading.busV, ok);
+  fmtVolts(b, sizeof b, m.reading.busV, live);
   bigValue(s, b, "V", 136, 24, voltsColour(m));
-  fmtAmps(b, sizeof b, m.reading.currentA, ok);
+  fmtAmps(b, sizeof b, m.reading.currentA, live);
   bigValue(s, b, "A", 296, 24, col::AMPS);
 
   // W and time remaining
-  fmtWatts(b, sizeof b, m.reading.powerW, ok);
+  fmtWatts(b, sizeof b, m.reading.powerW, live);
   strncat(b, " W", sizeof b - strlen(b) - 1);
   s.setTextDatum(TL_DATUM);
   s.setTextColor(col::WATTS, col::BG);

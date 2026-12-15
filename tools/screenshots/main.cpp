@@ -164,6 +164,19 @@ int main(int argc, char** argv) {
     screens::drawMain(frame, m);
   });
 
+  shot("main_no_battery", [] {
+    UiModel m = baseModel();
+    m.noBattery = true;
+    m.sleepInS = 27 * 60 + 40;
+    m.reading = {0.0f, 0.0f, 0.0f, 0};
+    m.totals = {};
+    m.socPct = 100;
+    m.hoursLeft = -1;
+    m.uptimeS = 2 * 60 + 20;
+    screens::drawMain(frame, m);
+    widgets::noBatteryBanner(frame, m.sleepInS);
+  });
+
   shot("stats", [] { screens::drawStats(frame, baseModel()); });
 
   shot("stats_reset_confirm", [] {

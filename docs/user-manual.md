@@ -197,6 +197,10 @@ The alarm is on screen only; there's no buzzer.
 - A level is raised only after that average has been below the threshold for 5 seconds.
 - It clears only when the voltage rises 0.1 V above the threshold, so it doesn't flicker on and off at the edge.
 
+**No battery:** with no battery connected (under 5 V), there's no alarm. Instead a grey "NO BATTERY" banner shows on every screen, with the minutes left before the monitor goes to sleep to save its cell (see [section 9](#9-the-monitors-own-cell)). Main shows dashes for V, A and W, and the screen dims; a press brightens it for 60 seconds. When you connect a battery, the banner goes, the screen returns to its normal brightness and the alarm starts judging the new battery afresh.
+
+<img src="images/main_no_battery.png" width="320" alt="Main screen with the grey NO BATTERY banner and dashes for V, A and W">
+
 **FM and long overs:** FM draws full current for the whole over, unlike SSB. Long overs pull the 10 s average down and can raise a warning a little early. That's a sign the battery is getting low under load, but check the receive voltage before stopping.
 
 ## 9. The monitor's own cell
@@ -219,7 +223,7 @@ The monitor runs from its own small LiPo cell, separate from the radio battery, 
 2. Switch the monitor off and on.
 3. At the prompt, Resume is already highlighted, so the session carries on.
 
-**No-battery sleep:** if the monitor is switched on with no battery connected for 30 minutes, for example by accident in a rucksack, it shows "No battery 30 min", saves the session and goes to sleep, so its cell isn't run flat. Connecting a battery, or pressing the button, starts the 30 minutes again, and so does the desktop app while it's connected. To wake it, switch it off and on; the prompt defaults to New. If USB is plugged in, the board runs from USB and the switch won't restart it: unplug USB first.
+**No-battery sleep:** if the monitor is switched on with no battery connected for 30 minutes, for example by accident in a rucksack, it counts down on the "NO BATTERY" banner, then shows "No battery 30 min", saves the session and goes to sleep, so its cell isn't run flat. Connecting a battery, or pressing the button, starts the 30 minutes again, and so does the desktop app while it's connected. To wake it, switch it off and on; the prompt defaults to New. If USB is plugged in, the board runs from USB and the switch won't restart it: unplug USB first.
 
 **Run time:** **To come**, after a full run-down test.
 

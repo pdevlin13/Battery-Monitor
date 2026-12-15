@@ -10,6 +10,7 @@ uint8_t  index_     = BL_DEFAULT_INDEX;
 bool     autoDim_   = false;
 bool     dimmed_    = false;
 bool     forced_    = false;
+bool     noBattery_ = false;
 uint32_t lastPress_ = 0;
 
 void apply() {
@@ -31,7 +32,7 @@ void begin() {
 }
 
 void tick(uint32_t now) {
-  if (autoDim_ && !forced_ && !dimmed_ && (int32_t)(now - lastPress_) >= (int32_t)BL_AUTODIM_MS) {
+  if ((autoDim_ || noBattery_) && !forced_ && !dimmed_ && (int32_t)(now - lastPress_) >= (int32_t)BL_AUTODIM_MS) {
     dimmed_ = true;
     apply();
   }
@@ -78,6 +79,15 @@ void off() {
   ledcDetachPin(PIN_BACKLIGHT);
   pinMode(PIN_BACKLIGHT, OUTPUT);
   digitalWrite(PIN_BACKLIGHT, activeLow_ ? HIGH : LOW);
+}
+
+void setNoBattery(bool on) {
+  if (on == noBattery_) return;
+  noBattery_ = on;
+  if (on && !forced_) dimmed_ = true;        // dim straight away
+  if (!on && !autoDim_) dimmed_ = false;     // battery back: normal level
+  lastPress_ = millis();
+  apply();
 }
 
 void forceFull(bool on) {

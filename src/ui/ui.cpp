@@ -65,6 +65,8 @@ void draw(const UiModel& m) {
       default: screens::drawDiag(frame, m); break;
     }
   }
+  if (m.noBattery && m.alarm == AlarmLevel::None)
+    widgets::noBatteryBanner(frame, m.sleepInS);
   if (m.alarm != AlarmLevel::None)
     widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn,
                           shiftX_, shiftY_);
