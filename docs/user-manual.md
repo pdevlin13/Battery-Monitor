@@ -45,7 +45,7 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 
 ## 2. Safety
 
-- **Fuse the battery lead.** The monitor has no fuse of its own. Use an inline fuse rated for your radio on the battery side of the monitor, close to the battery, so it protects the monitor as well as the radio.
+- **Fuse the battery lead.** The monitor has no fuse of its own. Use an inline fuse rated for your radio, and no larger than 10 A, on the battery side of the monitor, close to the battery, so it protects the monitor as well as the radio.
 - **Keep within 10 A and 16 V.** At 10 A the shunt warms up (about 0.5 W); short transmit bursts keep it much cooler.
 - **Powerpole polarity:** there's no reverse-polarity protection, so the Powerpoles must be assembled to the usual convention (red +).
 - **Ground loops:** if the radio is also connected to earthed equipment, such as a mains power supply or a PC over a CAT lead, don't have the monitor's USB plugged into a PC at the same time. It makes a ground loop through the monitor's thin internal ground wire.

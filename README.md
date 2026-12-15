@@ -29,7 +29,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 
 > **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts.
 >
-> It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused on the battery side of the monitor. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
+> It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused, at no more than 10 A, on the battery side of the monitor. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
 
 ## Features
 
@@ -62,7 +62,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
-Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so fit an inline fuse rated for the radio on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
+Designed for 10 A continuous and 16 V maximum. A 30 W radio draws about 6–8 A peak. The monitor has no fuse of its own, so fit an inline fuse rated for the radio, and no larger than 10 A, on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
 ### Pins
 
