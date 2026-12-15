@@ -25,7 +25,7 @@ All parts are ordered. The design limit is 10 A continuous (30 W TX draws about 
 | Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 110 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
 | Connectors | Anderson Powerpole 30 A in (battery) and out (radio) on flying leads | 2.5 mm² main wiring, clip-on ferrites (mix 43 or similar) on both flying leads where they leave the case |
 
-The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, near the battery), which also protects the monitor's main current path.
+The alarm is on the display only: there is no alarm LED or buzzer. There is no reverse-polarity protection; the Powerpoles are polarised, so as long as they are assembled to the usual convention (red +) the battery can't be connected the wrong way round. The monitor has no fuse of its own: the battery supply to the radio must be suitably fused (an inline fuse rated for the radio, on the battery side of the monitor, close to the battery), which also protects the monitor's main current path.
 
 ## Pin map and wiring
 
