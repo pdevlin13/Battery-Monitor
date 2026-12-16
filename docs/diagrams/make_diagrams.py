@@ -178,7 +178,7 @@ def schematic():
     g.line([(876, BOT), (904, BOT)], NEG, 3)
     g.rect(904, 95, 86, 150, "#f6f7f9")
     g.text(947, 165, "Radio", 16, "middle", bold=True)
-    g.text(947, 185, "≤ 30 W", 13, "middle")
+    g.text(947, 185, "≤ 10 A peak", 13, "middle")
 
     # negative rail through the ground point
     G = 670

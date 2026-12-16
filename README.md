@@ -1,6 +1,6 @@
 # Inline Battery Monitor
 
-ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (up to 10 A peak current, which suits most portable radios up to about 30 W) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
+ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (rated 10 A peak and 8 A continuous, which on most portable radios is about 25–30 W output) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
 > **Beta:** this project is still in beta, as it isn't fully tested yet. There will likely be problems I haven't come across, so please bear that in mind before building one. I've built and tested a unit and it works well so far, and there will be hardware and firmware improvements over the coming weeks. If you build one, please share your experience by [opening an issue](https://github.com/pdevlin13/Battery-Monitor/issues).
 
@@ -62,7 +62,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
-Rated for a maximum peak current of 10 A and 16 V. That suits most portable radios up to about 30 W output, which peak at about 6–8 A; check your radio's current at the power you use, as a 100 W radio turned down can draw more than one built for 30 W. The monitor has no fuse of its own, so fit an inline fuse rated for the radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
+Rated in current, not watts: 10 A peak, 8 A continuous and 16 V maximum. At these currents most portable radios give about 25–30 W output; a 30 W radio peaks at about 6–8 A. Check your radio's current at the power you use, as a 100 W radio turned down can draw more than one built for 30 W. Continuous means full current for minutes at a time, as on long FM or data overs; it's 8 A until the 10 A heat test has been done on a built unit. The monitor has no fuse of its own, so fit an inline fuse rated for the radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £59).
 
 ### Pins
 
