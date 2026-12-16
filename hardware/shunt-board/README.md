@@ -97,7 +97,7 @@ These settings suit JLCPCB and similar makers:
 
 At 10 A the shunt dissipates about 0.5 W, 0.25 W in each resistor. The heat flows through each resistor's terminations into the + pours, which are copper on both layers. These are estimates, not yet measured: expect the shunt to run somewhat cooler than on the hand-cut board with 2 oz copper, and about the same with 1 oz. Short SSB and CW bursts barely warm it at all.
 
-The module underneath is 5 mm away and gets a little of that heat. The INA226 itself doesn't mind. Keep the board clear of the case walls, The monitor is rated 8 A continuous until the 10 A heat test in the [field test](../../docs/field-test.md) has been done; if you run near that continuously, check the temperature on your own build first.
+The module underneath is 5 mm away and gets a little of that heat. The INA226 itself doesn't mind. Keep the board clear of the case walls. The monitor is rated 8 A continuous (estimated from the design; heat testing still to be done on a built unit) until the 10 A heat test in the [field test](../../docs/field-test.md) has been done; if you run near that continuously, check the temperature on your own build first.
 
 ## Fixing it in the case
 
