@@ -42,7 +42,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep.
 - **No battery:** with no battery connected it shows "NO BATTERY" and dims the screen, rather than raising the alarm.
-- **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep too. Switch off and on to wake it. Power save can be turned off in the menu.
+- **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep. Switch off and on to wake it. Power save can be turned off in the menu.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it on the PC.
 - **Desktop app:** one window on the PC for live readings, the settings (edit, save to a file, write back), calibration step by step, and downloading and graphing the logs.
@@ -57,7 +57,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 | INA226 breakout | Onboard 0.1 Ω shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A |
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
-| 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a printed divider, with the header pins trimmed |
+| 3.7 V LiPo pouch cell, 33 × 56 × 9 mm | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a 3D printed divider, with the header pins trimmed |
 | No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 2.5 mm² wire |
 | 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
