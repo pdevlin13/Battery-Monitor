@@ -51,6 +51,7 @@ Do these in order; each is saved straight away.
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA; the INA226 is powered down first) |
 | Log export | Desktop app, Logs tab: Download new, then Graph selected (opens the Graph tab) (or `python tools/download.py COMx` and `python tools/plot.py logs/*.csv`) | One CSV per session; each graphs |
 | Battery switch | Menu → Battery → Bat 2, hold to save; then power off and on | "Bat 2: new session"; Main shows Bat 2's name and capacity; after the power cycle Bat 2 is still in use |
+| Continuous current | Lid on, 8 A steady load for 15 min; then 10 A for 15 min. Run `zero` cold and again straight after; check the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value. Passing at 10 A lets the continuous rating rise from 8 A to 10 A |
 | Desktop app | `python tools/monitor_gui.py`, Connect, Settings tab: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |
 
 Monitor cell run: also note whether the board browns out before 3.3 V
@@ -62,7 +63,7 @@ resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
 | Check | How | Pass |
 | --- | --- | --- |
 | RF quiet | Listen on 80–10 m and 2 m, monitor switched on and off, at each band's quiet spot | No new birdies, no raised noise floor. If there are: note the frequencies; the SPI clock (40 MHz) and backlight PWM (5 kHz) are the first suspects |
-| RF immunity | 30 W SSB then CW on HF, then FM on 2 m, 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
+| RF immunity | SSB then CW on HF, then FM on 2 m, at full power (up to 10 A peak; about 25–30 W on most radios), 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
 
 ## 5. On a real activation
 
@@ -106,5 +107,5 @@ Look for:
 | 1 h charge count error | |
 | Monitor cell run time; voltage at sleep; any brown-out | |
 | Sleep current | |
-| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026 (bond wire to the INA226 module's GND pin), so repeat the checks. Activation, 13 Dec 2026: 2 m FM and SSB at 10 W for 43 min, no resets, no gaps in the log (every 10 s row had readings), display fine. The full checks (30 W SSB and CW on HF, FM on 2 m, 10 min each) are still to do |
+| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026 (bond wire to the INA226 module's GND pin), so repeat the checks. Activation, 13 Dec 2026: 2 m FM and SSB at 10 W for 43 min, no resets, no gaps in the log (every 10 s row had readings), display fine. The full checks (SSB and CW on HF, FM on 2 m, at full power up to 10 A peak, 10 min each) are still to do |
 | Field: alarm behaviour, time-remaining stability | Activation, 13 Dec 2026, session 53: 2 m FM and SSB at 10 W, 43 min, 768 mAh, 9.9 Wh (31 % of the 2500 mAh profile). Receive 0.42–0.48 A; transmit up to 2.8 A as a 10 s average. 13.81 V at the start (surface charge), about 13.1 V on receive and 12.7 V on long FM overs (about 0.13 Ω of battery and lead resistance). No alarms: the lowest 10 s average, 12.65 V, was 0.25 V above the warning. Near the end of a discharge, long FM overs will pull the 10 s average about 0.4 V below the resting voltage, so watch for an early warning on a deep discharge (see section 5). Time remaining: not noted |

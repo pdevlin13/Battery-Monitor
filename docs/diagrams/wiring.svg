@@ -41,7 +41,7 @@
 <polyline points="876,220 904,220" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
 <rect x="904" y="95" width="86" height="150" rx="4" fill="#f6f7f9" stroke="#1b1f24" stroke-width="2"/>
 <text x="947" y="165.0" font-size="16" text-anchor="middle" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">Radio</text>
-<text x="947" y="185.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">≤ 30 W</text>
+<text x="947" y="185.0" font-size="13" text-anchor="middle" fill="#1b1f24" font-weight="normal" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">≤ 10 A peak</text>
 <polyline points="276,220 830,220" fill="none" stroke="#1b1f24" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="670" cy="220" r="6" fill="#1b1f24"/>
 <text x="680" y="208.0" font-size="13" text-anchor="start" fill="#1b1f24" font-weight="bold" font-style="normal" style="font-family:Helvetica,Arial,sans-serif">ground point</text>

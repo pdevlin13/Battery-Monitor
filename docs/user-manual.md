@@ -27,8 +27,8 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 
 | | |
 | --- | --- |
-| Use | Between a 12 V battery and an HF or 2 m radio: most portable radios up to about 30 W |
-| Ratings | 10 A maximum peak current, 16 V maximum. Check your radio's current at the power you use |
+| Use | Between a 12 V battery and an HF or 2 m radio: about 25–30 W output on most portable radios |
+| Ratings | 10 A peak, 8 A continuous (full current for minutes at a time, as on long FM or data overs), 16 V maximum. These are current ratings: check your radio's current at the power you use, as a 100 W radio turned down can draw more for the same output |
 | Readings | Volts (2 decimals), amps (2 decimals below 10 A), watts (1 decimal), 4 times a second |
 | Accuracy after calibration | Current ±(0.5 % of reading + 20 mA), voltage ±20 mV |
 | Sensor | INA226 across a 5 mΩ shunt in the positive lead, about 28 readings a second |

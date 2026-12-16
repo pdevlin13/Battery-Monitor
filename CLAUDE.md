@@ -6,13 +6,13 @@ Dec 2, 2026 · Paul Devlin, MW0PDV
 
 ## Purpose
 
-Build firmware for a small inline battery monitor that sits between a 12 V battery and a portable HF or 2 m (145 MHz) transceiver (30 W maximum) on SOTA activations. It shows live voltage, current and power, counts charge used, graphs voltage and current, estimates time remaining and gives a visual low-voltage alarm.
+Build firmware for a small inline battery monitor that sits between a 12 V battery and a portable HF or 2 m (145 MHz) transceiver (10 A peak, 8 A continuous: about 25–30 W output on most radios) on SOTA activations. It shows live voltage, current and power, counts charge used, graphs voltage and current, estimates time remaining and gives a visual low-voltage alarm.
 
 The hardware is ordered. This brief is for Claude Code: it defines the hardware, pin map, behaviour and milestones so development can start once the parts arrive.
 
 ## Hardware
 
-All parts are ordered. The design limit is a maximum peak current of 10 A (a radio of about 30 W draws about 6–8 A peak; a 100 W radio turned down can draw more) and 16 V maximum.
+All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A continuous and 16 V maximum. At these currents most portable radios give about 25–30 W output (a 30 W radio draws about 6–8 A peak), but a 100 W radio turned down can draw more for the same power, so check your radio's current at the power you use. Continuous means full current for minutes at a time, as on long FM or data overs. It stays at 8 A until the 10 A heat check passes (Testing and acceptance); the 10 A heat figures are estimates, not yet measured.
 
 | Part | Detail | Notes for firmware |
 | --- | --- | --- |
@@ -274,7 +274,8 @@ The firmware is done when every check below passes on the built unit.
 | No battery | Unplug the battery, then plug it back in | "NO BATTERY" banner and dimmed backlight, no alarm; no false alarm on reconnecting |
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
-| RF immunity | Transmit 30 W SSB and CW on HF, and FM on 2 m, for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
+| RF immunity | Transmit SSB and CW on HF, and FM on 2 m, at full power (up to 10 A peak; about 25–30 W on most radios), for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
+| Continuous current | Lid on, 8 A steady load for 15 min; then 10 A for 15 min to raise the continuous rating. Note the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) and run `zero` cold and again after the load | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value. Pass at 10 A and the continuous rating can rise to 10 A |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New. With power save off in the menu, no countdown and no sleep |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
