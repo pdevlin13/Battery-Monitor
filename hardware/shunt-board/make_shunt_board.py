@@ -75,6 +75,7 @@ R_Y0 = 14.98                   # lower leads above the upper shunt; top leads cl
 
 POUR_EDGE = 12.6               # + pours reach 0.6 mm onto the outer end of each shunt pad
 SMALL_DRILL, SMALL_PAD = 1.0, 1.9
+LINING_DRILL, LINING_PAD = 1.6, 3.0   # lining bond: 0.5-1.0 mm2 cable, carries fault current to blow the main fuse
 
 CX = BW / 2
 HOLE_Y = MOD_Y0 + MOD_H - HOLE_ROW
@@ -275,11 +276,14 @@ for i, (x, y) in enumerate(FIX_XY):
     fp = footprint(f"H{i + 3}", "M2", x, y)
     pad(fp, "", x, y, None, drill=FIX_HOLE, npth=True)
 
-# small pads (low current): VBS tap on the radio-side pour; ESP ground wire and lining bond on the - strip
+# small pads (low current): VBS tap on the radio-side pour; ESP ground wire on the - strip
 gy = sum(GND_STRIP) / 2
-for ref, x, y, n in (("TP3", 10.6, 11.0, "RAD_POS"), ("TP4", 10.4, gy, "GND"), ("TP5", BW - 10.4, gy, "GND")):
+for ref, x, y, n in (("TP3", 10.6, 11.0, "RAD_POS"), ("TP4", 10.4, gy, "GND")):
     fp = footprint(ref, n, x, y)
     pad(fp, 1, x, y, n, "circle", (SMALL_PAD, SMALL_PAD), SMALL_DRILL)
+# lining bond: on the main - strip (the battery - / radio - join), sized for fault current, not a signal pad
+fp = footprint("TP5", "LINING", BW - 10.4, gy)
+pad(fp, 1, BW - 10.4, gy, "GND", "circle", (LINING_PAD, LINING_PAD), LINING_DRILL)
 
 # ------------------------------------------------------------------ copper
 inset = 0.4
@@ -338,7 +342,7 @@ for x in (7.2, 9.4, 11.4):
             via(x, y, "RAD_POS")
             via(BW - x, y, "BAT_POS")
 via(BW - 10.6, 11.0, "BAT_POS")
-for x in (13.4, 15.2, 16.8, 18.6):
+for x in (13.4, 15.2):
     for y in (1.2, 4.0):
         via(x, y, "GND")
 via(7.2, 1.2, "GND")
@@ -356,7 +360,7 @@ text("BAT-", BW - 8.0, WIRE_Y[0] + 1.25, h=0.8)
 text("RAD+", 8.3, WIRE_Y[1] - 1.8, h=0.8)
 text("BAT+", BW - 8.3, WIRE_Y[1] - 1.8, h=0.8)
 text("ESP", 10.4, gy - 1.5, h=0.8)
-text("LINING", BW - 10.4, gy - 1.5, h=0.8)
+text("LINING", BW - 14.2, gy, h=0.8)
 text("VBS", 8.6, 11.0 + 0.0, h=0.8)
 text("R1", R_X[0] - 2.1, R_Y0 + 3.8)
 text("R2", R_X[1] + 2.1, R_Y0 + 3.8)
@@ -364,7 +368,7 @@ text("2x10m", CX, (SH_Y[0] + SH_Y[1]) / 2, angle=90)
 # underside: where the INA226 module sits
 x0, y0 = MOD_X0, MOD_Y0
 poly([(x0, y0), (x0 + MOD_W, y0), (x0 + MOD_W, y0 + MOD_H), (x0, y0 + MOD_H)], B, 0.12)
-text("MW0PDV shunt board v2.1", CX, y0 + 9.5, B, h=0.8)
+text("MW0PDV shunt board v2.2", CX, y0 + 9.5, B, h=0.8)
 text("INA226 module below", CX, y0 + 7.8, B, h=0.8)
 
 # ------------------------------------------------------------------ fill, check, export

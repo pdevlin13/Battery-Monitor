@@ -4,7 +4,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 
 ![Shunt board, top and underside](preview.png)
 
-> **Not yet built.** v2.1: module hole positions measured with calipers (14 Dec 2026).
+> **Not yet built.** v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
 
 | File | What it is |
 | --- | --- |
@@ -30,7 +30,8 @@ Seen from above with the USB end towards you:
 - **Kelvin sense:** R1 and R2 take the sense from the inner ends of the upper shunt's pads, away from where the load current enters. They're laid flat side by side so they stay at the same temperature, on 7.62 mm (0.3") lead spacing. Their top leads go to the IN− and IN+ link holes, which sit directly above the module's IN− and IN+ holes.
 - **C1 (optional, usually left empty):** a pair of surface-mount pads for an 0805 capacitor, between the IN− and IN+ link holes at the far edge, with no holes of their own. The 100 nF filter capacitor normally goes on the INA226 module across IN+ and IN−, as in the build guide, and then C1 stays empty. The pads are there for anyone who'd rather fit it on this board. It's then on the module side of the 10 Ω resistors, just as it is on the module. Fit it in one place, not both. The module is the better place: the INA226 datasheet wants the capacitor as close to the input pins as possible. At C1, the two IN link wires (about 8 mm each, through the spacers) sit between the capacitor and the chip, and form a small loop that can pick up RF after the filter. That doesn't matter at HF, but it starts to on 2 m and more so on 70 cm. With the capacitor on the module, the link wires come before the filter, so whatever they pick up is filtered too.
 - **VBS:** a small pad on the radio-side + pour, for VBS's own wire.
-- **Ground pads:** ESP (the thin ground wire to the INA226's GND and on to the ESP32) and LINING (the copper lining's bond wire), both on the − strip. ESP is the one nearer RAD−, so VBS is measured against the radio's own negative.
+- **ESP pad:** a small pad on the − strip for the thin ground wire to the INA226's GND and on to the ESP32. It carries only signal current. It's the one nearer RAD−, so VBS is measured against the radio's own negative.
+- **LINING pad:** a 1.6 mm plated hole with a 3.0 mm pad, on the − strip next to BAT−, so it's on the main ground point itself (the battery − / radio − join). It takes the lining's bond cable: at least 0.5 mm² to ISO 6722, Class B (100 °C) or higher, up to 1 mm². In normal use the bond carries almost nothing. But if a + pad or lead ever presses through onto the lining, this is the short-circuit path, and it has to carry enough current to blow the main fuse at once (about 10 A or more, briefly). That's why it's a heavy pad on the strip, not a signal pad, and why it never goes to the INA226's or the ESP32's GND.
 - **Ground fill:** the rest of both layers is ground, for screening. It carries no load current.
 
 Taking the sense from the upper shunt's pads rather than exactly between the two shunts leaves a small, fixed gain error of well under 1 %. `calA` removes it.
@@ -50,6 +51,16 @@ The board's mounting holes are 3.4 mm, which gives M3 screws a little play.
 Print `shunt-board-1to1.pdf` at 100 % (check the board measures 32 mm across on paper) and lay the module on its outline: the four holes should sit on the two mounting holes and the IN− and IN+ link pads.
 
 Also check the stack against the switch. The module hangs under the board towards the switch end wall, so measure how far the switch body and its lugs reach into the case. The board's far edge sits about 1.8 mm short of the end wall.
+
+## LINING on v2.1 boards
+
+The first batch was made from v2.1, where LINING is a 1.0 mm hole with a 1.9 mm pad. It's already on the main − strip, so it's in the right place electrically, just small. For the bond cable on those boards, use one of these:
+
+- **0.5 mm² cable through the hole:** the conductor is about 1 mm across, so twist the strands tight and tin them first. Fill the hole with solder.
+- **Lapped onto the pad:** tin the end of the cable and solder it flat onto the top of the pad, with plenty of solder.
+- **Joined to BAT−:** solder the bond cable onto the BAT− pad alongside the battery's negative lead.
+
+Any of the three carries the fault current to the − strip, which is rated for 10 A.
 
 ## Ordering
 
@@ -78,7 +89,7 @@ These settings suit JLCPCB and similar makers:
 3. **Solder the links:** a piece of stiff wire upright in each of the module's IN− and IN+ holes, long enough to pass through the spacers and the shunt board.
 4. **Solder the shunt board's parts:** RS1 and RS2 first (a 60–80 W iron, or preheat the board: the 2 oz copper on both layers soaks up heat), then R1 and R2. Leave C1 empty if the 100 nF is on the module. Use a pair of 10 Ω resistors that read the same on a meter.
 5. **Stack the boards:** M3 nylon screws through the shunt board, the spacers and the module, with the links coming up through the IN− and IN+ holes. Solder the links on top and trim them.
-6. **VBS and ground wires:** VBS to the VBS pad, and the module's GND wire to the ESP pad. Bond the lining to LINING.
+6. **VBS and ground wires:** VBS to the VBS pad, and the module's GND wire to the ESP pad. Solder the lining's bond cable (at least 0.5 mm², ISO 6722 Class B or higher, no fuse in it) into the LINING pad, with the solder filling the hole.
 7. **Heavy wires last,** through the cable clamps: BAT− and BAT+ on the right, RAD− and RAD+ on the left, with the − nearer the ESP32 end. Use a 60–80 W iron. Check with a meter that BAT+ isn't shorted to BAT− (expect hundreds of kΩ or more).
 8. **Calibrate:** run `zero`, then `calA` and `calV`, as in the build guide (section 9).
 
