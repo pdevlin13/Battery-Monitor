@@ -63,7 +63,7 @@ resets before the flat message, raise `CELL_SLEEP_V` and `CELL_WARN_V`.
 | Check | How | Pass |
 | --- | --- | --- |
 | RF quiet | Listen on 80–10 m and 2 m, monitor switched on and off, at each band's quiet spot | No new birdies, no raised noise floor. If there are: note the frequencies; the SPI clock (40 MHz) and backlight PWM (5 kHz) are the first suspects |
-| RF immunity | SSB then CW on HF, then FM on 2 m, at full power (up to 10 A peak; about 25–30 W on most radios), 10 min each, unit beside the radio | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
+| RF immunity | SSB then CW on HF, then FM on 2 m, at 20–30 W output, 10 min of normal overs each (not a continuous carrier), unit beside the radio. This tests RF pickup, not current: the current and heat limits are the continuous-current check in section 3 | No resets (uptime keeps counting), `ina` shows few or no I²C errors and re-inits, no display corruption |
 
 ## 5. On a real activation
 
@@ -107,5 +107,5 @@ Look for:
 | 1 h charge count error | |
 | Monitor cell run time; voltage at sleep; any brown-out | |
 | Sleep current | |
-| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026, at first to the INA226 module's GND pin, then moved to the main negative as the build guide now says, so repeat the checks. Activation, 13 Dec 2026: 2 m FM and SSB at 10 W for 43 min, no resets, no gaps in the log (every 10 s row had readings), display fine. The full checks (SSB and CW on HF, FM on 2 m, at full power up to 10 A peak, 10 min each) are still to do |
+| RF quiet / immunity notes | 2 m: 5 W handheld, FM on 145.375 MHz, held directly on top of the case: readings didn't move. Copper lining not yet bonded to ground at the time; bonded on 14 Dec 2026, at first to the INA226 module's GND pin, then moved to the main negative as the build guide now says, so repeat the checks. Activation, 13 Dec 2026: 2 m FM and SSB at 10 W for 43 min, no resets, no gaps in the log (every 10 s row had readings), display fine. Bench, IC-7000 at 30 W FM: about 8.9 A, a short test only (the IC-7000 is a 100 W radio turned down, so it draws more than a radio built for 30 W). The full checks (SSB and CW on HF, FM on 2 m, at 20–30 W, 10 min each) are still to do (#40) |
 | Field: alarm behaviour, time-remaining stability | Activation, 13 Dec 2026, session 53: 2 m FM and SSB at 10 W, 43 min, 768 mAh, 9.9 Wh (31 % of the 2500 mAh profile). Receive 0.42–0.48 A; transmit up to 2.8 A as a 10 s average. 13.81 V at the start (surface charge), about 13.1 V on receive and 12.7 V on long FM overs (about 0.13 Ω of battery and lead resistance). No alarms: the lowest 10 s average, 12.65 V, was 0.25 V above the warning. Near the end of a discharge, long FM overs will pull the 10 s average about 0.4 V below the resting voltage, so watch for an early warning on a deep discharge (see section 5). Time remaining: not noted |

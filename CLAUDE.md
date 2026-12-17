@@ -274,7 +274,7 @@ The firmware is done when every check below passes on the built unit.
 | No battery | Unplug the battery, then plug it back in | "NO BATTERY" banner and dimmed backlight, no alarm; no false alarm on reconnecting |
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
-| RF immunity | Transmit SSB and CW on HF, and FM on 2 m, at full power (up to 10 A peak; about 25–30 W on most radios), for 10 min each next to the unit | No resets, I²C lock-ups or display corruption |
+| RF immunity | Transmit SSB and CW on HF, and FM on 2 m, at 20–30 W output, for 10 min of normal overs each (not a continuous carrier) next to the unit. This tests RF pickup; current and heat are the continuous-current check | No resets, I²C lock-ups or display corruption |
 | Continuous current | Lid on, 8 A steady load for 15 min; then 10 A for 15 min to raise the continuous rating. Note the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) and run `zero` cold and again after the load | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value. Pass at 10 A and the continuous rating can rise to 10 A |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New. With power save off in the menu, no countdown and no sleep |
