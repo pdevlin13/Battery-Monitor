@@ -51,7 +51,7 @@ Do these in order; each is saved straight away.
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA; the INA226 is powered down first) |
 | Log export | Desktop app, Logs tab: Download new, then Graph selected (opens the Graph tab) (or `python tools/download.py COMx` and `python tools/plot.py logs/*.csv`) | One CSV per session; each graphs |
 | Battery switch | Menu → Battery → Bat 2, hold to save; then power off and on | "Bat 2: new session"; Main shows Bat 2's name and capacity; after the power cycle Bat 2 is still in use |
-| Continuous current | Lid on, 8 A steady load for 15 min; then 10 A for 15 min. Run `zero` cold and again straight after; check the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value. Passing at 10 A lets the continuous rating rise from 8 A to 10 A |
+| Continuous current | Lid on, 8 A steady load for 15 min. Run `zero` cold and again straight after; check the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value |
 | Desktop app | `python tools/monitor_gui.py`, Connect, Settings tab: Read, rename a battery and change its capacity, Write; Save to file, change a value, Load from file | Read-back matches the form; uptime keeps counting (no reset); the file restores the form |
 
 Monitor cell run: also note whether the board browns out before 3.3 V
