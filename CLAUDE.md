@@ -12,7 +12,7 @@ The hardware is ordered. This brief is for Claude Code: it defines the hardware,
 
 ## Hardware
 
-All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A continuous (estimated from the design; heat testing still to be done on a built unit) and 16 V maximum. At these currents most portable radios give about 25–30 W output (a 30 W radio draws about 6–8 A peak), but a 100 W radio turned down can draw more for the same power, so check your radio's current at the power you use. Continuous means full current for minutes at a time, as on long FM or data overs. It stays at 8 A until the 10 A heat check passes (Testing and acceptance). The heat figures at 8 A and 10 A are estimates, not yet measured.
+All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A continuous (estimated from the design; heat testing still to be done on a built unit) and 16 V maximum. At these currents most portable radios give about 25–30 W output (a 30 W radio draws about 6–8 A peak), but a 100 W radio turned down can draw more for the same power, so check your radio's current at the power you use. Continuous means full current for minutes at a time, as on long FM or data overs. The heat figures at 8 A are estimates, not yet measured; the continuous-current check (Testing and acceptance) confirms them.
 
 | Part | Detail | Notes for firmware |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ The firmware is done when every check below passes on the built unit.
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |
 | RF immunity | Transmit SSB and CW on HF, and FM on 2 m, at 20–30 W output, for 10 min of normal overs each (not a continuous carrier) next to the unit. This tests RF pickup; current and heat are the continuous-current check | No resets, I²C lock-ups or display corruption |
-| Continuous current | Lid on, 8 A steady load for 15 min; then 10 A for 15 min to raise the continuous rating. Note the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) and run `zero` cold and again after the load | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value. Pass at 10 A and the continuous rating can rise to 10 A |
+| Continuous current | Lid on, 8 A steady load for 15 min. Note the shunt's temperature (thermocouple through the lead gap, or by touch as soon as the lid is off) and run `zero` cold and again after the load | Shunt under about 70 °C, case walls no more than warm, zero within a few mA of its cold value |
 | Monitor cell | Run from full charge with 50 % backlight | At least 12 hours; clean save and sleep at 3.3 V |
 | Power save | Switch on with no battery connected, no USB, and leave it | "No battery 30 min" and deep sleep after 30 min; a battery connected, or a press, restarts the time; the next power-up defaults to New. With power save off in the menu, no countdown and no sleep |
 | Resume | Power off mid-session, power on, choose Resume | Totals restored to within the last 60 s |
