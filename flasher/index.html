@@ -66,7 +66,7 @@
   <div class="cards">
     <div class="card update">
       <h2>Update</h2>
-      <p>For a monitor that's already running this firmware. Your battery settings, calibration and session logs are kept.</p>
+      <p>For a monitor that's already running this firmware. Your battery settings, calibration and session logs are kept. <strong>When it asks “Erase device?”, leave it unticked</strong>: ticking it clears them.</p>
       <esp-web-install-button manifest="manifest-update.json">
         <button slot="activate" class="install">Update firmware</button>
         <span slot="unsupported" class="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>
@@ -75,7 +75,7 @@
     </div>
     <div class="card first">
       <h2>First install</h2>
-      <p>For a new board, or to start again from scratch. This clears the battery settings and calibration, so you'll need to calibrate afterwards.</p>
+      <p>For a new board, or to start again from scratch. This clears the battery settings and calibration, so you'll need to calibrate afterwards. Tick “Erase device?” to clear the session logs as well.</p>
       <esp-web-install-button manifest="manifest-factory.json">
         <button slot="activate" class="install">Install firmware</button>
         <span slot="unsupported" class="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>

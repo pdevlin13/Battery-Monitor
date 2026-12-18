@@ -50,6 +50,14 @@ jobs:
           gh release download "$tag" --dir site/firmware --pattern '*-factory.bin' --pattern '*-update.bin'
           mv site/firmware/*-factory.bin site/firmware/factory.bin
           mv site/firmware/*-update.bin site/firmware/update.bin
+          # The update writes everything except the settings (NVS, 0x9000-0xDFFF)
+          # and the logs, so the bootloader is always there even if the device
+          # is erased first. Cut the other parts out of the factory image.
+          cd site/firmware
+          dd if=factory.bin of=bootloader.bin bs=4096 skip=1 count=7      # 0x1000-0x7FFF
+          dd if=factory.bin of=partitions.bin bs=4096 skip=8 count=1      # 0x8000-0x8FFF
+          dd if=factory.bin of=boot_app0.bin bs=4096 skip=14 count=2      # 0xE000-0xFFFF
+          cd ../..
           sed -i "s/__VERSION__/$tag/g" site/*.json site/index.html
           ls -l site site/firmware
 
