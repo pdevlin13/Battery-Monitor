@@ -2,7 +2,8 @@
 # release's tag and attaches to the release:
 #   battery-monitor-<tag>-factory.bin   first install (clears settings)
 #   battery-monitor-<tag>-update.bin    update (keeps settings and calibration)
-#   base.stl, lid.stl, divider.stl      the case
+#   base.stl, lid.stl, divider.stl      the case (the test-usb-end-* test
+#                                       pieces stay in hardware/enclosure/)
 # The Flasher workflow then puts the new firmware on the web flasher page.
 name: Release
 
@@ -36,5 +37,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp hardware/enclosure/*.stl dist/
+          # The case parts only: the test-usb-end-* pieces stay in the repo
+          find hardware/enclosure -maxdepth 1 -name '*.stl' ! -name 'test-*' -exec cp {} dist/ \;
           gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber
