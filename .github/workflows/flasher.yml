@@ -1,5 +1,5 @@
 # Publishes the web flasher (flasher/) on GitHub Pages with the firmware from
-# the latest release. Runs after the Release workflow, when the page itself
+# the newest release (a pre-release counts). Runs after the Release workflow, when the page itself
 # changes, or by hand. GitHub Pages needs the repository to be public (on a
 # free account), so this skips itself while the repository is private.
 name: Flasher
@@ -38,10 +38,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view --json tagName --jq .tagName) || {
+          # The newest published release, pre-releases included: 'gh release view'
+          # with no tag only finds full releases, so it would miss a beta.
+          tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -z "$tag" ]; then
             echo "::error::No release yet. Publish a release first; the Release workflow attaches the firmware."
             exit 1
-          }
+          fi
           mkdir -p site/firmware
           cp flasher/* site/
           gh release download "$tag" --dir site/firmware --pattern '*-factory.bin' --pattern '*-update.bin'
