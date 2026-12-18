@@ -290,7 +290,7 @@ The easiest way is the [web flasher](https://pdevlin13.github.io/Battery-Monitor
 
 1. Close the desktop app, so the USB port is free.
 2. Save a copy of your settings first (Settings tab, **Save to file**) and note the calibration (type `cal` on the Console tab). An update keeps them, but a copy costs nothing.
-3. Plug the monitor in, open the flasher and click **Update firmware**.
+3. Plug the monitor in, open the flasher and click **Update firmware**. When it asks **Erase device?**, leave it unticked, or the settings, calibration and logs are cleared.
 
 **First install** is only for a new board or to start again: it clears the settings and calibration, so you'd need to calibrate again.
 

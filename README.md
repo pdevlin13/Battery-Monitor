@@ -91,7 +91,7 @@ In the prototype the two shunt resistors and the two 10 Ω filter resistors sit 
 
 The quickest way to put the firmware on the board is the **[web flasher](https://pdevlin13.github.io/Battery-Monitor/)**: plug the board in by USB, open the page in Chrome or Edge on a computer, and click a button. There's nothing to install. It has two buttons:
 
-- **Update** keeps your battery settings, calibration and logs.
+- **Update** keeps your battery settings, calibration and logs. When it asks **Erase device?**, leave it unticked.
 - **First install** is for a new board, or to start again; it clears the settings and calibration.
 
 The flasher always has the firmware from the latest [release](https://github.com/pdevlin13/Battery-Monitor/releases). Each release also has the same two firmware files attached, for flashing with `esptool` (the factory file at 0x0, the update file at 0x10000). To change the firmware yourself, get the code and build it as below.
