@@ -157,17 +157,16 @@ TAB_W_ = TAB_W
 # line (+ is the BOOT side). No headers: wires are soldered to the pads from
 # the back, with S3_SOLDER of clear space under the board.
 if S3:
-    # outline as measured; length 59 from the second print, where the far stops
-    # had to come 2 mm closer to the USB end (61 is the length with the USB-C).
-    # Thickness from the model (MEASURE)
-    S3_PCB_L, S3_PCB_W, S3_PCB_T = 59.0, 25.8, 1.2
+    S3_PCB_L, S3_PCB_W, S3_PCB_T = 61.0, 25.8, 1.2  # measured outline; thickness from the model (MEASURE)
     S3_DISP_W, S3_DISP_T = 26.0, 1.53
     S3_DISP_X0, S3_DISP_X1 = 6.66, 56.53            # panel ends, from the PCB's USB-end edge
     S3_DISP_GAP = 3.65                              # PCB's display-side face to the panel (the bezel's height)
     S3_PARTS_H = 3.5                                # tallest part on the back (battery socket)
     S3_SOLDER = 2.0                                 # clear space under the board for the soldered wires
     S3_USB_OUT = 2.0                                # USB-C stands 2 mm past the PCB's end (measured)
-    S3_X0 = 2.34                                    # PCB's USB-end edge: the USB-C's face is then 0.34 mm inside the wall
+    # PCB's USB-end edge, snug against the end wall (second print): the USB-C
+    # goes into the wall opening, its face 0.2 mm inside the outer face
+    S3_X0 = 0.2
     S3_DISP_TOP = IN_H                              # display flush under the lid, which holds the board down
     S3_PCB_DF = S3_DISP_TOP - S3_DISP_T - S3_DISP_GAP   # 17.32: display-side face of the PCB
     S3_PCB_BF = S3_PCB_DF - S3_PCB_T                    # 16.12: back face, where the wires are soldered
@@ -182,22 +181,30 @@ if S3:
     S3_BTN = (("BOOT", 2.3, 8.8), ("IO14", 2.3, -9.3))
     S3_BTN_TOP = S3_PCB_DF + 2.5
     TAB_W_ = 4.4                                    # narrower than the HW-656's, to clear the lid hooks
+    # the buttons are 2.5 mm from the end wall: tongues start 1.8 mm in, end 3 mm past
+    # the button (clear of the corner hooks), and the nubs are 2.4 mm
+    S3_TAB_X0, S3_TAB_FREE, S3_NUB_D = 1.8, 3.0, 2.4
     # window: centred on the panel; same size as the HW-656's window, which shows the same 1.9" 170 x 320 panel
-    # second print: moved 2 mm away from the USB end to line up with the screen
-    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 2.0, 0.0)
+    # second print, board snug at the USB end: the window had to move 2 mm away
+    # from the USB end, so it sits 4.14 mm past the panel's centre (the panel's
+    # inactive strip is at the USB end)
+    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 4.14, 0.0)
     # corner seats under the PCB's back, where there are no parts or pads:
     # (from, to) along the PCB, depth in from its edge, side (-1 IO14 side, +1 BOOT side)
     S3_STOP_AT = S3_PCB_L                           # far-end stop, beyond the PCB's far edge
+    # far seats start at the cell bay's end wall, so they stay out of the bay
+    S3_FAR_A0 = CELL_BAY_L - S3_X0
     S3_SEATS = (((0.6, 4.2), 1.4, -1), ((13.8, 17.6), 2.4, 1),        # USB end, on the divider
-                ((S3_STOP_AT - 4, S3_STOP_AT), 3.0, -1), ((S3_STOP_AT - 4, S3_STOP_AT), 3.0, 1))   # far end, on the base
+                ((S3_FAR_A0, S3_STOP_AT), 3.0, -1), ((S3_FAR_A0, S3_STOP_AT), 3.0, 1))   # far end, on the base
     SEAT_CLR = 0.3                                  # PCB edge to the lip
     # side guides on the divider along both long edges of the PCB (second print:
     # the board moved side to side). Kept off the pad rows (from 23 mm) and the
     # RST button, which stands out of the BOOT-side edge 9.4-11.2 mm from the USB end
     S3_GUIDES = (((1.0, 20.0), -1), ((12.5, 20.0), 1))
     GUIDE_CLR, GUIDE_T = 0.2, 1.2
-    # lid hooks into the corners: in the middle of each side they sat partly over the buttons
-    HOOK_W = 5.0
+    # lid hooks into the corners: in the middle of each side they sat partly over
+    # the buttons. 4 mm wide, clear of the PCB's corners now it sits at the wall
+    HOOK_W = 4.0
     HOOK_Y = (1.0 + HOOK_W / 2, IN_W - 1.0 - HOOK_W / 2)
     SEAT_LIP_T, SEAT_LIP_H = 1.2, 1.0               # lip thickness, height above the PCB's back face (stays under the bezel)
 
@@ -335,21 +342,22 @@ for hy in HOOK_Y:
     lid += box(CLR, hy - HOOK_W / 2, BARB_BOT, CLR + HOOK_T, hy + HOOK_W / 2, IN_H)
     lid += box(CLR - HOOK_BARB, hy - HOOK_W / 2, BARB_BOT, CLR, hy + HOOK_W / 2, BARB_TOP)
 # button flex tabs: U-shaped slot, thinned tongue, nub over the button
-def flex_tab(lid, bx, by, top, side):
+def flex_tab(lid, bx, by, top, side, free=4.0, x0=None, nub_d=3.0):
     """Tongue runs across the width: free end towards the nearer long wall
     (side -1 front, +1 back), hinge towards the middle."""
-    t_x0, t_x1 = bx - TAB_W_ / 2, bx + TAB_W_ / 2
+    t_x0 = bx - TAB_W_ / 2 if x0 is None else x0
+    t_x1 = t_x0 + TAB_W_
     if side < 0:
-        t_y0 = max(by - 4.0, CLR + SKIRT_T + 0.6); t_y1 = t_y0 + TAB_L; f0, f1 = t_y0 - TAB_SLOT, t_y0
+        t_y0 = max(by - free, CLR + SKIRT_T + 0.6); t_y1 = t_y0 + TAB_L; f0, f1 = t_y0 - TAB_SLOT, t_y0
     else:
-        t_y1 = min(by + 4.0, IN_W - CLR - SKIRT_T - 0.6); t_y0 = t_y1 - TAB_L; f0, f1 = t_y1, t_y1 + TAB_SLOT
+        t_y1 = min(by + free, IN_W - CLR - SKIRT_T - 0.6); t_y0 = t_y1 - TAB_L; f0, f1 = t_y1, t_y1 + TAB_SLOT
     zlo, zhi = IN_H - 1, IN_H + TOP + 1
     s0, s1 = min(t_y0, f0), max(t_y1, f1)
     lid -= box(t_x0 - TAB_SLOT, s0, zlo, t_x0, s1, zhi)                   # USB-end slot
     lid -= box(t_x1, s0, zlo, t_x1 + TAB_SLOT, s1, zhi)                   # window-side slot
     lid -= box(t_x0 - TAB_SLOT, f0, zlo, t_x1 + TAB_SLOT, f1, zhi)        # free end
     lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)         # thin the tongue from below, top stays flush
-    lid += cyl(bx, by, top + 0.4, IN_H + TAB_THIN + 0.01, 3.0)            # nub
+    lid += cyl(bx, by, top + 0.4, IN_H + TAB_THIN + 0.01, nub_d)          # nub
     return lid
 
 if not S3:
@@ -357,7 +365,8 @@ if not S3:
     lid = flex_tab(lid, bx, by, BOOT_TOP, -1)
 else:
     for _, ax, cy in S3_BTN:
-        lid = flex_tab(lid, S3_X0 + ax, IN_W / 2 + cy, S3_BTN_TOP, 1 if cy > 0 else -1)
+        lid = flex_tab(lid, S3_X0 + ax, IN_W / 2 + cy, S3_BTN_TOP, 1 if cy > 0 else -1,
+                       free=S3_TAB_FREE, x0=S3_TAB_X0, nub_d=S3_NUB_D)
 
 # ---------------- export (each part placed flat for printing) ----------------
 os.makedirs(OUT, exist_ok=True)

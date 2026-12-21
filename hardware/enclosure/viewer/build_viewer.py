@@ -45,7 +45,7 @@ if BOARD == "t-display-s3":
         "<b>Divider 58 × 36.6 × 1 mm</b> · two board standoffs at the USB end, 3 × 3 mm wire pass at each end":
             "<b>Divider 58 × 36.6 × 1 mm</b> · two corner seats for the S3&rsquo;s USB end, plate 0.8 mm lower than on the HW-656 case, 3 × 3 mm wire pass at each end; 3.9 mm clear under the board",
         "<b>ESP32 board 63.7 × 31.5 mm</b> (reference only, not printed) · far end 66 mm from the USB-end wall, 2 mm holes at 4 mm (28.4 mm apart) and 62.2 mm (26.6 mm apart) · display outline approximate":
-            "<b>T-Display-S3, PCB 59 × 25.8 mm</b> (reference only, not printed) · display up under the window, on four corner seats with low lips at the PCB edges and side guides on the divider, held down by the lid · clear bezel shown as a block · active area assumed centred on the panel",
+            "<b>T-Display-S3, PCB 61 × 25.8 mm</b> (reference only, not printed) · display up under the window, on four corner seats with low lips at the PCB edges and side guides on the divider, held down by the lid · clear bezel shown as a block · active area assumed centred on the panel",
     }
     for a, b in S3_TEXT.items():
         assert a in html, a
