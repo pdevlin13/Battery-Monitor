@@ -157,7 +157,10 @@ TAB_W_ = TAB_W
 # line (+ is the BOOT side). No headers: wires are soldered to the pads from
 # the back, with S3_SOLDER of clear space under the board.
 if S3:
-    S3_PCB_L, S3_PCB_W, S3_PCB_T = 61.0, 25.8, 1.2  # measured outline; thickness from the model (MEASURE)
+    # outline as measured; length 59 from the second print, where the far stops
+    # had to come 2 mm closer to the USB end (61 is the length with the USB-C).
+    # Thickness from the model (MEASURE)
+    S3_PCB_L, S3_PCB_W, S3_PCB_T = 59.0, 25.8, 1.2
     S3_DISP_W, S3_DISP_T = 26.0, 1.53
     S3_DISP_X0, S3_DISP_X1 = 6.66, 56.53            # panel ends, from the PCB's USB-end edge
     S3_DISP_GAP = 3.65                              # PCB's display-side face to the panel (the bezel's height)
@@ -180,12 +183,22 @@ if S3:
     S3_BTN_TOP = S3_PCB_DF + 2.5
     TAB_W_ = 4.4                                    # narrower than the HW-656's, to clear the lid hooks
     # window: centred on the panel; same size as the HW-656's window, which shows the same 1.9" 170 x 320 panel
-    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2, 0.0)
+    # second print: moved 2 mm away from the USB end to line up with the screen
+    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 2.0, 0.0)
     # corner seats under the PCB's back, where there are no parts or pads:
     # (from, to) along the PCB, depth in from its edge, side (-1 IO14 side, +1 BOOT side)
+    S3_STOP_AT = S3_PCB_L                           # far-end stop, beyond the PCB's far edge
     S3_SEATS = (((0.6, 4.2), 1.4, -1), ((13.8, 17.6), 2.4, 1),        # USB end, on the divider
-                ((57.0, 61.0), 3.0, -1), ((57.0, 61.0), 3.0, 1))       # far end, on the base
+                ((S3_STOP_AT - 4, S3_STOP_AT), 3.0, -1), ((S3_STOP_AT - 4, S3_STOP_AT), 3.0, 1))   # far end, on the base
     SEAT_CLR = 0.3                                  # PCB edge to the lip
+    # side guides on the divider along both long edges of the PCB (second print:
+    # the board moved side to side). Kept off the pad rows (from 23 mm) and the
+    # RST button, which stands out of the BOOT-side edge 9.4-11.2 mm from the USB end
+    S3_GUIDES = (((1.0, 20.0), -1), ((12.5, 20.0), 1))
+    GUIDE_CLR, GUIDE_T = 0.2, 1.2
+    # lid hooks into the corners: in the middle of each side they sat partly over the buttons
+    HOOK_W = 5.0
+    HOOK_Y = (1.0 + HOOK_W / 2, IN_W - 1.0 - HOOK_W / 2)
     SEAT_LIP_T, SEAT_LIP_H = 1.2, 1.0               # lip thickness, height above the PCB's back face (stays under the bezel)
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -240,8 +253,8 @@ def s3_seat(along, depth, side, z0):
     zt = S3_PCB_BF + SEAT_LIP_H
     m = box(a0, min(yi, yo), z0, a1, max(yi, yo), S3_PCB_BF)
     m += box(a0, min(e + side * SEAT_CLR, yo), z0, a1, max(e + side * SEAT_CLR, yo), zt)    # side lip
-    if along[1] >= S3_PCB_L:                            # end lip beyond the far end
-        xe = S3_X0 + S3_PCB_L + SEAT_CLR
+    if along[1] >= S3_STOP_AT:                          # end lip beyond the far end
+        xe = S3_X0 + S3_STOP_AT + SEAT_CLR
         m += box(xe, min(yi, yo), z0, xe + SEAT_LIP_T, max(yi, yo), zt)
     return m
 
@@ -277,10 +290,14 @@ divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
 # 3 x 3 mm wire passes centred on each end of the divider
 for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
-if S3:   # USB-end seats for the S3, on the divider
+if S3:   # USB-end seats and side guides for the S3, on the divider
     for along, depth, side in S3_SEATS:
         if along[0] < 30:
             divider += s3_seat(along, depth, side, DIV_Z + DIV_T - 0.01)
+    for (a0, a1), side in S3_GUIDES:
+        e = IN_W / 2 + side * (S3_PCB_W / 2 + GUIDE_CLR)
+        divider += box(S3_X0 + a0, min(e, e + side * GUIDE_T), DIV_Z + DIV_T - 0.01,
+                       S3_X0 + a1, max(e, e + side * GUIDE_T), S3_PCB_BF + SEAT_LIP_H)
 for y in ((IN_W / 2 - NEAR_PITCH / 2, IN_W / 2 + NEAR_PITCH / 2) if not S3 else ()):   # the S3 needs no standoffs
     x = NEAR_POST_X
     top = PCB_BOT - DIV_POST_DROP

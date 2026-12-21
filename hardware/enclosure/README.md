@@ -66,12 +66,13 @@ It writes the three STLs and the two test pieces to the current folder and print
 
 ## T-Display-S3 version
 
-`python case.py t-display-s3` writes a second set of STLs to `t-display-s3/`, for the LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170 × 320 screen; PCB 61 × 25.8 mm). It's for the S3 firmware port and is still a draft: the second version, not yet printed.
+`python case.py t-display-s3` writes a second set of STLs to `t-display-s3/`, for the LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170 × 320 screen; PCB about 59 × 25.8 mm, 61 mm with the USB-C). It's for the S3 firmware port and is still a draft: the third version, not yet printed.
 
 The base is the same as the HW-656 case: same size, cell bay, shunt board stack, switch bay, lead notches and lid hooks. The base loses the ESP32's board posts and end stop. What changes:
 
-- **The board sits on four corner seats** and the closed lid holds it down by the display, as on the HW-656 case but with no screws: the S3 has no usable fixing holes. Two seats are on the base at the far end, two on the divider at the USB end, all where the back of the PCB has no parts or pads. Each has a 1 mm lip beside the PCB's edge (and the far ones beyond its end), which locates the board and stays below the PCB's top face, clear of the bezel. The USB-C in the end wall locates the USB end.
+- **The board sits on four corner seats** and the closed lid holds it down by the display, as on the HW-656 case but with no screws: the S3 has no usable fixing holes. Two seats are on the base at the far end, two on the divider at the USB end, all where the back of the PCB has no parts or pads. Each has a 1 mm lip beside the PCB's edge (and the far ones beyond its end), which locates the board and stays below the PCB's top face, clear of the bezel. The USB-C in the end wall locates the USB end, and two guides on the divider run along the PCB's long edges from the USB end, clear of the pads, to stop it moving side to side.
 - **No headers:** wires are soldered straight to the pads from the back of the board. There's 3.9 mm clear between the PCB and the divider (at least 2 mm is needed for the joints); the tallest part on the back, the battery socket, clears the divider by 0.4 mm.
+- **Lid hooks in the corners** of the USB end (5 mm wide), clear of the buttons; on the HW-656 case they sit between the side walls and the USB opening.
 - **Two button tabs**, over BOOT (GPIO0) and IO14, which face the display side either side of the USB-C. IO14 avoids BOOT's catch (held at power-up, it starts the download mode). RST presses in from the edge and isn't reachable: a power cycle restarts the board.
 - **The divider is 0.8 mm lower** (ledges at 11.2 mm). The cell keeps about 1.2 mm above it to swell into.
 - **No cell divider resistors:** the S3 reads its own battery voltage on GPIO4. Its battery socket points away from the USB end, so the plug and its lead run under the board.
@@ -83,7 +84,7 @@ The part positions come from LilyGO's 3D model of the board (`dimensions/t-displ
 
 - The height from the back of the PCB to the display glass (6.4 mm in the model), and the PCB's thickness (1.2 mm)
 - Whether the bezel covers BOOT and IO14 at the USB end
-- The screen's active area: the window is centred on the panel, as the model doesn't show where the active area sits
+- The screen's active area: the window was moved 2 mm away from the USB end after the second print
 - The seats against the parts on the back of your board (the USB-end ones are small: 1.4 and 2.4 mm in from the edge)
 
 `CASE_BOARD=t-display-s3 python viewer/build_viewer.py` builds the 3D viewer for this version, `viewer/viewer-t-display-s3.html`.
@@ -91,7 +92,8 @@ The part positions come from LilyGO's 3D model of the board (`dimensions/t-displ
 ### T-Display-S3 fit log
 
 - **First draft (21 Dec 2026, PLA):** the board hung from the lid on two pins through its far-end holes and four snap clips on the PCB's edges. The clear bezel between the PCB and the display, missing from LilyGO's model, got in the way of both, the board has no usable fixing holes, and the clips broke off easily. Measured: PCB 61 × 25.8 mm, USB-C 2 mm past the board's end (the model had 1.2 mm).
-- **Second draft (21 Dec 2026, not yet printed):** clips and pins gone; the board sits on four corner seats and the lid holds it down. Outline and USB-C as measured.
+- **Second draft (21 Dec 2026, PLA):** clips and pins gone; the board sits on four corner seats and the lid holds it down. Outline and USB-C as measured. Fit: window 2 mm too close to the USB end; far stops 2 mm too far from it (so the PCB is about 59 mm, 61 with the USB-C); the lid hooks sat partly over the buttons; the board could move side to side.
+- **Third draft (21 Dec 2026, not yet printed):** window moved 2 mm away from the USB end; far stops 2 mm closer to it; lid hooks moved into the corners (5 mm wide); side guides on the divider along both long edges of the PCB (0.2 mm clear), from the USB end to 20 mm, clear of the pads and the RST button.
 
 ## Development history
 
