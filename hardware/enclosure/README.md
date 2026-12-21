@@ -73,7 +73,7 @@ The base is the same as the HW-656 case: same size, cell bay, shunt board stack,
 - **The board sits on four corner seats** and the closed lid holds it down by the display, as on the HW-656 case but with no screws: the S3 has no usable fixing holes. Two seats are on the base at the far end, two on the divider at the USB end, all where the back of the PCB has no parts or pads. Each has a 1 mm lip beside the PCB's edge (and the far ones beyond its end), which locates the board and stays below the PCB's top face, clear of the bezel. The USB-C in the end wall locates the USB end, and two guides on the divider run along the PCB's long edges from the USB end, clear of the pads, to stop it moving side to side.
 - **No headers:** wires are soldered straight to the pads from the back of the board. There's 3.9 mm clear between the PCB and the divider (at least 2 mm is needed for the joints); the tallest part on the back, the battery socket, clears the divider by 0.4 mm.
 - **Lid hooks in the corners** of the USB end (5 mm wide), clear of the buttons; on the HW-656 case they sit between the side walls and the USB opening.
-- **Two button tabs**, over BOOT (GPIO0) and IO14, which face the display side either side of the USB-C. IO14 avoids BOOT's catch (held at power-up, it starts the download mode). RST presses in from the edge and isn't reachable: a power cycle restarts the board.
+- **Two button tabs**, over BOOT (GPIO0) and IO14, which face the display side either side of the USB-C, outside the bezel. IO14 avoids BOOT's catch (held at power-up, it starts the download mode). RST presses in from the edge and isn't reachable: a power cycle restarts the board.
 - **The divider is 0.8 mm lower** (ledges at 11.2 mm). The cell keeps about 1.2 mm above it to swell into.
 - **No cell divider resistors:** the S3 reads its own battery voltage on GPIO4. Its battery socket points away from the USB end, so the plug and its lead run under the board.
 - **The USB-C opening** is set for the S3's socket, which sits on the display side of the PCB and stands 2 mm past its end.
@@ -83,7 +83,6 @@ The divider carries the USB-end seats, so it's needed. It also stops the solder 
 The part positions come from LilyGO's 3D model of the board (`dimensions/t-display-s3-full.stl` in [Xinyuan-LilyGO/T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3/tree/main/dimensions)); the outline and the USB-C's position were measured on the first board. They are in `case.py` as `S3_*`. The model leaves out the clear plastic bezel between the PCB and the display, which runs to both ends of the board. Still to check on a board:
 
 - The height from the back of the PCB to the display glass (6.4 mm in the model), and the PCB's thickness (1.2 mm)
-- Whether the bezel covers BOOT and IO14 at the USB end
 - The screen's active area: the window was moved 2 mm away from the USB end after the second print
 - The seats against the parts on the back of your board (the USB-end ones are small: 1.4 and 2.4 mm in from the edge)
 
