@@ -833,7 +833,7 @@ class LogsTab:
         self.tree = ttk.Treeview(f, columns=cols, show="headings", height=10,
                                  selectmode="extended")
         for col, text, width in [("session", "Session", 160), ("size", "Size", 100),
-                                 ("pc", "On this PC", 140)]:
+                                 ("pc", "On this PC", 180)]:
             self.tree.heading(col, text=text)
             self.tree.column(col, width=width, anchor="w")
         self.tree.pack(fill="both", expand=True)
@@ -851,9 +851,6 @@ class LogsTab:
 
 
     # ---- list ----
-    def path(self, sid):
-        return download.session_path(self.folder.get(), sid)
-
     def listed(self, result):
         self.sessions, self.current = result
         self.fill()
@@ -867,9 +864,11 @@ class LogsTab:
         self.tree.delete(*self.tree.get_children())
         for sid, name, size in reversed(self.sessions):
             label = f"{sid}  (current)" if sid == self.current else str(sid)
-            pc = "yes" if os.path.exists(self.path(sid)) else ""
-            if sid == self.current and pc:
-                pc = "yes (still growing)"
+            pc = ""
+            if download.saved_as(self.folder.get(), sid, size):
+                pc = "yes (still growing)" if sid == self.current else "yes"
+            elif download.session_files(self.folder.get(), sid):
+                pc = "older copy, or another log"
             self.tree.insert("", "end", iid=str(sid), values=(label, f"{size:,} bytes", pc))
 
     def refresh(self):
@@ -877,9 +876,8 @@ class LogsTab:
 
     # ---- download ----
     def download_new(self):
-        # The current session is still growing: always fetch it.
-        ids = [sid for sid, _, _ in self.sessions
-               if sid == self.current or not os.path.exists(self.path(sid))]
+        ids = [sid for sid, _, size in self.sessions
+               if download.needs_fetch(self.folder.get(), sid, size)]
         self.download(ids)
 
     def download_selected(self):
@@ -902,7 +900,7 @@ class LogsTab:
             return
 
         def job(port):
-            saved, failed = [], []
+            paths, new, failed = {}, 0, []   # paths: where each session is
             for n, sid in enumerate(ids, 1):
                 self.app.conn.post(lambda n=n, sid=sid: self.app.status.set(
                     f"Downloading session {sid} ({n} of {len(ids)})..."))
@@ -911,20 +909,24 @@ class LogsTab:
                 except (link.MonitorError, TimeoutError) as e:
                     failed.append(f"session {sid}: {e}")
                     continue
-                download.save_csv(download.session_path(folder, sid), text)
-                saved.append(sid)
-            return saved, failed
+                paths[sid], written = download.save_session(folder, sid, text)
+                new += written
+            return paths, new, failed
 
         def done(result):
-            saved, failed = result
+            paths, new, failed = result
             self.fill()
             self.app.graph.refresh()
-            msg = f"Downloaded {len(saved)} session(s) to {folder}."
+            msg = f"Downloaded {new} session(s) to {folder}." if new else "Nothing new to download."
+            renamed = [os.path.basename(p) for sid, p in paths.items()
+                       if p != download.session_path(folder, sid)]
+            if new and renamed:
+                msg += f" Number already used by another log: see {', '.join(renamed)}."
             self.app.status.set(msg if not failed else msg + f" {len(failed)} failed.")
             if failed:
                 messagebox.showerror("Some downloads failed", "\n".join(failed))
-            if then and saved:
-                then(saved)
+            if then and paths:
+                then(paths)
         self.app.run(job, done, busy="Downloading...")
 
     def clear(self):
@@ -946,10 +948,12 @@ class LogsTab:
             messagebox.showinfo("Graph", "Select one session.")
             return
         sid = ids[0]
-        if os.path.exists(self.path(sid)) and sid != self.current:
-            self.app.graph.show_file(self.path(sid))
-        else:   # not on the PC yet, or still growing: fetch it first
-            self.download([sid], then=lambda saved: self.app.graph.show_file(self.path(sid)))
+        folder = self.folder.get()
+        size = next(size for s, _, size in self.sessions if s == sid)
+        if not download.needs_fetch(folder, sid, size):
+            self.app.graph.show_file(download.saved_as(folder, sid, size))
+        else:   # not on the PC, still growing, or too short to tell: fetch it first
+            self.download([sid], then=lambda paths: self.app.graph.show_file(paths[sid]))
 
     def browse(self):
         path = filedialog.askdirectory(initialdir=self.folder.get())

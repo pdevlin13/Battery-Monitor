@@ -251,7 +251,7 @@ To stop it sleeping, for a long session on the bench or on charge, turn **Power 
 | Live | Volts, amps and watts every second, charge used, time left, the alarm and the monitor cell |
 | Settings | The four batteries and the display settings. **Write to monitor** sends only what changed. **Save to file** keeps a copy, to restore later or set up a second unit |
 | Calibration | The four calibration steps, with the monitor's reading shown alongside yours |
-| Logs | The sessions on the monitor: download new ones, delete old ones |
+| Logs | The sessions on the monitor: download new ones, delete old ones. If the monitor has been erased, its numbers start again from 1; a new log whose number is already used on the PC is saved with `_2` added, so the old one is kept |
 | Graph | Sessions on the PC, graphed with the alarm lines. **Copy summary** for a write-up, **Save PNG** for a picture. Works without the monitor connected |
 | Console | Type any [serial command](#16-serial-commands) |
 

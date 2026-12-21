@@ -178,7 +178,7 @@ Settings live in NVS (`Preferences`); session logs live in LittleFS and are expo
 - One CSV row every 10 s to LittleFS: seconds since start, V, A, W, mAh, alarm level. V, A and W are averages over the 10 s (empty when there were no readings). Rows are buffered and written with the 60 s save.
 - One file per session, oldest deleted when flash is 80 % full.
 - Serial commands at 115200 baud: `list`, `dump <n>` (prints the CSV; no `n` = current session), `clear` (deletes every session except the current one), `save` (save now). A dump is sent a line at a time from the main loop, so measurement carries on.
-- All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). The desktop app's Logs tab, or the command-line `tools/download.py`, saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board.
+- All data comes off over USB serial; there is no Wi-Fi or Bluetooth download (see Constraints). The desktop app's Logs tab, or the command-line `tools/download.py`, saves each session as a `.csv` file, opening the port without toggling DTR/RTS so it doesn't reset the board. Session numbers restart at 1 if the flash is erased, so a download replaces a file only when it holds the same rows and more; a different log with the same number is saved as `session_NNNN_2.csv`.
 
 ## Constraints
 
