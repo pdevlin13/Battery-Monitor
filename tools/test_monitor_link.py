@@ -342,6 +342,30 @@ png = app.graph.save_png(os.path.join(logs_dir, "out.png"))
 check(os.path.getsize(png) > 1000, "save PNG")
 app.graph.copy_summary()
 check(root.clipboard_get() == app.graph.summary.get(), "copy summary")
+
+# The monitor's flash was erased: session 1 is now a different log.
+first = fake.files[1]
+second = "t_s,V,A,W,mAh,alarm\n10,12.900,0.500,6.45,1.4,0\n"
+fake.files[1] = second
+app.logs.refresh()
+check(app.logs.tree.item("1")["values"][2] == "older copy, or another log",
+      "a different log with the same number isn't shown as saved")
+app.logs.download_new()
+
+
+def saved(name):
+    return open(os.path.join(logs_dir, name), newline="").read()
+
+
+check(saved("session_0001.csv") == first and saved("session_0001_2.csv") == second,
+      "a reused number keeps the old log and saves the new one as _2")
+check("session_0001_2.csv" in app.status.get(), "and the status bar says so")
+app.logs.tree.selection_set("1")
+app.logs.graph_selected()
+check(app.graph.summary.get().startswith("session_0001_2:"), "graph selected opens the right one")
+app.logs.download_new()
+check(not os.path.exists(os.path.join(logs_dir, "session_0001_3.csv"))
+      and app.status.get() == "Nothing new to download.", "downloading again adds nothing")
 app.logs.clear()
 check(list(fake.files) == [3] and app.logs.tree.get_children() == ("3",), "clear keeps the current")
 
@@ -363,4 +387,37 @@ sys.argv = ["download.py", "COM9", "--out", out]
 download.main()
 got = open(os.path.join(out, "session_0003.csv"), newline="").read()
 check(got == fake.files[3], "download.py via monitor_link")
+
+# save_session: rows on the PC are never lost.
+d = tempfile.mkdtemp()
+H = "t_s,V,A,W,mAh,alarm\n"
+a1, a2 = H + "10,13.3,1,13.3,2.8,0\n", H + "10,13.3,1,13.3,2.8,0\n20,13.2,2,26.4,8.3,0\n"
+b = H + "10,12.9,1,12.9,2.8,0\n"
+names = lambda: sorted(os.listdir(d))
+check(download.save_session(d, 7, a1)[1] and names() == ["session_0007.csv"], "first save")
+download.save_session(d, 7, a2)
+check(names() == ["session_0007.csv"], "a session that has grown updates its file")
+check(download.save_session(d, 7, a1) == (os.path.join(d, "session_0007.csv"), False)
+      and open(os.path.join(d, "session_0007.csv")).read() == a2, "a shorter copy never replaces it")
+check(len(a1) == len(b) and download.needs_fetch(d, 7, len(a2)),
+      "short logs are compared by contents, not size")
+download.save_session(d, 7, b)
+download.save_session(d, 7, b + "20,12.8,1,12.8,5.6,0\n")
+check(names() == ["session_0007.csv", "session_0007_2.csv"], "the second log grows in its own file")
+with open(os.path.join(d, "session_0008.csv"), "w", newline="") as f:
+    f.write(a2.replace("\n", "\r\n"))
+check(not download.save_session(d, 8, a2)[1], "Windows line endings still match")
+big = H + "10,13.3,1,13.3,2.8,0\n" * 300
+download.save_session(d, 9, big)
+check(not download.needs_fetch(d, 9, len(big)) and download.needs_fetch(d, 9, len(big) + 30),
+      "a long log is fetched only if its size differs")
+
+# download.py --clear keeps both logs before it deletes anything.
+fake.files[1] = second
+download.save_session(out, 1, first)
+sys.argv = ["download.py", "COM9", "--out", out, "--clear"]
+download.main()
+check(open(os.path.join(out, "session_0001.csv")).read() == first
+      and open(os.path.join(out, "session_0001_2.csv")).read() == second
+      and list(fake.files) == [3], "download.py --clear saves a reused number first")
 print("ALL PASSED")

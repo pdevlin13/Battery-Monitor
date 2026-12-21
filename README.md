@@ -285,7 +285,7 @@ python tools/download.py COM5 --clear    # then delete all but the current sessi
 python tools/plot.py logs/session_0012.csv --title "My summit, 20 m CW"
 ```
 
-The download script opens the port without toggling DTR or RTS, so it doesn't reset the board, and the session keeps counting while you download. `plot.py` draws voltage, with the alarm thresholds and alarm periods marked, above current, and prints a summary for a write-up.
+The download script opens the port without toggling DTR or RTS, so it doesn't reset the board, and the session keeps counting while you download. If the monitor has been erased, its session numbers start again from 1. A download never replaces a different log with the same number: the new one is saved as `session_0012_2.csv`, and so on. `plot.py` draws voltage, with the alarm thresholds and alarm periods marked, above current, and prints a summary for a write-up.
 
 ## Tests
 
