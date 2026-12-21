@@ -38,14 +38,14 @@ if BOARD == "t-display-s3":
         "<title>Battery monitor case</title>": "<title>Battery monitor case (T-Display-S3)</title>",
         "<h1>Battery monitor case</h1>": "<h1>Battery monitor case (T-Display-S3)</h1>",
         "PETG enclosure: base, lid and 1&nbsp;mm cell divider, with the shunt board stack. Lid hooks at the USB end and shunt board posts are new and not yet test-fitted.":
-            "Version for the LilyGO T-Display-S3, which clips into the lid. Board positions from LilyGO&rsquo;s 3D model; not yet test-fitted.",
+            "Version for the LilyGO T-Display-S3: the board sits on four corner seats and the lid holds it down. Second draft, not yet test-fitted.",
         "lid shown see-through, ESP32 board in place": "lid shown see-through, T-Display-S3 in place",
-        "switch hole, board posts, two M2 posts for the shunt board": "switch hole, two M2 posts for the shunt board",
-        "<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub,": "<b>Lid</b> · display window, flex tabs over BOOT and IO14, four snap clips and two locating pins that hold the board,",
+        "switch hole, board posts, two M2 posts for the shunt board": "switch hole, two corner seats for the S3, two M2 posts for the shunt board",
+        "<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub,": "<b>Lid</b> · display window, flex tabs over BOOT and IO14,",
         "<b>Divider 58 × 36.6 × 1 mm</b> · two board standoffs at the USB end, 3 × 3 mm wire pass at each end":
-            "<b>Divider 58 × 36.6 × 1 mm</b> · flat plate, 1 mm lower than on the HW-656 case, 3 × 3 mm wire pass at each end; 3.9 mm clear under the board",
+            "<b>Divider 58 × 36.6 × 1 mm</b> · two corner seats for the S3&rsquo;s USB end, plate 0.8 mm lower than on the HW-656 case, 3 × 3 mm wire pass at each end; 3.9 mm clear under the board",
         "<b>ESP32 board 63.7 × 31.5 mm</b> (reference only, not printed) · far end 66 mm from the USB-end wall, 2 mm holes at 4 mm (28.4 mm apart) and 62.2 mm (26.6 mm apart) · display outline approximate":
-            "<b>T-Display-S3 62 × 26 × 10 mm</b> (reference only, not printed) · display up under the window, held by four clips on the PCB edges and two pins through its far-end holes · active area assumed centred on the panel",
+            "<b>T-Display-S3, PCB 61 × 25.8 mm</b> (reference only, not printed) · display up under the window, on four corner seats with low lips at the PCB edges, held down by the lid · clear bezel shown as a block · active area assumed centred on the panel",
     }
     for a, b in S3_TEXT.items():
         assert a in html, a

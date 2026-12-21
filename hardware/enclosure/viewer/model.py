@@ -55,8 +55,7 @@ else:
     L, W, T = g('S3_PCB_L'), g('S3_PCB_W'), g('S3_PCB_T')
     x0, y0, z0 = X0, cy - W / 2, g('S3_PCB_BF')
     pcb = box(x0, y0, z0, x0 + L, y0 + W, z0 + T)
-    for ax, ay in g('S3_HOLES'):
-        pcb -= cyl(X0 + ax, cy + ay, z0 - 1, z0 + T + 1, 2.0)
+    pcb += box(x0 + 0.3, y0 + 0.3, z0 + T, x0 + L - 0.3, y0 + W - 0.3, g('S3_DISP_TOP') - g('S3_DISP_T'))   # clear bezel (stand-in)
     pcb += box(x0 + 0.2, cy - 3.6, z0 - g('S3_PARTS_H'), x0 + 5.5, cy + 3.4, z0)          # battery socket (back)
     pcb += box(x0 + 0.2, cy + 5.3, z0 - 2.8, x0 + 5.9, cy + 11.6, z0)                    # 4-pin socket (back)
     for _, ax, ay in g('S3_BTN'):                                                         # BOOT and IO14 (display side)
@@ -65,7 +64,7 @@ else:
     DL, DW = g('S3_DISP_X1') - g('S3_DISP_X0'), g('S3_DISP_W')
     disp = box(X0 + g('S3_DISP_X0'), cy - DW / 2, g('S3_DISP_TOP') - g('S3_DISP_T'), X0 + g('S3_DISP_X1'), cy + DW / 2, g('S3_DISP_TOP'))
     act = box(wx - 21.36, wy - 11.35, g('S3_DISP_TOP') - 0.06, wx + 21.36, wy + 11.35, g('S3_DISP_TOP'))   # 170x320 active area, assumed centred
-    usb = box(X0 - 1.2, g('ucy') - 4.5, z0 + T, X0 + 7.2, g('ucy') + 4.5, z0 + T + 3.16)
+    usb = box(X0 - g('S3_USB_OUT'), g('ucy') - 4.5, z0 + T, X0 + 7.2, g('ucy') + 4.5, z0 + T + 3.16)
 
 # ---- shunt board stack (display view only): shunt board on top, INA226 below ----
 SX0, SY0, SW, SL = g('SHB_X0'), g('SHB_Y0'), g('SHB_W'), g('SHB_L')
