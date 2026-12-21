@@ -4,45 +4,68 @@ board stack and the power switch (not printed).
 
     from model import ns, meshes
 
-Runs case.py in a temporary folder, so the STLs in hardware/enclosure/ are left
+The board is chosen by the CASE_BOARD environment variable: hw656 (default)
+or t-display-s3, as for case.py. Runs case.py in a temporary folder, so the STLs in hardware/enclosure/ are left
 alone. Coordinates as in case.py (inside of the base, origin at the inside floor
 corner at the USB end).
 """
-import os, runpy, shutil, tempfile
+import os, runpy, shutil, sys, tempfile
 from pathlib import Path
 from manifold3d import CrossSection, Manifold
 
+BOARD = os.environ.get("CASE_BOARD", "hw656")
 HERE = Path(__file__).resolve().parent
 CASE = HERE.parent / "case.py"
 tmp = tempfile.mkdtemp()
 shutil.copy(CASE, tmp)
 _cwd = os.getcwd()
 os.chdir(tmp)
+_argv = sys.argv
+sys.argv = ["case.py", BOARD]
 try:
     ns = runpy.run_path("case.py")
 finally:
+    sys.argv = _argv
     os.chdir(_cwd)
     shutil.rmtree(tmp, ignore_errors=True)
 g = lambda k: ns[k]
 box, cyl = ns["box"], ns["cyl"]
 
-# ---- ESP32 board (display view only, not printed) ----
-# 31.5 x 63.7 mm, far end 66 mm from the inside of the USB-end wall,
-# holes 2 mm on the post centres (4.0 and 62.2 mm, 26.6 mm across)
-L, W, T = 63.7, 31.5, g('PCB_T')
-x0 = g('BRD_END_X') - L; y0 = (g('IN_W') - W) / 2; z0 = g('PCB_BOT') - g('DIV_POST_DROP')   # board sits on the posts (screwed down)
-pcb = box(x0, y0, z0, x0 + L, y0 + W, z0 + T)
-for x, pp in ((g('NEAR_POST_X'), g('NEAR_PITCH')), (g('FAR_POST_X'), g('POST_PITCH'))):
-    for y in (g('IN_W') / 2 - pp / 2, g('IN_W') / 2 + pp / 2):
-        pcb -= cyl(x, y, z0 - 1, z0 + T + 1, g('HOLE_D'))
-# display module under the lid window (approximate outline), top flush with the inside of the lid
-wx, wy = g('board_xy')(g('WIN_CX'), g('WIN_CY'))
-DL, DW = 50.0, 27.0
-disp = box(max(wx - DL / 2, x0 + 6), wy - DW / 2, z0 + T, min(wx + DL / 2, x0 + L - 1), wy + DW / 2, g('IN_H') - 0.05)
-act = box(wx - 21.4, wy - 11.4, g('IN_H') - 0.1, wx + 21.4, wy + 11.4, g('IN_H') - 0.04)  # 170x320 active area
-# USB-C receptacle, sticking out ~1.3 mm past the board edge
-uy = y0 + W / 2
-usb = box(x0 - 1.3, uy - 4.5, z0 + T, x0 + 6.2, uy + 4.5, z0 + T + 3.2)
+if BOARD == "hw656":
+    # ---- ESP32 board (display view only, not printed) ----
+    # 31.5 x 63.7 mm, far end 66 mm from the inside of the USB-end wall,
+    # holes 2 mm on the post centres (4.0 and 62.2 mm, 26.6 mm across)
+    L, W, T = 63.7, 31.5, g('PCB_T')
+    x0 = g('BRD_END_X') - L; y0 = (g('IN_W') - W) / 2; z0 = g('PCB_BOT') - g('DIV_POST_DROP')   # board sits on the posts (screwed down)
+    pcb = box(x0, y0, z0, x0 + L, y0 + W, z0 + T)
+    for x, pp in ((g('NEAR_POST_X'), g('NEAR_PITCH')), (g('FAR_POST_X'), g('POST_PITCH'))):
+        for y in (g('IN_W') / 2 - pp / 2, g('IN_W') / 2 + pp / 2):
+            pcb -= cyl(x, y, z0 - 1, z0 + T + 1, g('HOLE_D'))
+    # display module under the lid window (approximate outline), top flush with the inside of the lid
+    wx, wy = g('board_xy')(g('WIN_CX'), g('WIN_CY'))
+    DL, DW = 50.0, 27.0
+    disp = box(max(wx - DL / 2, x0 + 6), wy - DW / 2, z0 + T, min(wx + DL / 2, x0 + L - 1), wy + DW / 2, g('IN_H') - 0.05)
+    act = box(wx - 21.4, wy - 11.4, g('IN_H') - 0.1, wx + 21.4, wy + 11.4, g('IN_H') - 0.04)  # 170x320 active area
+    # USB-C receptacle, sticking out ~1.3 mm past the board edge
+    uy = y0 + W / 2
+    usb = box(x0 - 1.3, uy - 4.5, z0 + T, x0 + 6.2, uy + 4.5, z0 + T + 3.2)
+else:
+    # ---- LilyGO T-Display-S3 (display view only, not printed), from case.py's S3_* settings ----
+    X0, cy = g('S3_X0'), g('IN_W') / 2
+    L, W, T = g('S3_PCB_L'), g('S3_PCB_W'), g('S3_PCB_T')
+    x0, y0, z0 = X0, cy - W / 2, g('S3_PCB_BF')
+    pcb = box(x0, y0, z0, x0 + L, y0 + W, z0 + T)
+    for ax, ay in g('S3_HOLES'):
+        pcb -= cyl(X0 + ax, cy + ay, z0 - 1, z0 + T + 1, 2.0)
+    pcb += box(x0 + 0.2, cy - 3.6, z0 - g('S3_PARTS_H'), x0 + 5.5, cy + 3.4, z0)          # battery socket (back)
+    pcb += box(x0 + 0.2, cy + 5.3, z0 - 2.8, x0 + 5.9, cy + 11.6, z0)                    # 4-pin socket (back)
+    for _, ax, ay in g('S3_BTN'):                                                         # BOOT and IO14 (display side)
+        pcb += box(X0 + ax - 1.7, cy + ay - 2.1, z0 + T, X0 + ax + 1.7, cy + ay + 2.1, g('S3_BTN_TOP'))
+    wx, wy = X0 + g('S3_WIN_C')[0], cy + g('S3_WIN_C')[1]
+    DL, DW = g('S3_DISP_X1') - g('S3_DISP_X0'), g('S3_DISP_W')
+    disp = box(X0 + g('S3_DISP_X0'), cy - DW / 2, g('S3_DISP_TOP') - g('S3_DISP_T'), X0 + g('S3_DISP_X1'), cy + DW / 2, g('S3_DISP_TOP'))
+    act = box(wx - 21.36, wy - 11.35, g('S3_DISP_TOP') - 0.06, wx + 21.36, wy + 11.35, g('S3_DISP_TOP'))   # 170x320 active area, assumed centred
+    usb = box(X0 - 1.2, g('ucy') - 4.5, z0 + T, X0 + 7.2, g('ucy') + 4.5, z0 + T + 3.16)
 
 # ---- shunt board stack (display view only): shunt board on top, INA226 below ----
 SX0, SY0, SW, SL = g('SHB_X0'), g('SHB_Y0'), g('SHB_W'), g('SHB_L')
