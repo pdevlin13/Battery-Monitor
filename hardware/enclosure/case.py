@@ -181,14 +181,15 @@ if S3:
     S3_BTN = (("BOOT", 2.3, 8.8), ("IO14", 2.3, -9.3))
     S3_BTN_TOP = S3_PCB_DF + 2.5
     TAB_W_ = 4.4                                    # narrower than the HW-656's, to clear the lid hooks
-    # the buttons are 2.5 mm from the end wall: tongues start 1.8 mm in, end 3 mm past
-    # the button (clear of the corner hooks), and the nubs are 2.4 mm
-    S3_TAB_X0, S3_TAB_FREE, S3_NUB_D = 1.8, 3.0, 2.4
+    # the buttons are 2.5 mm from the end wall: tongues start 0.9 mm in, end 3 mm past
+    # the button (clear of the corner hooks), and the nubs are 2.4 mm. The lid's
+    # skirt is cut away under each tab: on the third print the nubs fused to it
+    S3_TAB_X0, S3_TAB_FREE, S3_NUB_D = 0.9, 3.0, 2.4
     # window: centred on the panel; same size as the HW-656's window, which shows the same 1.9" 170 x 320 panel
-    # second print, board snug at the USB end: the window had to move 2 mm away
-    # from the USB end, so it sits 4.14 mm past the panel's centre (the panel's
-    # inactive strip is at the USB end)
-    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 4.14, 0.0)
+    # window 2.14 mm past the panel's centre, away from the USB end (the panel's
+    # inactive strip is at the USB end): the third print, with the board snug at
+    # the USB end, showed this (the third draft's 4.14 was 2 mm too far)
+    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 2.14, 0.0)
     # corner seats under the PCB's back, where there are no parts or pads:
     # (from, to) along the PCB, depth in from its edge, side (-1 IO14 side, +1 BOOT side)
     S3_STOP_AT = S3_PCB_L                           # far-end stop, beyond the PCB's far edge
@@ -342,21 +343,23 @@ for hy in HOOK_Y:
     lid += box(CLR, hy - HOOK_W / 2, BARB_BOT, CLR + HOOK_T, hy + HOOK_W / 2, IN_H)
     lid += box(CLR - HOOK_BARB, hy - HOOK_W / 2, BARB_BOT, CLR, hy + HOOK_W / 2, BARB_TOP)
 # button flex tabs: U-shaped slot, thinned tongue, nub over the button
-def flex_tab(lid, bx, by, top, side, free=4.0, x0=None, nub_d=3.0):
+def flex_tab(lid, bx, by, top, side, free=4.0, x0=None, nub_d=3.0, deep=False):
     """Tongue runs across the width: free end towards the nearer long wall
-    (side -1 front, +1 back), hinge towards the middle."""
+    (side -1 front, +1 back), hinge towards the middle. deep: also cut away
+    anything below the tongue down past the skirt, so nothing fixed is left
+    near the nub."""
     t_x0 = bx - TAB_W_ / 2 if x0 is None else x0
     t_x1 = t_x0 + TAB_W_
     if side < 0:
         t_y0 = max(by - free, CLR + SKIRT_T + 0.6); t_y1 = t_y0 + TAB_L; f0, f1 = t_y0 - TAB_SLOT, t_y0
     else:
         t_y1 = min(by + free, IN_W - CLR - SKIRT_T - 0.6); t_y0 = t_y1 - TAB_L; f0, f1 = t_y1, t_y1 + TAB_SLOT
-    zlo, zhi = IN_H - 1, IN_H + TOP + 1
+    zlo, zhi = (IN_H - SKIRT_H - 1 if deep else IN_H - 1), IN_H + TOP + 1
     s0, s1 = min(t_y0, f0), max(t_y1, f1)
     lid -= box(t_x0 - TAB_SLOT, s0, zlo, t_x0, s1, zhi)                   # USB-end slot
     lid -= box(t_x1, s0, zlo, t_x1 + TAB_SLOT, s1, zhi)                   # window-side slot
     lid -= box(t_x0 - TAB_SLOT, f0, zlo, t_x1 + TAB_SLOT, f1, zhi)        # free end
-    lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)         # thin the tongue from below, top stays flush
+    lid -= box(t_x0, t_y0, zlo, t_x1, t_y1, IN_H + TAB_THIN)              # thin the tongue from below, top stays flush
     lid += cyl(bx, by, top + 0.4, IN_H + TAB_THIN + 0.01, nub_d)          # nub
     return lid
 
@@ -366,7 +369,7 @@ if not S3:
 else:
     for _, ax, cy in S3_BTN:
         lid = flex_tab(lid, S3_X0 + ax, IN_W / 2 + cy, S3_BTN_TOP, 1 if cy > 0 else -1,
-                       free=S3_TAB_FREE, x0=S3_TAB_X0, nub_d=S3_NUB_D)
+                       free=S3_TAB_FREE, x0=S3_TAB_X0, nub_d=S3_NUB_D, deep=True)
 
 # ---------------- export (each part placed flat for printing) ----------------
 os.makedirs(OUT, exist_ok=True)

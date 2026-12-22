@@ -66,7 +66,7 @@ It writes the three STLs and the two test pieces to the current folder and print
 
 ## T-Display-S3 version
 
-`python case.py t-display-s3` writes a second set of STLs to `t-display-s3/`, for the LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170 × 320 screen; PCB 61 × 25.8 mm). It's for the S3 firmware port and is still a draft: the third version, not yet printed.
+`python case.py t-display-s3` writes a second set of STLs to `t-display-s3/`, for the LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170 × 320 screen; PCB 61 × 25.8 mm). It's for the S3 firmware port and is still a draft: the fourth version, with only the lid changed from the third print.
 
 The base is the same as the HW-656 case: same size, cell bay, shunt board stack, switch bay, lead notches and lid hooks. The base loses the ESP32's board posts and end stop. What changes:
 
@@ -77,14 +77,14 @@ The base is the same as the HW-656 case: same size, cell bay, shunt board stack,
 - **The divider is 0.8 mm lower** (ledges at 11.2 mm). The cell keeps about 1.2 mm above it to swell into.
 - **No cell divider resistors:** the S3 reads its own battery voltage on GPIO4. Its battery socket points away from the USB end, so the plug and its lead run under the board.
 - **The USB-C opening** is set for the S3's socket, which sits on the display side of the PCB and stands 2 mm past its end, so it reaches into the wall opening.
-- **Button tabs** start 1.8 mm in from the end wall and are shorter than the HW-656's, as the buttons are only 2.5 mm from the wall.
+- **Button tabs** start 0.9 mm in from the end wall and are shorter than the HW-656's, as the buttons are only 2.5 mm from the wall. The lid's skirt is cut away under each tab, so the nubs stay clear of everything but their own tongue.
 
 The divider carries the USB-end seats, so it's needed. It also stops the solder joints and wire ends under the board being pressed into the LiPo pouch if the cell swells or the case is knocked.
 
 The part positions come from LilyGO's 3D model of the board (`dimensions/t-display-s3-full.stl` in [Xinyuan-LilyGO/T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3/tree/main/dimensions)); the outline and the USB-C's position were measured on the first board. They are in `case.py` as `S3_*`. The model leaves out the clear plastic bezel between the PCB and the display, which runs to both ends of the board. Still to check on a board:
 
 - The height from the back of the PCB to the display glass (6.4 mm in the model), and the PCB's thickness (1.2 mm)
-- The screen's active area: the window was moved 2 mm away from the USB end after the second print
+- The screen's position in the window (moved after the second and third prints)
 - The seats against the parts on the back of your board (the USB-end ones are small: 1.4 and 2.4 mm in from the edge)
 
 `CASE_BOARD=t-display-s3 python viewer/build_viewer.py` builds the 3D viewer for this version, `viewer/viewer-t-display-s3.html`.
@@ -93,7 +93,8 @@ The part positions come from LilyGO's 3D model of the board (`dimensions/t-displ
 
 - **First draft (21 Dec 2026, PLA):** the board hung from the lid on two pins through its far-end holes and four snap clips on the PCB's edges. The clear bezel between the PCB and the display, missing from LilyGO's model, got in the way of both, the board has no usable fixing holes, and the clips broke off easily. Measured: PCB 61 × 25.8 mm, USB-C 2 mm past the board's end (the model had 1.2 mm).
 - **Second draft (21 Dec 2026, PLA):** clips and pins gone; the board sits on four corner seats and the lid holds it down. Outline and USB-C as measured. Fit: the board was 2 mm short of the end wall (it can sit snug against it, with the USB-C in the wall opening); with it there, the window was 2 mm too close to the USB end; the lid hooks sat partly over the buttons; the board could move side to side. The bezel leaves BOOT and IO14 uncovered.
-- **Third draft (21 Dec 2026, not yet printed):** board moved 2 mm towards the USB end, snug against the end wall (0.2 mm clear), so the far stops move with it; window 2 mm further from the USB end than on the second print (4.1 mm past the panel's centre); lid hooks moved into the corners (4 mm wide); button tabs shortened and moved in to suit; side guides on the divider along both long edges of the PCB (0.2 mm clear), from the USB end to 20 mm, clear of the pads and the RST button; far seats start at the cell bay's end wall, out of the bay.
+- **Third draft (21 Dec 2026, PLA):** board moved 2 mm towards the USB end, snug against the end wall (0.2 mm clear), so the far stops move with it; window 2 mm further from the USB end than on the second print (4.1 mm past the panel's centre); lid hooks moved into the corners (4 mm wide); button tabs shortened and moved in to suit; side guides on the divider along both long edges of the PCB (0.2 mm clear), from the USB end to 20 mm, clear of the pads and the RST button; far seats start at the cell bay's end wall, out of the bay. Fit: the board fits well in the base and the divider's seats and guides work. With the board snug, the window was now 2 mm too far from the USB end (the second print's window had been judged with the board short of the wall). The buttons lined up, but both nubs were fused to the lid and had to be cut free with a knife: each nub overlapped the skirt under the USB end by 0.1 mm and sat 0.3 mm from the lid's edge. Once cut free they worked.
+- **Fourth draft (22 Dec 2026, lid only, not yet printed):** window moved 2 mm back towards the USB end (2.14 mm past the panel's centre); tab tongues start 0.9 mm in, and the skirt is cut away under them, so each tongue and nub joins the lid only at its hinge, with at least 0.6 mm clear around the nub.
 
 ## Development history
 

@@ -38,7 +38,7 @@ if BOARD == "t-display-s3":
         "<title>Battery monitor case</title>": "<title>Battery monitor case (T-Display-S3)</title>",
         "<h1>Battery monitor case</h1>": "<h1>Battery monitor case (T-Display-S3)</h1>",
         "PETG enclosure: base, lid and 1&nbsp;mm cell divider, with the shunt board stack. Lid hooks at the USB end and shunt board posts are new and not yet test-fitted.":
-            "Version for the LilyGO T-Display-S3: the board sits on four corner seats and the lid holds it down. Third draft, not yet test-fitted.",
+            "Version for the LilyGO T-Display-S3: the board sits on four corner seats and the lid holds it down. Fourth draft: base and divider as test-fitted, lid not yet printed.",
         "lid shown see-through, ESP32 board in place": "lid shown see-through, T-Display-S3 in place",
         "switch hole, board posts, two M2 posts for the shunt board": "switch hole, two corner seats for the S3, two M2 posts for the shunt board",
         "<b>Lid</b> · display window, BOOT flex tab (flush with the top) with nub,": "<b>Lid</b> · display window, flex tabs over BOOT and IO14,",
