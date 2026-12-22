@@ -19,7 +19,7 @@ All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A con
 | MCU + display | diymore ESP32 board HW-656 (ESP32-WROOM-32, CH340C USB), 1.9" 170×320 ST7789 IPS | Classic ESP32 with DevKit V1 pinout, not S3. Use PlatformIO board `esp32dev` |
 | Current/voltage sensor | INA226 breakout (I²C, 36 V bus) | Onboard 0.1 Ω R100 shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ, 1 W) in parallel = 5 mΩ, 2 W | High-side, in the positive lead. Full scale about 16 A |
-| Monitor power | 3.7 V LiPo pouch cell (33 × 56 × 9 mm) into the board's onboard JST socket (1.25 mm pitch) | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
+| Monitor power | 3.7 V LiPo pouch cell (33 × 56 × 9 mm, 2000 mAh; 1800 mAh cells of the same size are fine) into the board's onboard JST socket (1.25 mm pitch) | Independent of the radio battery. ESP32 GND joined to main battery negative. The board charges the cell from USB (charge LED: blinking = no cell, on = charging, off = full) |
 | Button | The board's BOOT button (GPIO0), pressed through a flexible tab printed in the case | Single-button UI (see Display and controls). The EN (reset) button is left uncovered: a power cycle restarts the monitor |
 | Power switch | Toggle in the cell's positive lead | Switches the monitor only, never the radio path. The cell only charges from USB with the switch on |
 | Enclosure | 3D-printed PETG case, lined inside with copper foil tape bonded to ground, then covered with Kapton tape to insulate it | Lining gives RF screening; display window; printed flexible tab over the BOOT button; 3D-printed strain relief for the battery and radio leads. 110 × 37 × 22.5 mm inside, sized around the assembled hardware (see `hardware/enclosure/`) |
@@ -290,7 +290,7 @@ Resolve these during bring-up; none blocks starting.
 - [x] Does the board's JST socket include a USB charger? Yes, confirmed from the product photo.
 - [x] JST socket size: 1.25 mm pitch (a 1.25 mm lead fits).
 - [x] JST socket polarity: checked with a meter against the cell's leads before plugging in; correct.
-- [ ] Does the board's regulator keep running as the cell falls toward 3.3 V? Adjust the sleep threshold to suit.
+- [x] Does the board's regulator keep running as the cell falls toward 3.3 V? Yes: on the run-down test (22 Dec 2026) it ran to the 3.3 V sleep, saved the session and resumed it with nothing lost, so the thresholds stay at 3.5 V and 3.3 V.
 - [x] Default main battery: LiFePO4 4S, 2500 mAh.
 - [x] Printed tab over BOOT: position, travel and stiffness settled over the test fits. EN (reset) sits close to BOOT and was pressed by mistake early in bring-up, restarting the monitor; the final lid keeps the tab clear of it.
 - [x] Enclosure size: settled over six test fits at 95 × 37 × 22.5 mm inside (99 × 41 × 26.5 mm outside), then lengthened to 110 mm inside (114 mm outside) for the shunt board PCB stack, so the power switch clears the INA226 module. The fit log is in `hardware/enclosure/README.md`.
