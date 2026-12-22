@@ -12,7 +12,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 
 **Web flasher:** [install the firmware from your browser](https://pdevlin13.github.io/Battery-Monitor/), in Chrome or Edge on a computer, with nothing to install. See [Flashing from your browser](#flashing-from-your-browser).
 
-**Contents:** [Features](#features) · [Hardware](#hardware) · [Flashing from your browser](#flashing-from-your-browser) · [Getting the code](#getting-the-code) · [Building](#building) · [Using it](#using-it) · [Calibration](#calibration) · [Desktop app](#desktop-app) · [Serial commands](#serial-commands) · [Getting the logs off](#getting-the-logs-off) · [Tests](#tests) · [Layout](#layout) · [How this was made](#how-this-was-made) · [Licence](#licence)
+**Contents:** [Coming next](#coming-next) · [Features](#features) · [Hardware](#hardware) · [Flashing from your browser](#flashing-from-your-browser) · [Getting the code](#getting-the-code) · [Building](#building) · [Using it](#using-it) · [Calibration](#calibration) · [Desktop app](#desktop-app) · [Serial commands](#serial-commands) · [Getting the logs off](#getting-the-logs-off) · [Tests](#tests) · [Layout](#layout) · [How this was made](#how-this-was-made) · [Licence](#licence)
 
 **Accuracy:** calibrated against a multimeter, the prototype reads current to ±(0.5 % of reading + 20 mA) and voltage to ±20 mV. On the bench it read 0.0 mA with no load and 5.202 A against the meter's 5.20 A, and its voltage matched a Fluke 177. See [Calibration](#calibration) for the details.
 
@@ -30,6 +30,10 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 > **Who this is for:** this is a project for experienced builders, not a kit. It assumes you're comfortable with SMD rework (removing the module's shunt), wiring a high-current path safely, building and flashing ESP32 firmware with PlatformIO, and calibrating against a meter. The [build guide](docs/build-guide.md) shows how the prototype was built; adapt it to your own parts.
 >
 > It's shared as is, without any warranty. It involves a LiPo cell and a 10 A current path, and the monitor has no fuse of its own, so the battery lead must be fused, with a fuse no greater than 10 A, on the battery side of the monitor. Build and use it at your own risk. I'm happy to help where I can through the [issues page](https://github.com/pdevlin13/Battery-Monitor/issues), but I can't promise support.
+
+## Coming next
+
+I'm working on a version of the monitor, with its own case, for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" screen. The shunt board PCBs have also arrived, so the next build will use the proper PCB instead of hand-cut copper-clad. I expect the next build to be ready in early January 2027.
 
 ## Features
 
