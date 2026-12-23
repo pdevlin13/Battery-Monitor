@@ -38,7 +38,7 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 | Batteries | Four named profiles; presets for LiFePO4 4S, Li-ion 3S, LiPo 3S and SLA |
 | Alarm | On screen only: amber warning and red critical |
 | Logging | One CSV file per session, a row every 10 s, downloaded over USB |
-| Power | Its own 3.7 V LiPo cell, charged over USB-C. Run time: about 26 hours from a full charge at 50 % backlight (2000 mAh cell) |
+| Power | Its own 3.7 V LiPo cell, charged over USB-C. Run time: about 26 hours from a full charge at 50 % backlight (2000 mAh cell, room temperature) |
 | Radios | Wi-Fi and Bluetooth are never switched on |
 | Connectors | Anderson Powerpoles, battery in and radio out |
 | Case | 3D-printed PETG, about 114 × 41 × 26.5 mm |
@@ -232,7 +232,7 @@ Charging with no radio battery connected, the monitor goes to sleep after 30 min
 
 To stop it sleeping, for a long session on the bench or on charge, turn **Power save** off in the menu (or untick it in the desktop app's Settings tab). The banner then shows just "NO BATTERY", with no countdown. Remember to turn it back on before packing the monitor away.
 
-**Run time:** about 26 hours from a full charge at 50 % backlight with auto-dim off, measured with a 2000 mAh cell; an 1800 mAh cell gives about 23 hours. That's enough for a busy weekend of activations, with plenty to spare. The cell icon turns yellow at 3.5 V; on the test that was at least 45 minutes before the sleep, so charge it soon after you see it.
+**Run time:** about 26 hours from a full charge at 50 % backlight with auto-dim off, measured at room temperature with a 2000 mAh cell; an 1800 mAh cell gives about 23 hours. That's enough for a busy weekend of activations, with plenty to spare. A LiPo gives less in the cold, so on a winter summit expect less; keeping the monitor in a pocket until it's needed helps. The cell icon turns yellow at 3.5 V; on the test that was at least 45 minutes before the sleep, so charge it soon after you see it.
 
 ## 10. The desktop app
 
