@@ -18,9 +18,23 @@ width, Z up from the inside floor. All sizes in mm.
 Positions marked MEASURE were first taken from photos and have since
 been checked on the prototype over six test fits. Check them against
 your own board before printing.
+
+Two boards:
+  python case.py                 diymore HW-656 (ESP32), STLs here
+  python case.py t-display-s3    LilyGO T-Display-S3, STLs in t-display-s3/
+The S3 case shares the base: cell bay, shunt board stack, switch bay,
+lead notches and lid hooks. Its board sits on four corner seats and is
+held down by the lid (see "T-Display-S3" below).
 """
+import os, sys
 from manifold3d import Manifold, CrossSection
 import numpy as np, trimesh
+
+BOARD = sys.argv[1] if len(sys.argv) > 1 else "hw656"
+if BOARD not in ("hw656", "t-display-s3"):
+    sys.exit(f"unknown board {BOARD!r}: use hw656 or t-display-s3")
+S3 = BOARD == "t-display-s3"
+OUT = "t-display-s3" if S3 else "."
 
 # ---------------- main dimensions ----------------
 IN_L, IN_W, IN_H = 110.0, 37.0, 22.5   # inside length, width, height. Second PLA fit: lid lowered 6 mm so its
@@ -125,6 +139,75 @@ HOOK_PLAY = 0.15                        # clearance above and below the barb, an
 SLOT_TOP = IN_H - HOOK_BAR              # 20.5
 BARB_TOP = SLOT_TOP - HOOK_PLAY         # 20.35
 BARB_BOT = BARB_TOP - HOOK_BARB_H       # 19.15
+# Buttons pressed through flex tabs in the lid: (x, y, top z, free end towards -1 front / +1 back wall)
+ucy = BRD_Y0 + BRD_W / 2                # centre line of the USB-C socket
+TAB_W_ = TAB_W
+
+# ---------------- T-Display-S3 ----------------
+# LilyGO T-Display-S3 (ESP32-S3, 1.9" ST7789). Part positions from LilyGO's 3D
+# model (dimensions/t-display-s3-full.stl in Xinyuan-LilyGO/T-Display-S3, Dec
+# 2026); outline and USB-C from the first board (21 Dec 2026). The model leaves
+# out the clear plastic bezel between the PCB and the display, which fills that
+# gap and runs to both ends of the board, and the board has no usable fixing
+# holes. So nothing grips the board's sides or ends above the PCB: it sits on
+# four corner seats (two on the base at the far end, two on the divider at the
+# USB end), each with a low lip that locates the PCB's edge, and the lid holds
+# it down on the display. The first draft's lid clips broke and hit the bezel.
+# Board coordinates: along from the PCB's USB-end edge, across from its centre
+# line (+ is the BOOT side). No headers: wires are soldered to the pads from
+# the back, with S3_SOLDER of clear space under the board.
+if S3:
+    S3_PCB_L, S3_PCB_W, S3_PCB_T = 61.0, 25.8, 1.2  # measured outline; thickness from the model (MEASURE)
+    S3_DISP_W, S3_DISP_T = 26.0, 1.53
+    S3_DISP_X0, S3_DISP_X1 = 6.66, 56.53            # panel ends, from the PCB's USB-end edge
+    S3_DISP_GAP = 3.65                              # PCB's display-side face to the panel (the bezel's height)
+    S3_PARTS_H = 3.5                                # tallest part on the back (battery socket)
+    S3_SOLDER = 2.0                                 # clear space under the board for the soldered wires
+    S3_USB_OUT = 2.0                                # USB-C stands 2 mm past the PCB's end (measured)
+    # PCB's USB-end edge, snug against the end wall (second print): the USB-C
+    # goes into the wall opening, its face 0.2 mm inside the outer face
+    S3_X0 = 0.2
+    S3_DISP_TOP = IN_H                              # display flush under the lid, which holds the board down
+    S3_PCB_DF = S3_DISP_TOP - S3_DISP_T - S3_DISP_GAP   # 17.32: display-side face of the PCB
+    S3_PCB_BF = S3_PCB_DF - S3_PCB_T                    # 16.12: back face, where the wires are soldered
+    # divider as high as the board's back allows: 0.4 mm under its tallest part,
+    # which leaves 3.9 mm under the PCB for the solder joints and wires
+    DIV_Z = min(S3_PCB_BF - S3_PARTS_H - 0.4, S3_PCB_BF - S3_SOLDER) - DIV_T   # 11.22
+    # USB-C socket: on the display side of the PCB, centre 1.58 mm above it
+    ucy = IN_W / 2 - 0.13
+    USB_ZC = S3_PCB_DF + 1.58
+    # BOOT (GPIO0) and IO14 face the display side, either side of the USB-C;
+    # RST presses in from the edge and is left alone: a power cycle restarts it
+    S3_BTN = (("BOOT", 2.3, 8.8), ("IO14", 2.3, -9.3))
+    S3_BTN_TOP = S3_PCB_DF + 2.5
+    TAB_W_ = 4.4                                    # narrower than the HW-656's, to clear the lid hooks
+    # the buttons are 2.5 mm from the end wall: tongues start 0.9 mm in, end 3 mm past
+    # the button (clear of the corner hooks), and the nubs are 2.4 mm. The lid's
+    # skirt is cut away under each tab: on the third print the nubs fused to it
+    S3_TAB_X0, S3_TAB_FREE, S3_NUB_D = 0.9, 3.0, 2.4
+    # window: centred on the panel; same size as the HW-656's window, which shows the same 1.9" 170 x 320 panel
+    # window 2.14 mm past the panel's centre, away from the USB end (the panel's
+    # inactive strip is at the USB end): the third print, with the board snug at
+    # the USB end, showed this (the third draft's 4.14 was 2 mm too far)
+    S3_WIN_C = ((S3_DISP_X0 + S3_DISP_X1) / 2 + 2.14, 0.0)
+    # corner seats under the PCB's back, where there are no parts or pads:
+    # (from, to) along the PCB, depth in from its edge, side (-1 IO14 side, +1 BOOT side)
+    S3_STOP_AT = S3_PCB_L                           # far-end stop, beyond the PCB's far edge
+    # far seats start at the cell bay's end wall, so they stay out of the bay
+    S3_FAR_A0 = CELL_BAY_L - S3_X0
+    S3_SEATS = (((0.6, 4.2), 1.4, -1), ((13.8, 17.6), 2.4, 1),        # USB end, on the divider
+                ((S3_FAR_A0, S3_STOP_AT), 3.0, -1), ((S3_FAR_A0, S3_STOP_AT), 3.0, 1))   # far end, on the base
+    SEAT_CLR = 0.3                                  # PCB edge to the lip
+    # side guides on the divider along both long edges of the PCB (second print:
+    # the board moved side to side). Kept off the pad rows (from 23 mm) and the
+    # RST button, which stands out of the BOOT-side edge 9.4-11.2 mm from the USB end
+    S3_GUIDES = (((1.0, 20.0), -1), ((12.5, 20.0), 1))
+    GUIDE_CLR, GUIDE_T = 0.2, 1.2
+    # lid hooks into the corners: in the middle of each side they sat partly over
+    # the buttons. 4 mm wide, clear of the PCB's corners now it sits at the wall
+    HOOK_W = 4.0
+    HOOK_Y = (1.0 + HOOK_W / 2, IN_W - 1.0 - HOOK_W / 2)
+    SEAT_LIP_T, SEAT_LIP_H = 1.2, 1.0               # lip thickness, height above the PCB's back face (stays under the bezel)
 
 def box(x0, y0, z0, x1, y1, z1):
     return Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
@@ -155,18 +238,38 @@ base -= box(-0.1, IN_W / 2 - ROUTE / 2, LEDGE_Z0 - 0.1, LEDGE_W + 0.1, IN_W / 2 
 # cross rib closing the cell bay (supports the divider's fourth edge)
 base += box(CELL_BAY_L, 0, 0, CELL_BAY_L + RIB_T, IN_W, DIV_Z)
 base -= box(CELL_BAY_L - 0.1, IN_W / 2 - ROUTE / 2, DIV_Z - ROUTE, CELL_BAY_L + RIB_T + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + 0.1)  # slot in the rib at the pass
-# floor posts for the two board holes beyond the divider
+# floor posts for the two board holes beyond the divider (HW-656; the S3 clips into the lid)
 # far-end board posts: screw-fixed (M2 self-tapper), same top as the divider
 # posts, which the test fits showed is where the board's underside really sits
-far_top = PCB_BOT - DIV_POST_DROP
-for fy in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
-    base += cyl(FAR_POST_X, fy, 0, far_top, POST_D)
-    base += Manifold.cylinder(FILLET, POST_D / 2 + FILLET, POST_D / 2, 48).translate([FAR_POST_X, fy, 0])
-    base -= cyl(FAR_POST_X, fy, far_top - SCREW_DEPTH, far_top + 1, SCREW_PILOT)
-# end stop behind the board's far edge: pushing the USB plug in loads the
-# case floor here, not the posts
-sx0 = BRD_END_X + 0.3
-base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, far_top + PCB_T + 1.0)
+if not S3:
+    far_top = PCB_BOT - DIV_POST_DROP
+    for fy in (IN_W / 2 - POST_PITCH / 2, IN_W / 2 + POST_PITCH / 2):
+        base += cyl(FAR_POST_X, fy, 0, far_top, POST_D)
+        base += Manifold.cylinder(FILLET, POST_D / 2 + FILLET, POST_D / 2, 48).translate([FAR_POST_X, fy, 0])
+        base -= cyl(FAR_POST_X, fy, far_top - SCREW_DEPTH, far_top + 1, SCREW_PILOT)
+    # end stop behind the board's far edge: pushing the USB plug in loads the
+    # case floor here, not the posts
+    sx0 = BRD_END_X + 0.3
+    base += box(sx0, IN_W / 2 - 6, 0, sx0 + STOP_T, IN_W / 2 + 6, far_top + PCB_T + 1.0)
+
+def s3_seat(along, depth, side, z0):
+    """Seat block under the PCB's back face from z0, with a lip beside the PCB's
+    edge (and beyond its far end, for the far seats)."""
+    a0, a1 = S3_X0 + along[0], S3_X0 + along[1]
+    e = IN_W / 2 + side * S3_PCB_W / 2                  # the PCB's edge
+    yi, yo = e - side * depth, e + side * (SEAT_CLR + SEAT_LIP_T)
+    zt = S3_PCB_BF + SEAT_LIP_H
+    m = box(a0, min(yi, yo), z0, a1, max(yi, yo), S3_PCB_BF)
+    m += box(a0, min(e + side * SEAT_CLR, yo), z0, a1, max(e + side * SEAT_CLR, yo), zt)    # side lip
+    if along[1] >= S3_STOP_AT:                          # end lip beyond the far end
+        xe = S3_X0 + S3_STOP_AT + SEAT_CLR
+        m += box(xe, min(yi, yo), z0, xe + SEAT_LIP_T, max(yi, yo), zt)
+    return m
+
+if S3:
+    for along, depth, side in S3_SEATS:
+        if along[0] > 30:
+            base += s3_seat(along, depth, side, 0)
 # shunt board posts (M2 self-tapper), flared foot like the board posts
 for hx, hy in SHB_HOLES:
     px, py = SHB_X0 + hy, SHB_Y0 + hx
@@ -178,7 +281,6 @@ for x, y in BOSS_XY:
     base += cyl(x, y, 0, IN_H, BOSS_D)
     base -= cyl(x, y, IN_H - 10, IN_H + 1, PILOT_D)
 # USB-C opening in the USB end wall
-ucy = BRD_Y0 + BRD_W / 2
 # open to the top edge: the lid closes it from above
 base -= box(-WALL - 1, ucy - USB_W / 2, USB_ZC - USB_H / 2 - USB_DROP, 1, ucy + USB_W / 2, IN_H + 1)
 # slots for the lid hooks, through the USB-end wall (bridged over the top when printed)
@@ -196,7 +298,15 @@ divider = box(CLR, CLR, DIV_Z, CELL_BAY_L - CLR, IN_W - CLR, DIV_Z + DIV_T)
 # 3 x 3 mm wire passes centred on each end of the divider
 for x0 in (CLR - 0.1, CELL_BAY_L - CLR - ROUTE):
     divider -= box(x0, IN_W / 2 - ROUTE / 2, DIV_Z - 0.1, x0 + ROUTE + 0.1, IN_W / 2 + ROUTE / 2, DIV_Z + DIV_T + 0.1)
-for y in (IN_W / 2 - NEAR_PITCH / 2, IN_W / 2 + NEAR_PITCH / 2):
+if S3:   # USB-end seats and side guides for the S3, on the divider
+    for along, depth, side in S3_SEATS:
+        if along[0] < 30:
+            divider += s3_seat(along, depth, side, DIV_Z + DIV_T - 0.01)
+    for (a0, a1), side in S3_GUIDES:
+        e = IN_W / 2 + side * (S3_PCB_W / 2 + GUIDE_CLR)
+        divider += box(S3_X0 + a0, min(e, e + side * GUIDE_T), DIV_Z + DIV_T - 0.01,
+                       S3_X0 + a1, max(e, e + side * GUIDE_T), S3_PCB_BF + SEAT_LIP_H)
+for y in ((IN_W / 2 - NEAR_PITCH / 2, IN_W / 2 + NEAR_PITCH / 2) if not S3 else ()):   # the S3 needs no standoffs
     x = NEAR_POST_X
     top = PCB_BOT - DIV_POST_DROP
     # trim the flared foot to the plate so it can't foul the case walls
@@ -216,7 +326,7 @@ lid += sk
 # notch in the lid's USB-end edge so the plug's plastic body clears the lid
 lid -= box(-WALL - 1, ucy - USB_W / 2, IN_H - 1, 0.5, ucy + USB_W / 2, IN_H + TOP + 1)   # wall thickness only, clear of the BOOT tab
 # display window, chamfered outwards
-wx, wy = board_xy(WIN_CX, WIN_CY)
+wx, wy = board_xy(WIN_CX, WIN_CY) if not S3 else (S3_X0 + S3_WIN_C[0], IN_W / 2 + S3_WIN_C[1])
 win = CrossSection.square([WIN_L, WIN_W], center=True)
 lid -= Manifold.extrude(win, TOP + 0.02, scale_top=[(WIN_L + 2 * TOP) / WIN_L, (WIN_W + 2 * TOP) / WIN_W]).translate([wx, wy, IN_H - 0.01])
 # screw clearance holes with a countersink-style recess
@@ -232,21 +342,39 @@ lid += box(nx0 + CLR, IN_W + CLR, NOTCH_BOT + CLAMP_GAP, nx1 - CLR, IN_W + WALL,
 for hy in HOOK_Y:
     lid += box(CLR, hy - HOOK_W / 2, BARB_BOT, CLR + HOOK_T, hy + HOOK_W / 2, IN_H)
     lid += box(CLR - HOOK_BARB, hy - HOOK_W / 2, BARB_BOT, CLR, hy + HOOK_W / 2, BARB_TOP)
-# BOOT flex tab: U-shaped slot, thinned tongue, nub over the button
-bx, by = board_xy(BOOT_X, BOOT_Y)
-# tongue runs across the width: free end at the front wall, hinge towards the middle
-t_x0, t_x1 = bx - TAB_W / 2, bx + TAB_W / 2
-t_y0 = max(by - 4.0, CLR + SKIRT_T + 0.6)
-t_y1 = t_y0 + TAB_L
-zlo, zhi = IN_H - 1, IN_H + TOP + 1
-lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x0, t_y1, zhi)          # USB-end slot
-lid -= box(t_x1, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y1, zhi)          # window-side slot
-lid -= box(t_x0 - TAB_SLOT, t_y0 - TAB_SLOT, zlo, t_x1 + TAB_SLOT, t_y0, zhi)  # free end
-lid -= box(t_x0, t_y0, IN_H - 1, t_x1, t_y1, IN_H + TAB_THIN)           # thin the tongue from below, top stays flush
-lid += cyl(bx, by, BOOT_TOP + 0.4, IN_H + TAB_THIN + 0.01, 3.0)                        # nub
+# button flex tabs: U-shaped slot, thinned tongue, nub over the button
+def flex_tab(lid, bx, by, top, side, free=4.0, x0=None, nub_d=3.0, deep=False):
+    """Tongue runs across the width: free end towards the nearer long wall
+    (side -1 front, +1 back), hinge towards the middle. deep: also cut away
+    anything below the tongue down past the skirt, so nothing fixed is left
+    near the nub."""
+    t_x0 = bx - TAB_W_ / 2 if x0 is None else x0
+    t_x1 = t_x0 + TAB_W_
+    if side < 0:
+        t_y0 = max(by - free, CLR + SKIRT_T + 0.6); t_y1 = t_y0 + TAB_L; f0, f1 = t_y0 - TAB_SLOT, t_y0
+    else:
+        t_y1 = min(by + free, IN_W - CLR - SKIRT_T - 0.6); t_y0 = t_y1 - TAB_L; f0, f1 = t_y1, t_y1 + TAB_SLOT
+    zlo, zhi = (IN_H - SKIRT_H - 1 if deep else IN_H - 1), IN_H + TOP + 1
+    s0, s1 = min(t_y0, f0), max(t_y1, f1)
+    lid -= box(t_x0 - TAB_SLOT, s0, zlo, t_x0, s1, zhi)                   # USB-end slot
+    lid -= box(t_x1, s0, zlo, t_x1 + TAB_SLOT, s1, zhi)                   # window-side slot
+    lid -= box(t_x0 - TAB_SLOT, f0, zlo, t_x1 + TAB_SLOT, f1, zhi)        # free end
+    lid -= box(t_x0, t_y0, zlo, t_x1, t_y1, IN_H + TAB_THIN)              # thin the tongue from below, top stays flush
+    lid += cyl(bx, by, top + 0.4, IN_H + TAB_THIN + 0.01, nub_d)          # nub
+    return lid
+
+if not S3:
+    bx, by = board_xy(BOOT_X, BOOT_Y)
+    lid = flex_tab(lid, bx, by, BOOT_TOP, -1)
+else:
+    for _, ax, cy in S3_BTN:
+        lid = flex_tab(lid, S3_X0 + ax, IN_W / 2 + cy, S3_BTN_TOP, 1 if cy > 0 else -1,
+                       free=S3_TAB_FREE, x0=S3_TAB_X0, nub_d=S3_NUB_D, deep=True)
 
 # ---------------- export (each part placed flat for printing) ----------------
+os.makedirs(OUT, exist_ok=True)
 def export(m, name, flip=False):
+    name = os.path.join(OUT, name)
     mesh = m.to_mesh()
     t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts))
     if flip:
