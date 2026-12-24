@@ -58,7 +58,7 @@ SENSE_DRILL, SENSE_PAD = 1.0, 2.0   # solid wire link down into the module's IN+
 #   positive: a pour on each side of the shunt, BAT+ right, RAD+ left
 GND_STRIP = (0.4, 4.8)         # y range of the negative strip: 4.4 mm wide on each layer
 POS_Y0, POS_Y1 = 5.4, 14.0     # y range of the + pours
-WIRE_DRILL = 2.3               # 2.5 mm2 silicone wire
+WIRE_DRILL = 2.3               # 16 AWG up to 2.5 mm2 silicone wire
 WIRE_PAD = (5.2, 4.0)          # x, y
 WIRE_Y = (2.6, 9.4)            # - and + pad centres: 2.8 mm of bare board between them, inside the lead notch
 

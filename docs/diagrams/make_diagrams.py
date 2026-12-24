@@ -130,7 +130,7 @@ def pin(g, x, y, name, side, col=INK):
 def schematic():
     g = Svg(1000, 800)
     g.text(30, 36, "Inline battery monitor: wiring", 22, bold=True)
-    g.text(30, 58, "Red: 10 A path (2.5 mm²).  Black: main negative.  Blue: low-current signal wiring.", 13, col=NOTE)
+    g.text(30, 58, "Red: 10 A path (16 AWG or heavier).  Black: main negative.  Blue: low-current signal wiring.", 13, col=NOTE)
 
     TOP, BOT = 120, 220  # positive and negative rails
 
