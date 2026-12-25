@@ -4,7 +4,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 
 ![Shunt board, top and underside](preview.png)
 
-> **Not yet built.** v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
+> **Made, not yet built into a monitor.** The first batch (v2.1) arrived in December 2026 but hasn't been assembled and tested yet. v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
 
 | File | What it is |
 | --- | --- |

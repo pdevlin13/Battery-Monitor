@@ -99,7 +99,7 @@ Instead of the hand-cut board, you can order a small PCB for the same circuit fr
 - **The 100 nF capacitor** still goes on the module, as in step 6. The PCB has optional pads for it, but leave them empty.
 - **Two M2 holes** in its wings fix the stack to posts in the case with M2 × 6 mm self-tapping screws. The board is joined to the module with M3 × 12 mm nylon screws and nuts: 10 mm is too short to engage the nut fully through the board, spacer and module.
 
-**Not yet built:** the board is drawn and quoted but hasn't been made. The module's hole positions come from the seller's photo, so measure your own module with calipers before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
+**Made, not yet built into a monitor:** the first batch of boards (v2.1) arrived in December 2026, but none has been assembled and tested yet. The module's hole positions were measured with calipers on the prototype's module and agree with the seller's drawing. If your INA226 module comes from a different seller, measure it before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
 
 ## 5. Wire the main current path
 
