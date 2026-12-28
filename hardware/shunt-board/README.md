@@ -59,10 +59,10 @@ On v2.1 and v2.2 the BAT and RAD labels are on the wrong sides. They were laid o
 
 - **Battery leads** go to the pads labelled **RAD+ and RAD−** (the left-hand wing, seen from above with the USB end towards you).
 - **Radio leads** go to the pads labelled **BAT+ and BAT−** (the right-hand wing).
-- **VBS:** the pad labelled VBS is now on the battery side of the shunt. Solder the VBS wire to the radio-side pour instead: the lower (shunt-end) lead of R2, the right-hand 10 Ω resistor, is the easiest place. That's still on the shunt side of the filter resistor, as the brief asks. On the VBS pad it would read the battery's voltage, up to about 40 mV higher at 8 A than the radio sees.
+- **VBS:** you can leave the VBS wire on the pad labelled VBS. On these boards that pad is on the battery side of the shunt, so the voltage reads the battery rather than what the radio sees: up to about 40 mV high at 8 A, and nothing at light load. If that bothers you, solder the VBS wire to the radio-side pour instead. The lower (shunt-end) lead of R2, the right-hand 10 Ω resistor, is the easiest place, and it's still on the shunt side of the filter resistor, as the brief asks.
 - **ESP and LINING** can stay where they are. Both are on the − strip, and the strip's few millivolts don't matter.
 
-If the current reads negative on a board already wired as labelled, swap the battery and radio leads over, and move VBS as above.
+If the current reads negative on a board already wired as labelled, swap the battery and radio leads over. VBS can stay where it is, as above.
 
 ## LINING on v2.1 boards
 

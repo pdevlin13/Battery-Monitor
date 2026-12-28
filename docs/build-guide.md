@@ -101,7 +101,7 @@ Instead of the hand-cut board, you can order a small PCB for the same circuit fr
 
 **Built and tested:** the first batch of boards (v2.1) arrived in December 2026, and one has been built into a monitor and passed the calibration, accuracy and 8 A heat checks (see the [field test](field-test.md#results)). The module's hole positions were measured with calipers on the prototype's module and agree with the seller's drawing. If your INA226 module comes from a different seller, measure it before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
 
-**Labels on v2.1 and v2.2 boards:** the BAT and RAD labels are on the wrong sides. With the INA226 module chip side up, connect the battery to the pads labelled RAD and the radio to the pads labelled BAT, and take VBS from R2's shunt-end lead rather than the VBS pad. The [shunt board README](../hardware/shunt-board/README.md#wiring-v21-and-v22-boards) has the details. v2.3 corrects the labels.
+**Labels on v2.1 and v2.2 boards:** the BAT and RAD labels are on the wrong sides. With the INA226 module chip side up, connect the battery to the pads labelled RAD and the radio to the pads labelled BAT. VBS can stay on its pad, which then reads up to about 40 mV high at 8 A; if that bothers you, take it from R2's shunt-end lead instead. The [shunt board README](../hardware/shunt-board/README.md#wiring-v21-and-v22-boards) has the details. v2.3 corrects the labels.
 
 ## 5. Wire the main current path
 
