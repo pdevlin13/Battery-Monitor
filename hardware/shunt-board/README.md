@@ -4,7 +4,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 
 ![Shunt board, top and underside](preview.png)
 
-> **Made, not yet built into a monitor.** The first batch (v2.1) arrived in December 2026 but hasn't been assembled and tested yet. v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
+> **Built and tested.** The first batch (v2.1) arrived in December 2026. One has been built into a monitor and passed calibration, accuracy and the 8 A heat check (28 Dec 2026; see the [field test](../../docs/field-test.md#results)). v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
 
 | File | What it is |
 | --- | --- |
@@ -95,9 +95,9 @@ These settings suit JLCPCB and similar makers:
 
 ## Heat
 
-At 10 A the shunt dissipates about 0.5 W, 0.25 W in each resistor. The heat flows through each resistor's terminations into the + pours, which are copper on both layers. These are estimates, not yet measured: expect the shunt to run somewhat cooler than on the hand-cut board with 2 oz copper, and about the same with 1 oz. Short SSB and CW bursts barely warm it at all.
+At 10 A the shunt dissipates about 0.5 W, 0.25 W in each resistor. The heat flows through each resistor's terminations into the + pours, which are copper on both layers. Measured at 8 A for 30 minutes (28 Dec 2026), the board's hottest point settled at about 47 °C, a 27 °C rise from 20 °C, against a 28 °C rise on the hand-cut board. Short SSB and CW bursts barely warm it at all.
 
-The module underneath is 5 mm away and gets a little of that heat. The INA226 itself doesn't mind. Keep the board clear of the case walls. The monitor is rated 8 A continuous (estimated from the design; heat testing still to be done on a built unit; see the [field test](../../docs/field-test.md)); if you run near that continuously, check the temperature on your own build first.
+The module underneath is 5 mm away and gets a little of that heat. The INA226 itself doesn't mind. Keep the board clear of the case walls. The monitor is rated 8 A continuous, heat-tested on this board (see the [field test](../../docs/field-test.md#results)); if you run near that continuously, check the temperature on your own build first.
 
 ## Fixing it in the case
 

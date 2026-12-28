@@ -12,7 +12,7 @@ The hardware is ordered. This brief is for Claude Code: it defines the hardware,
 
 ## Hardware
 
-All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A continuous (estimated from the design; heat testing still to be done on a built unit) and 16 V maximum. At these currents most portable radios give about 25–30 W output (a 30 W radio draws about 6–8 A peak), but a 100 W radio turned down can draw more for the same power, so check your radio's current at the power you use. Continuous means full current for minutes at a time, as on long FM or data overs. The heat figures at 8 A are estimates, not yet measured; the continuous-current check (Testing and acceptance) confirms them.
+All parts are ordered. The ratings are in current, not watts: 10 A peak, 8 A continuous (heat-tested on the shunt board PCB: about 47 °C after 30 min at 8 A, from 20 °C) and 16 V maximum. At these currents most portable radios give about 25–30 W output (a 30 W radio draws about 6–8 A peak), but a 100 W radio turned down can draw more for the same power, so check your radio's current at the power you use. Continuous means full current for minutes at a time, as on long FM or data overs. The continuous-current check (Testing and acceptance) passed on the shunt board PCB on 28 Dec 2026: the board settled at about 47 °C (a 27 °C rise) after 30 min at 8 A, with the case walls only slightly warm and zero within a few mA afterwards.
 
 | Part | Detail | Notes for firmware |
 | --- | --- | --- |
