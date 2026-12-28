@@ -4,7 +4,7 @@ A small PCB that replaces the hand-cut copper-clad shunt board. It carries the t
 
 ![Shunt board, top and underside](preview.png)
 
-> **Built and tested.** The first batch (v2.1) arrived in December 2026. One has been built into a monitor and passed calibration, accuracy and the 8 A heat check (28 Dec 2026; see the [field test](../../docs/field-test.md#results)). v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below.
+> **Built and tested.** The first batch (v2.1) arrived in December 2026. One has been built into a monitor and passed calibration, accuracy and the 8 A heat check (28 Dec 2026; see the [field test](../../docs/field-test.md#results)). v2.1: module hole positions measured with calipers (14 Dec 2026). v2.2: a larger LINING pad, sized for the lining bond's fault current (16 Dec 2026). The first batch was ordered as v2.1; see "LINING on v2.1 boards" below. v2.3: battery and radio sides swapped to match the module with its chip side up (28 Dec 2026). **On v2.1 and v2.2 boards the BAT and RAD labels are on the wrong sides:** see "Wiring v2.1 and v2.2 boards" below.
 
 | File | What it is |
 | --- | --- |
@@ -21,8 +21,9 @@ The board is 32 × 24 mm. It sits across the case in the bay opposite the USB en
 
 Seen from above with the USB end towards you:
 
-- **Negative:** a solid strip along the edge nearest the ESP32, with BAT− at the right-hand end and RAD− at the left. The negative is never broken, and the strip is the single ground point in the wiring brief.
-- **Positive:** BAT+ on the right-hand wing and RAD+ on the left, each on a pour that runs to the shunt.
+- **Module orientation:** the INA226 module sits underneath with its chip side up, facing this board. Seen from above that way, its IN+ hole is on the left and IN− on the right. (The seller's photo shows the other side, where the labels are mirrored.)
+- **Negative:** a solid strip along the edge nearest the ESP32, with BAT− at the left-hand end and RAD− at the right. The negative is never broken, and the strip is the single ground point in the wiring brief.
+- **Positive:** BAT+ on the left-hand wing and RAD+ on the right, each on a pour that runs to the shunt.
 - **Leads:** the battery and radio leads come in through the cable clamps in the side walls. The − and + wire pads on each wing line up with the clamp, the − nearer the edge. They take 2.5 mm² wire through a 2.3 mm plated hole, or lapped onto the pad. Each − and + pair has 2.8 mm of bare board between them, so solder on the thick wire can't bridge them.
 - **10 A paths:** the − strip and both + pours are copper on both layers, stitched with vias. The strip is 4.4 mm wide and the + pours 8.6 mm, on each layer. With 2 oz copper that's ample for 10 A.
 - **Low-current connections:** everything else (sense, VBS, the ground wires) is thin track or a small pad.
@@ -51,6 +52,17 @@ The board's mounting holes are 3.4 mm, which gives M3 screws a little play.
 Print `shunt-board-1to1.pdf` at 100 % (check the board measures 32 mm across on paper) and lay the module on its outline: the four holes should sit on the two mounting holes and the IN− and IN+ link pads.
 
 Also check the stack against the switch. The module hangs under the board towards the switch end wall, so measure how far the switch body and its lugs reach into the case. The board's far edge sits about 1.8 mm short of the end wall.
+
+## Wiring v2.1 and v2.2 boards
+
+On v2.1 and v2.2 the BAT and RAD labels are on the wrong sides. They were laid out from the seller's photo of the module, which shows the side without the chip. With the module chip side up, as it's meant to be built, its IN+ hole is under the link marked for the radio side. Wired as labelled, the current reads negative. Nothing else changes, because the board is symmetrical apart from the small pads. So on those boards:
+
+- **Battery leads** go to the pads labelled **RAD+ and RAD−** (the left-hand wing, seen from above with the USB end towards you).
+- **Radio leads** go to the pads labelled **BAT+ and BAT−** (the right-hand wing).
+- **VBS:** the pad labelled VBS is now on the battery side of the shunt. Solder the VBS wire to the radio-side pour instead: the lower (shunt-end) lead of R2, the right-hand 10 Ω resistor, is the easiest place. That's still on the shunt side of the filter resistor, as the brief asks. On the VBS pad it would read the battery's voltage, up to about 40 mV higher at 8 A than the radio sees.
+- **ESP and LINING** can stay where they are. Both are on the − strip, and the strip's few millivolts don't matter.
+
+If the current reads negative on a board already wired as labelled, swap the battery and radio leads over, and move VBS as above.
 
 ## LINING on v2.1 boards
 
@@ -90,7 +102,7 @@ These settings suit JLCPCB and similar makers:
 4. **Solder the shunt board's parts:** RS1 and RS2 first (a 60–80 W iron, or preheat the board: the 2 oz copper on both layers soaks up heat), then R1 and R2. Leave C1 empty if the 100 nF is on the module. Use a pair of 10 Ω resistors that read the same on a meter.
 5. **Stack the boards:** M3 nylon screws through the shunt board, the spacers and the module, with the links coming up through the IN− and IN+ holes. Solder the links on top and trim them.
 6. **VBS and ground wires:** VBS to the VBS pad, and the module's GND wire to the ESP pad. Solder the lining's bond cable (at least 0.5 mm², ISO 6722 Class B or higher, no fuse in it) into the LINING pad, with the solder filling the hole.
-7. **Heavy wires last,** through the cable clamps: BAT− and BAT+ on the right, RAD− and RAD+ on the left, with the − nearer the ESP32 end. Use a 60–80 W iron. Check with a meter that BAT+ isn't shorted to BAT− (expect hundreds of kΩ or more).
+7. **Heavy wires last,** through the cable clamps: BAT− and BAT+ on the left, RAD− and RAD+ on the right (v2.3 labels; for v2.1 and v2.2 boards see below), with the − nearer the ESP32 end. Use a 60–80 W iron. Check with a meter that BAT+ isn't shorted to BAT− (expect hundreds of kΩ or more).
 8. **Calibrate:** run `zero`, then `calA` and `calV`, as in the build guide (section 9).
 
 ## Heat

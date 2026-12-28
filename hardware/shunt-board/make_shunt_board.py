@@ -22,7 +22,9 @@ Coordinates are in mm with the origin at the board's bottom-left corner and
 Y up, seen from the top (component) side. Y = 0 is the edge towards the ESP32
 board; the tab is on the far edge, towards the end wall with the switch.
 Viewed from the lid with the USB end towards you, the battery leads land on
-the right-hand wing and the radio leads on the left.
+the left-hand wing and the radio leads on the right. The INA226 module sits
+underneath with its chip side up, facing this board: seen that way its IN+ hole
+is on the left and IN- on the right (the seller's photo shows the other side).
 """
 
 import os
@@ -55,7 +57,7 @@ SENSE_DRILL, SENSE_PAD = 1.0, 2.0   # solid wire link down into the module's IN+
 
 # 10 A paths, all on both copper layers, stitched with vias, 2 oz copper:
 #   negative: a strip along the near edge (towards the ESP32), BAT- at one end, RAD- at the other
-#   positive: a pour on each side of the shunt, BAT+ right, RAD+ left
+#   positive: a pour on each side of the shunt, BAT+ left, RAD+ right
 GND_STRIP = (0.4, 4.8)         # y range of the negative strip: 4.4 mm wide on each layer
 POS_Y0, POS_Y1 = 5.4, 14.0     # y range of the + pours
 WIRE_DRILL = 2.3               # 16 AWG up to 2.5 mm2 silicone wire
@@ -70,7 +72,7 @@ SH_Y = (7.4, 11.6)             # the two shunts, stacked; pads 5.6-9.2 and 9.8-1
 # 10 Ohm filter resistors, 0.25 W through-hole (DIN0207, 6.3 mm body) laid flat along y, side by side
 R_PITCH = 7.62
 R_DRILL, R_PAD = 0.9, 1.7
-R_X = (14.6, 17.4)             # R1 (IN-, radio side), R2 (IN+, battery side)
+R_X = (14.6, 17.4)             # R1 (IN+, battery side), R2 (IN-, radio side)
 R_Y0 = 14.98                   # lower leads above the upper shunt; top leads clear of the IN link holes
 
 POUR_EDGE = 12.6               # + pours reach 0.6 mm onto the outer end of each shunt pad
@@ -80,7 +82,8 @@ LINING_DRILL, LINING_PAD = 1.6, 3.0   # lining bond: 0.5-1.0 mm2 cable, carries 
 CX = BW / 2
 HOLE_Y = MOD_Y0 + MOD_H - HOLE_ROW
 MOUNT_X = (CX - OUTER_PITCH / 2, CX + OUTER_PITCH / 2)
-IN_MINUS_X, IN_PLUS_X = CX - INNER_PITCH / 2, CX + INNER_PITCH / 2
+# with the module chip side up, its IN+ hole is on the left (seen from above) and IN- on the right
+IN_PLUS_X, IN_MINUS_X = CX - INNER_PITCH / 2, CX + INNER_PITCH / 2
 
 # ------------------------------------------------------------------ helpers
 OY = 100.0  # KiCad's y runs down: place the board at (50, 100) and flip
@@ -226,22 +229,22 @@ outline = [(0, 0), (BW, 0), (BW, BH - CHAMFER), (BW - CHAMFER, BH), (CHAMFER, BH
 poly(outline, pcbnew.Edge_Cuts, 0.1)
 
 # ------------------------------------------------------------------ parts
-# wire pads: - on the edge strip, + above; radio on the left wing, battery on the right
+# wire pads: - on the edge strip, + above; battery on the left wing, radio on the right
 wx_l, wx_r = 0.6 + WIRE_PAD[0] / 2, BW - 0.6 - WIRE_PAD[0] / 2
-for ref, x, y, n, lab in (("J1", wx_r, WIRE_Y[1], "BAT_POS", "BAT+"), ("J2", wx_r, WIRE_Y[0], "GND", "BAT-"),
-                          ("J3", wx_l, WIRE_Y[1], "RAD_POS", "RAD+"), ("J4", wx_l, WIRE_Y[0], "GND", "RAD-")):
+for ref, x, y, n, lab in (("J1", wx_l, WIRE_Y[1], "BAT_POS", "BAT+"), ("J2", wx_l, WIRE_Y[0], "GND", "BAT-"),
+                          ("J3", wx_r, WIRE_Y[1], "RAD_POS", "RAD+"), ("J4", wx_r, WIRE_Y[0], "GND", "RAD-")):
     fp = footprint(ref, lab, x, y)
     pad(fp, 1, x, y, n, "round", WIRE_PAD, WIRE_DRILL)
 
-# shunt resistors: pad 1 on the radio side (B), pad 2 on the battery side (A)
+# shunt resistors: pad 1 on the battery side (A), pad 2 on the radio side (B)
 for i, y in enumerate(SH_Y):
     fp = footprint(f"RS{i + 1}", "WSL2512 10m", CX, y)
-    pad(fp, 1, CX - SH_PITCH / 2, y, "RAD_POS", "rect", SH_PAD)
-    pad(fp, 2, CX + SH_PITCH / 2, y, "BAT_POS", "rect", SH_PAD)
+    pad(fp, 1, CX - SH_PITCH / 2, y, "BAT_POS", "rect", SH_PAD)
+    pad(fp, 2, CX + SH_PITCH / 2, y, "RAD_POS", "rect", SH_PAD)
 
 # 10 Ohm filter resistors
 r_top = R_Y0 + R_PITCH
-for ref, x, lo, hi in (("R1", R_X[0], "RAD_POS", "IN_NEG"), ("R2", R_X[1], "BAT_POS", "IN_POS")):
+for ref, x, lo, hi in (("R1", R_X[0], "BAT_POS", "IN_POS"), ("R2", R_X[1], "RAD_POS", "IN_NEG")):
     fp = footprint(ref, "10R", x, R_Y0 + R_PITCH / 2)
     pad(fp, 1, x, R_Y0, lo, "circle", (R_PAD, R_PAD), R_DRILL)
     pad(fp, 2, x, r_top, hi, "circle", (R_PAD, R_PAD), R_DRILL)
@@ -253,20 +256,20 @@ for ref, x, lo, hi in (("R1", R_X[0], "RAD_POS", "IN_NEG"), ("R2", R_X[1], "BAT_
 # The + pours stop at POUR_EDGE, so they touch only the outer end of the shunt pads:
 # load current enters there and the taps carry only the INA226's few microamps.
 upper_pad_top = SH_Y[1] + SH_PAD[1] / 2
-track(CX - SH_PITCH / 2 + 0.6, upper_pad_top - 0.4, R_X[0], R_Y0, "RAD_POS", 0.4)
-track(CX + SH_PITCH / 2 - 0.6, upper_pad_top - 0.4, R_X[1], R_Y0, "BAT_POS", 0.4)
+track(CX - SH_PITCH / 2 + 0.6, upper_pad_top - 0.4, R_X[0], R_Y0, "BAT_POS", 0.4)
+track(CX + SH_PITCH / 2 - 0.6, upper_pad_top - 0.4, R_X[1], R_Y0, "RAD_POS", 0.4)
 
 # sense links down to the module's IN- / IN+ holes, and the optional 100 nF across them
-fp = footprint("TP1", "IN-", IN_MINUS_X, HOLE_Y)
-pad(fp, 1, IN_MINUS_X, HOLE_Y, "IN_NEG", "circle", (SENSE_PAD, SENSE_PAD), SENSE_DRILL)
-fp = footprint("TP2", "IN+", IN_PLUS_X, HOLE_Y)
+fp = footprint("TP1", "IN+", IN_PLUS_X, HOLE_Y)
 pad(fp, 1, IN_PLUS_X, HOLE_Y, "IN_POS", "circle", (SENSE_PAD, SENSE_PAD), SENSE_DRILL)
-track(R_X[0], r_top, IN_MINUS_X, HOLE_Y, "IN_NEG", 0.5)
-track(R_X[1], r_top, IN_PLUS_X, HOLE_Y, "IN_POS", 0.5)
+fp = footprint("TP2", "IN-", IN_MINUS_X, HOLE_Y)
+pad(fp, 1, IN_MINUS_X, HOLE_Y, "IN_NEG", "circle", (SENSE_PAD, SENSE_PAD), SENSE_DRILL)
+track(R_X[0], r_top, IN_PLUS_X, HOLE_Y, "IN_POS", 0.5)
+track(R_X[1], r_top, IN_MINUS_X, HOLE_Y, "IN_NEG", 0.5)
 cy = HOLE_Y + 1.5
 fp = footprint("C1", "100n 0805", CX, cy)
-pad(fp, 1, CX - 0.95, cy, "IN_NEG", "round", (1.0, 1.25))
-pad(fp, 2, CX + 0.95, cy, "IN_POS", "round", (1.0, 1.25))
+pad(fp, 1, CX - 0.95, cy, "IN_POS", "round", (1.0, 1.25))
+pad(fp, 2, CX + 0.95, cy, "IN_NEG", "round", (1.0, 1.25))
 
 # mounting holes through the module's two unused outer holes (M3 nylon), and the fixing holes
 for i, x in enumerate(MOUNT_X):
@@ -276,22 +279,22 @@ for i, (x, y) in enumerate(FIX_XY):
     fp = footprint(f"H{i + 3}", "M2", x, y)
     pad(fp, "", x, y, None, drill=FIX_HOLE, npth=True)
 
-# small pads (low current): VBS tap on the radio-side pour; ESP ground wire on the - strip
+# small pads (low current): VBS tap on the radio-side pour; ESP ground wire on the - strip, nearer RAD-
 gy = sum(GND_STRIP) / 2
-for ref, x, y, n in (("TP3", 10.6, 11.0, "RAD_POS"), ("TP4", 10.4, gy, "GND")):
+for ref, x, y, n in (("TP3", BW - 10.6, 11.0, "RAD_POS"), ("TP4", BW - 10.4, gy, "GND")):
     fp = footprint(ref, n, x, y)
     pad(fp, 1, x, y, n, "circle", (SMALL_PAD, SMALL_PAD), SMALL_DRILL)
 # lining bond: on the main - strip (the battery - / radio - join), sized for fault current, not a signal pad
-fp = footprint("TP5", "LINING", BW - 10.4, gy)
-pad(fp, 1, BW - 10.4, gy, "GND", "circle", (LINING_PAD, LINING_PAD), LINING_DRILL)
+fp = footprint("TP5", "LINING", 10.4, gy)
+pad(fp, 1, 10.4, gy, "GND", "circle", (LINING_PAD, LINING_PAD), LINING_DRILL)
 
 # ------------------------------------------------------------------ copper
 inset = 0.4
 g0, g1 = GND_STRIP
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     zone("GND", layer, [(inset, g0), (BW - inset, g0), (BW - inset, g1), (inset, g1)], 3)
-    zone("RAD_POS", layer, [(inset, POS_Y0), (POUR_EDGE, POS_Y0), (POUR_EDGE, POS_Y1), (inset, POS_Y1)], 3)
-    zone("BAT_POS", layer, [(BW - POUR_EDGE, POS_Y0), (BW - inset, POS_Y0), (BW - inset, POS_Y1),
+    zone("BAT_POS", layer, [(inset, POS_Y0), (POUR_EDGE, POS_Y0), (POUR_EDGE, POS_Y1), (inset, POS_Y1)], 3)
+    zone("RAD_POS", layer, [(BW - POUR_EDGE, POS_Y0), (BW - inset, POS_Y0), (BW - inset, POS_Y1),
                             (BW - POUR_EDGE, POS_Y1)], 3)
 # the rest of both layers is ground fill for screening (carries no load current)
 body = [(inset, inset), (BW - inset, inset), (BW - inset, BH - CHAMFER - 0.2), (BW - CHAMFER - 0.2, BH - inset),
@@ -339,9 +342,9 @@ board.Add(z)
 for x in (7.2, 9.4, 11.4):
     for y in (6.3, 8.6, 12.9):
         if (x, y) != (11.4, 8.6):
-            via(x, y, "RAD_POS")
-            via(BW - x, y, "BAT_POS")
-via(BW - 10.6, 11.0, "BAT_POS")
+            via(x, y, "BAT_POS")
+            via(BW - x, y, "RAD_POS")
+via(10.6, 11.0, "BAT_POS")
 for x in (13.4, 15.2):
     for y in (1.2, 4.0):
         via(x, y, "GND")
@@ -355,21 +358,21 @@ track(CX, POS_Y0, CX, R_Y0 + 2.4, "GND", 0.4, pcbnew.B_Cu)
 
 # ------------------------------------------------------------------ silkscreen
 F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
-text("RAD-", 7.6 + 0.4, WIRE_Y[0] + 0.0 + 0.0 - 0.0 + 1.25, h=0.8)
-text("BAT-", BW - 8.0, WIRE_Y[0] + 1.25, h=0.8)
-text("RAD+", 8.3, WIRE_Y[1] - 1.8, h=0.8)
-text("BAT+", BW - 8.3, WIRE_Y[1] - 1.8, h=0.8)
-text("ESP", 10.4, gy - 1.5, h=0.8)
-text("LINING", BW - 14.2, gy, h=0.8)
-text("VBS", 8.6, 11.0 + 0.0, h=0.8)
+text("BAT-", 8.0, WIRE_Y[0] + 1.25, h=0.8)
+text("RAD-", BW - 8.0, WIRE_Y[0] + 1.25, h=0.8)
+text("BAT+", 8.3, WIRE_Y[1] - 1.8, h=0.8)
+text("RAD+", BW - 8.3, WIRE_Y[1] - 1.8, h=0.8)
+text("ESP", BW - 10.4, gy - 1.5, h=0.8)
+text("LINING", 14.2, gy, h=0.8)
+text("VBS", BW - 8.6, 11.0, h=0.8)
 text("R1", R_X[0] - 2.1, R_Y0 + 3.8)
 text("R2", R_X[1] + 2.1, R_Y0 + 3.8)
 text("2x10m", CX, (SH_Y[0] + SH_Y[1]) / 2, angle=90)
 # underside: where the INA226 module sits
 x0, y0 = MOD_X0, MOD_Y0
 poly([(x0, y0), (x0 + MOD_W, y0), (x0 + MOD_W, y0 + MOD_H), (x0, y0 + MOD_H)], B, 0.12)
-text("MW0PDV shunt board v2.2", CX, y0 + 9.5, B, h=0.8)
-text("INA226 module below", CX, y0 + 7.8, B, h=0.8)
+text("MW0PDV shunt board v2.3", CX, y0 + 9.5, B, h=0.8)
+text("INA226 below, chip side up", CX, y0 + 7.8, B, h=0.8)
 
 # ------------------------------------------------------------------ fill, check, export
 pcb = os.path.join(HERE, "shunt-board.kicad_pcb")
