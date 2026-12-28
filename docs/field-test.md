@@ -113,11 +113,8 @@ Look for:
 
 ### Heat check images (28 Dec 2026)
 
-IR camera images of the copper-clad shunt board during the 8 A check, lid lifted. The camera's clock was wrong, so the times in the file names don't match the test; the temperatures in the table above are the ones read at each check.
+IR camera images of the copper-clad shunt board during the 8 A check, lid lifted. The camera's clock was about 9 h 3 min fast, so the times in the file names are off; corrected, the images line up with the checks below. The temperatures in the table above are the ones read at each check.
 
-<p>
-  <img src="images/heat-test/20261228_202919_ir.jpg" width="240" alt="IR image of the shunt board at 8 A">
-  <img src="images/heat-test/20261228_203325_ir.jpg" width="240" alt="IR image of the shunt board at 8 A">
-  <img src="images/heat-test/20261228_204320_ir.jpg" width="240" alt="IR image of the shunt board at 8 A">
-  <img src="images/heat-test/20261228_213158_ir.jpg" width="240" alt="IR image of the shunt board at 8 A">
-</p>
+| About 5 min | About 10 min | About 20 min | After the test (about 1 h in) |
+| --- | --- | --- | --- |
+| ![IR image of the shunt board at 8 A, about 5 min in](images/heat-test/20261228_202919_ir.jpg) | ![IR image of the shunt board at 8 A, about 10 min in](images/heat-test/20261228_203325_ir.jpg) | ![IR image of the shunt board at 8 A, about 20 min in](images/heat-test/20261228_204320_ir.jpg) | ![IR image of the shunt board after the test](images/heat-test/20261228_213158_ir.jpg) |
