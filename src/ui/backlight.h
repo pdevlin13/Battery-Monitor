@@ -1,5 +1,5 @@
 #pragma once
-// Backlight PWM on GPIO32: levels 25/50/100 %, polarity, optional auto-dim.
+// Backlight PWM (GPIO32 on the HW-656, GPIO38 on the T-Display-S3): levels 25/50/100 %, polarity, optional auto-dim.
 
 #include <stdint.h>
 

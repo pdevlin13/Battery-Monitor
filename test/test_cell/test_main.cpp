@@ -5,7 +5,7 @@
 void setUp() {}
 void tearDown() {}
 
-static const CellConfig kCfg = {2.5f, 3.5f, 3.6f, 3.3f, 10000, 10.0f};
+static const CellConfig kCfg = {2.5f, 4.4f, 3.5f, 3.6f, 3.3f, 10000, 10.0f};
 
 // One reading per second, as the firmware takes them.
 template <typename F>
@@ -32,6 +32,20 @@ static void test_usb_when_no_cell() {
   feed(c, 0, 60000, [](uint32_t) { return 0.08f; });   // divider reads ~0
   TEST_ASSERT_EQUAL(CellState::Usb, c.state());
   TEST_ASSERT_EQUAL_FLOAT(0.0f, c.percent());
+}
+
+// T-Display-S3: USB lifts the reading to ~4.6 V with the cell plugged in.
+// That's USB, not a full cell; unplugged, the cell's own voltage is used at once.
+static void test_usb_when_reading_too_high() {
+  CellMonitor c(kCfg);
+  feed(c, 0, 60000, [](uint32_t) { return 4.62f; });
+  TEST_ASSERT_EQUAL(CellState::Usb, c.state());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, c.percent());
+  feed(c, 60000, 61000, [](uint32_t) { return 3.94f; });   // USB unplugged
+  TEST_ASSERT_EQUAL(CellState::Ok, c.state());
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.94f, c.volts());
+  c.add(4.20f, 62000);                                    // a full cell is still a cell
+  TEST_ASSERT_EQUAL(CellState::Ok, c.state());
 }
 
 static void test_first_reading_seeds_filter() {
@@ -104,6 +118,7 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_percent_curve);
   RUN_TEST(test_usb_when_no_cell);
+  RUN_TEST(test_usb_when_reading_too_high);
   RUN_TEST(test_first_reading_seeds_filter);
   RUN_TEST(test_low_warning_with_hysteresis);
   RUN_TEST(test_flat_after_hold);

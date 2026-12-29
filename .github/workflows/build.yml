@@ -1,6 +1,6 @@
-# Checks every pull request and every change to main: the firmware builds,
-# the web flasher's two firmware files can be made from it, and the host
-# tests pass.
+# Checks every pull request and every change to main: the firmware builds
+# for both boards, the web flasher's firmware files can be made for each,
+# and the host tests pass.
 name: Build
 
 on:
@@ -31,10 +31,12 @@ jobs:
         run: pip install platformio "esptool>=4.7,<5" pyserial matplotlib
 
       - name: Build firmware
-        run: pio run -e esp32dev
+        run: pio run -e esp32dev -e t-display-s3
 
       - name: Make the flasher's firmware files
-        run: python tools/firmware_images.py --out dist --name battery-monitor-test
+        run: |
+          python tools/firmware_images.py --out dist --name battery-monitor-test
+          python tools/firmware_images.py --board t-display-s3 --out dist --name battery-monitor-test-s3
 
       - name: Host unit tests
         run: pio test -e native

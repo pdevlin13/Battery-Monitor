@@ -37,9 +37,12 @@ void socBar(TFT_eSprite& s, int x, int y, int w, int h, float pct) {
 
 void cellIcon(TFT_eSprite& s, int x, int y, float pct, CellState state) {
   if (state == CellState::Usb) {
-    s.setTextDatum(TL_DATUM);
-    s.setTextColor(col::LABEL, col::BG);
-    s.drawString("USB", x, y - 1, 2);
+    // On USB the cell can't be read (the HW-656 has none plugged in; the
+    // T-Display-S3's charger lifts the reading): an outline with a bolt.
+    s.drawRect(x, y, 23, 12, col::TEXT);
+    s.fillRect(x + 23, y + 3, 3, 6, col::TEXT);
+    s.fillTriangle(x + 14, y + 1, x + 7, y + 7, x + 12, y + 7, col::OK);
+    s.fillTriangle(x + 11, y + 5, x + 16, y + 5, x + 9, y + 11, col::OK);
     return;
   }
   uint16_t c = state == CellState::Ok ? col::OK : state == CellState::Low ? col::WARN : col::BAD;

@@ -7,7 +7,9 @@ CellMonitor::CellMonitor(const CellConfig& cfg) : cfg_(cfg) {}
 void CellMonitor::add(float v, uint32_t now) {
   if (state_ == CellState::Flat) return;   // latched until reset / wake
 
-  if (v < cfg_.presentV) {                 // no cell: on USB
+  // No cell (HW-656 on USB reads ~0 V), or USB lifting the reading past
+  // anything a LiPo gives (T-Display-S3 on USB reads ~4.6 V, cell or not).
+  if (v < cfg_.presentV || v > cfg_.usbV) {
     state_ = CellState::Usb;
     seeded_ = false;
     below_ = false;

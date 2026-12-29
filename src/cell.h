@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 enum class CellState : uint8_t {
-  Usb,   // no cell reading: running from USB, never sleeps
+  Usb,   // no cell reading, or a reading only USB can give: never sleeps
   Ok,
   Low,   // at or below warnV; clears above warnClearV
   Flat,  // at or below sleepV for sleepHoldMs: save and deep sleep (latched)
@@ -13,6 +13,7 @@ enum class CellState : uint8_t {
 
 struct CellConfig {
   float    presentV;     // below this the cell is absent (USB power)
+  float    usbV;         // above this it's USB, not a cell (no LiPo reads it)
   float    warnV;
   float    warnClearV;
   float    sleepV;

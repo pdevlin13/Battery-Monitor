@@ -10,6 +10,7 @@ namespace power {
 
 void releaseSleepHolds() {
   gpio_hold_dis((gpio_num_t)PIN_BACKLIGHT);
+  if (PIN_LCD_POWER >= 0) gpio_hold_dis((gpio_num_t)PIN_LCD_POWER);
   gpio_deep_sleep_hold_dis();
 }
 
@@ -29,7 +30,12 @@ float readCellVolts(float gain) {
 void deepSleep() {
   ui::sleepDisplay();   // backlight off and panel into sleep mode
 
-  // Pins float in deep sleep: hold the backlight off.
+  // Pins float in deep sleep: hold the backlight off, and the display's
+  // power (T-Display-S3) off too.
+  if (PIN_LCD_POWER >= 0) {
+    digitalWrite(PIN_LCD_POWER, LOW);
+    gpio_hold_en((gpio_num_t)PIN_LCD_POWER);
+  }
   gpio_hold_en((gpio_num_t)PIN_BACKLIGHT);
   gpio_deep_sleep_hold_en();
 

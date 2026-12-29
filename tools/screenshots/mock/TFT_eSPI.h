@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 // Host stand-in for TFT_eSPI: draws into a 320x170 frame buffer using the
 // library's real font data (fonts 2, 4 and 7), the same text datums and the
 // same 8-bit sprite colour reduction, so screenshots match the panel.
@@ -43,6 +44,20 @@ class TFT_eSPI {
   void drawFastVLine(int x, int y, int h, uint16_t c) { fillRect(x, y, 1, h, c); }
   void drawFastHLine(int x, int y, int w, uint16_t c) { fillRect(x, y, w, 1, c); }
   void drawLine(int x0, int y0, int x1, int y1, uint16_t c);
+  // Filled triangle: each pixel row between the edges, as TFT_eSPI does.
+  void fillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t c) {
+    for (int y = std::min({y0, y1, y2}); y <= std::max({y0, y1, y2}); y++) {
+      int lo = 1 << 30, hi = -(1 << 30);
+      const int e[3][4] = {{x0, y0, x1, y1}, {x1, y1, x2, y2}, {x2, y2, x0, y0}};
+      for (auto& v : e) {
+        if ((y < v[1] && y < v[3]) || (y > v[1] && y > v[3])) continue;
+        int x = v[1] == v[3] ? v[0] : v[0] + (v[2] - v[0]) * (y - v[1]) / (v[3] - v[1]);
+        if (v[1] == v[3]) { lo = std::min({lo, v[0], v[2]}); hi = std::max({hi, v[0], v[2]}); }
+        lo = std::min(lo, x); hi = std::max(hi, x);
+      }
+      if (hi >= lo) fillRect(lo, y, hi - lo + 1, 1, c);
+    }
+  }
 
   void setTextColor(uint16_t fg, uint16_t bg) { fg_ = fg; bg_ = bg; }
   void setTextDatum(uint8_t d) { datum_ = d; }
