@@ -2,7 +2,7 @@
 
 Three parts, printed in PETG:
   base.stl     tray with USB-C cut-out, lead notches, switch hole,
-               divider ledges, board posts, shunt board posts,
+               divider ledges, board posts, shunt board posts (ribbed to the walls),
                lid-hook slots and lid screw bosses
   lid.stl      top with display window, BOOT-button flex tab,
                hooks at the USB end and lead-clamp tongues
@@ -270,11 +270,16 @@ if S3:
     for along, depth, side in S3_SEATS:
         if along[0] > 30:
             base += s3_seat(along, depth, side, 0)
-# shunt board posts (M2 self-tapper), flared foot like the board posts
+# shunt board posts (M2 self-tapper), flared foot like the board posts, each
+# joined to the nearer long wall by a full-height rib: a free-standing post
+# snapped while the shunt board was being fitted (28 Dec 2026)
+SHB_RIB_W = 3.0                         # rib thickness along the case
 for hx, hy in SHB_HOLES:
     px, py = SHB_X0 + hy, SHB_Y0 + hx
     base += cyl(px, py, 0, SHB_BOT, SHB_POST_D)
     base += Manifold.cylinder(FILLET, SHB_POST_D / 2 + FILLET, SHB_POST_D / 2, 48).translate([px, py, 0])
+    wy0, wy1 = (-0.01, py) if py < IN_W / 2 else (py, IN_W + 0.01)
+    base += box(px - SHB_RIB_W / 2, wy0, 0, px + SHB_RIB_W / 2, wy1, SHB_BOT)
     base -= cyl(px, py, SHB_BOT - SCREW_DEPTH, SHB_BOT + 1, SCREW_PILOT)
 # lid screw bosses
 for x, y in BOSS_XY:
