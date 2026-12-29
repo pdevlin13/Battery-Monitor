@@ -8,7 +8,8 @@ Three parts, printed in PETG:
                hooks at the USB end and lead-clamp tongues
   divider.stl  1 mm plate between the board and the LiPo cell,
                with two board standoffs
-  usb-cap.stl  push-in cap for the USB-C opening, printed plate down
+  usb-cap-hw656.stl (usb-cap-s3.stl for the S3)
+               push-in cap for the USB-C opening, printed plate down
   test-usb-end-base.stl, test-usb-end-lid.stl
                the first 14 mm of the base and lid, to check the lid hooks
 
@@ -415,7 +416,7 @@ usb_cap = plate + plug
 usb_cap -= Manifold.cylinder(CAP_PLATE_T + 2, CAP_CORD_D / 2, CAP_CORD_D / 2, 32).rotate([0, 90, 0]).translate(
     [-WALL - CAP_PLATE_T - 1, ucy, cap_z0 - CAP_MARGIN - 1.6])
 # printed plate down: the outer face on the bed, plug upwards
-export(usb_cap.rotate([0, -90, 0]), "usb-cap.stl")
+export(usb_cap.rotate([0, -90, 0]), "usb-cap-s3.stl" if S3 else "usb-cap-hw656.stl")
 # short test pieces of the USB end, to check the lid hooks before printing the whole case
 TEST_L = 14.0
 cut = box(-WALL - 1, -WALL - 1, -FLOOR - 1, TEST_L, IN_W + WALL + 1, IN_H + TOP + 1)
