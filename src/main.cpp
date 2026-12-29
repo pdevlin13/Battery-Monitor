@@ -1,7 +1,7 @@
 // Inline battery monitor: setup, main loop and serial commands.
 //
-// Screens: Main, Graph, Stats, Diagnostics. One button, the BOOT button
-// (Milestone 11): single press = next screen, double press = menu; the
+// Screens: Main, Graph, Stats, Diagnostics. One button (BOOT on the HW-656,
+// IO14 on the T-Display-S3; Milestone 11): single press = next screen, double press = menu; the
 // menu, editing and the power-up prompt are described in controls.h.
 // Low-voltage alarm (Milestone 6): banner, red flash, backlight (display only).
 // Settings live in NVS and are applied at boot. Calibration is by serial
@@ -102,7 +102,7 @@ static void beginSession(bool resume, uint32_t startMs) {
 }
 
 // ---------------- Monitor cell ----------------
-static CellMonitor cellMon({CELL_PRESENT_V, CELL_WARN_V, CELL_WARN_CLEAR_V, CELL_SLEEP_V,
+static CellMonitor cellMon({CELL_PRESENT_V, CELL_USB_V, CELL_WARN_V, CELL_WARN_CLEAR_V, CELL_SLEEP_V,
                             CELL_SLEEP_HOLD_MS, CELL_TAU_S});
 static uint32_t sleepAt = 0;       // non-zero: deep sleep at this millis()
 static bool     sleepResume = false;   // offer Resume first at the next power-up
@@ -583,7 +583,16 @@ void setup() {
   // stack (~580 KB of flash) just to turn off something that was never on.
 
   power::releaseSleepHolds();   // before touching the backlight pin
+  if (PIN_LCD_POWER >= 0) {       // T-Display-S3: the display needs its power on
+    pinMode(PIN_LCD_POWER, OUTPUT);
+    digitalWrite(PIN_LCD_POWER, HIGH);
+  }
   Serial.setTxBufferSize(2048);   // room for log dumps without blocking
+#if ARDUINO_USB_CDC_ON_BOOT
+  // The S3's own USB: with USB plugged in but nothing reading, drop output
+  // rather than wait for it, so the main loop never stalls on a print.
+  Serial.setTxTimeoutMs(0);
+#endif
   Serial.begin(115200);
   analogSetPinAttenuation(PIN_CELL_SENSE, ADC_11db);
 
@@ -618,8 +627,8 @@ void setup() {
   esp_task_wdt_init(WDT_TIMEOUT_S, true);
   esp_task_wdt_add(nullptr);
 
-  Serial.printf("Battery monitor. CPU %u MHz. INA226 %s. Settings %s. Woken by %s. Type 'help'.\n",
-                getCpuFrequencyMhz(), found ? "found" : "NOT found",
+  Serial.printf("Battery monitor (%s). CPU %u MHz. INA226 %s. Settings %s. Woken by %s. Type 'help'.\n",
+                BOARD_NAME, getCpuFrequencyMhz(), found ? "found" : "NOT found",
                 loaded ? "loaded" : "not saved yet: using defaults", power::wakeReason());
 }
 

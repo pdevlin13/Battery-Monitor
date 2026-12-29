@@ -18,7 +18,7 @@ Record results in the table at the end and fix confirmed values in
 | Orientation | look at the box as it sits in use | Text reads the right way up | If not: `rot`, then set `SCREEN_ROTATION` |
 | Backlight polarity | B short, three presses | 25 / 50 / 100 % get brighter | If dimmer: `pol`, then set `BL_ACTIVE_LOW` |
 | Button | BOOT: single, double, long press | Next screen; menu opens; long press in the menu selects an item | Check the printed tab presses it reliably, with gloves too |
-| Cell icon on USB | No cell fitted, `cell` | Icon shows "USB" | The board's charger may hold the cell pin near 4.2 V with no cell, so it shows a full cell instead. Harmless; note it |
+| Cell icon on USB | No cell fitted, `cell` | Charging icon (an outline with a green bolt), no cell voltage | The board's charger may hold the cell pin near 4.2 V with no cell, so it shows a full cell instead. Harmless; note it |
 | Charging | Cell fitted, switch on, USB in | Board's charge LED on, `cell` voltage rising | |
 | I²C | `i2c` | `0x40 (INA226)` | |
 | Logging | `list` | `# logs: 0 sessions ...` (first boot formats: a few s) | |

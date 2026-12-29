@@ -227,7 +227,7 @@ The monitor runs from its own small LiPo cell, separate from the radio battery, 
 Charging with no radio battery connected, the monitor goes to sleep after 30 minutes (see No-battery sleep below). That's normal: the charger works on its own, so the cell carries on charging while the monitor sleeps, and the charge light still shows its progress. To keep the screen on while charging, leave the desktop app connected, or turn **Power save** off in the menu. Afterwards, unplug USB, then switch off and on to wake it.
 
 **The cell icon** at the top right of every screen shows its charge:
-- **USB:** running from USB.
+- **Charging (an outline with a green lightning bolt):** running from USB. The cell's voltage isn't shown, as it can't be read while USB is in.
 - **Normal:** the cell's voltage is shown alongside the icon.
 - **Low (amber):** below 3.5 V. Charge it soon.
 - **Flat (red):** about to sleep.

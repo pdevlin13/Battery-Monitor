@@ -4,13 +4,30 @@
 #include <stdint.h>
 
 // ---------------- Pins ----------------
-// Display pins (23/18/15/2/4) are set in platformio.ini for TFT_eSPI.
+// The board is chosen by the PlatformIO build: esp32dev (diymore HW-656) or
+// t-display-s3 (LilyGO T-Display-S3, BOARD_T_DISPLAY_S3). Display pins are
+// set in platformio.ini for TFT_eSPI.
+#if defined(BOARD_T_DISPLAY_S3)
+constexpr const char* BOARD_NAME = "T-Display-S3";
+// Display: 8-bit parallel bus on 5-9 and 39-48.
+constexpr int PIN_BACKLIGHT   = 38;  // PWM, high = on
+constexpr int PIN_I2C_SDA     = 18;  // LilyGO's I2C pins
+constexpr int PIN_I2C_SCL     = 17;
+constexpr int PIN_BUTTON      = 14;  // IO14 key, the only control. Active low. Not a
+                                     // strapping pin, unlike BOOT (GPIO0), which is unused.
+constexpr int PIN_CELL_SENSE  = 4;   // ADC1, the board's own 2:1 divider from the cell
+constexpr int PIN_LCD_POWER   = 15;  // high = display powered (needed on battery)
+#else
+constexpr const char* BOARD_NAME = "HW-656";
+// Display pins: 23/18/15/2/4 (SPI).
 constexpr int PIN_BACKLIGHT   = 32;  // LEDK, PWM. Polarity: see BL_ACTIVE_LOW
 constexpr int PIN_I2C_SDA     = 21;
 constexpr int PIN_I2C_SCL     = 22;
 constexpr int PIN_BUTTON      = 0;   // BOOT button, the only control. Active low; never drive
                                      // (held at power-up = download mode). GPIO33 is free.
 constexpr int PIN_CELL_SENSE  = 34;  // ADC1, 100k/100k divider from cell +
+constexpr int PIN_LCD_POWER   = -1;  // none: the display is always powered
+#endif
 
 // ---------------- Backlight ----------------
 // OPEN QUESTION: LEDK suggests low = on. Confirm in bring-up (B long-press
@@ -52,10 +69,12 @@ constexpr uint32_t SENSOR_REINIT_BACKOFF_MS = 1000;
 constexpr int      ZERO_SAMPLES      = 64;       // ~2.3 s of results
 
 // ---------------- Monitor cell ----------------
-constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k
+constexpr float CELL_DIVIDER_RATIO = 2.0f;  // 100k / 100k (both boards)
 constexpr float CELL_WARN_V        = 3.5f;
 constexpr float CELL_SLEEP_V       = 3.3f;
 constexpr float CELL_PRESENT_V     = 2.5f;  // below this: no cell, on USB power
+constexpr float CELL_USB_V         = 4.4f;  // above this: on USB (T-Display-S3 reads
+                                            // ~4.6 V on USB; a LiPo is 4.2 V full)
 constexpr float CELL_WARN_CLEAR_V  = 3.6f;  // low warning clears above this
 constexpr uint32_t CELL_SLEEP_HOLD_MS = 10000;  // at/below CELL_SLEEP_V this long
 constexpr float CELL_TAU_S         = 10.0f; // smoothing of the cell reading
