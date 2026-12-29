@@ -45,6 +45,9 @@ static bool    watch  = false;           // print 1 s averages to serial
 static Alarm battAlarm({DEFAULT_WARN_V, DEFAULT_CRIT_V, ALARM_HYSTERESIS_V, ALARM_HOLD_MS},
                        ALARM_FILTER_S, NO_BATTERY_V);
 static int8_t alarmOverride = -1;        // bring-up: force a level; -1 = real alarm
+static CurrentAlarm hiAlarm({HIGH_PEAK_A, HIGH_PEAK_READINGS, HIGH_CONT_A, HIGH_CONT_MS, HIGH_HOLD_MS,
+                             HIGH_MAX_GAP_MS});
+static int8_t hiOverride = -1;           // bring-up: force the high-current banner; -1 = real
 
 
 // 1 s averages, for calibrating against a multimeter.
@@ -169,6 +172,15 @@ static AlarmLevel alarmLevel() {
   return alarmOverride >= 0 ? (AlarmLevel)alarmOverride : battAlarm.level();
 }
 
+static HighCurrent highCurrent() {
+  return hiOverride >= 0 ? (HighCurrent)hiOverride : hiAlarm.state(millis());
+}
+
+// For the banner: the largest current since it was raised; forced, the live reading.
+static float highCurrentA() {
+  return hiOverride >= 0 ? fabsf(latest.currentA) : hiAlarm.maxA();
+}
+
 // Critical forces the backlight to full and suspends auto-dim.
 static void alarmUpdate() {
   static AlarmLevel last = AlarmLevel::None;
@@ -184,6 +196,14 @@ static void alarmUpdate() {
     static const char* const names[] = {"cleared", "WARNING", "CRITICAL"};
     Serial.printf("alarm %s (filtered %.3f V)\n", names[(int)lvl], battAlarm.filteredV());
     last = lvl;
+  }
+  static HighCurrent lastHi = HighCurrent::None;
+  HighCurrent hi = highCurrent();
+  if (hi != lastHi) {
+    if (hi == HighCurrent::None) Serial.println("high current cleared");
+    else Serial.printf("HIGH CURRENT: %s (%.2f A)\n",
+                       hi == HighCurrent::Peak ? "over 10 A" : "over 8 A for 30 s", highCurrentA());
+    lastHi = hi;
   }
 }
 
@@ -303,6 +323,8 @@ static UiModel buildModel() {
   m.critV        = bat.critV;
   m.alarm        = alarmLevel();
   m.filteredV    = battAlarm.filteredV();
+  m.highCurrent  = highCurrent();
+  m.highCurrentA = highCurrentA();
   m.flashOn      = (millis() / 500) % 2;
   m.noBattery    = battAlarm.noBattery() && sensor::ok();
   m.sleepInS     = settings.powerSave ? noBattery.leftMs(millis()) / 1000 : UI_NO_SLEEP;
@@ -345,7 +367,7 @@ static void printHelp() {
     "Calibrate:   zero (no load connected), calA <meter A>, calV <meter V>,\n"
     "             shunt <ohm>, gain <x>, vgain <x>, cal (show)\n"
     "Button:      press, double, hold (same as pressing it)\n"
-    "Alarm:       alarm (status), alarm warn|crit|off|auto (force for testing)\n"
+    "Alarm:       alarm (status), alarm warn|crit|high|off|auto (force for testing)\n"
     "Bring-up:    pol, inv, rot, pattern, dim, i2c, reinit\n"
     "Display:     shift (show), shift <x> [y] (move the picture to suit the case window)");
 }
@@ -496,14 +518,23 @@ static void handleCommand(String cmd) {
     Serial.printf("alarm level %d%s, filtered %.3f V, warn %.2f V, crit %.2f V, hyst %.2f V, hold %lu ms\n",
                   (int)alarmLevel(), alarmOverride >= 0 ? " (forced)" : "", battAlarm.filteredV(),
                   c.warnV, c.critV, c.hysteresisV, (unsigned long)c.holdMs);
+    static const char* const hiNames[] = {"none", "over 10 A", "over 8 A for 30 s"};
+    Serial.printf("high current %s%s, limits %.1f A peak (%d readings), %.1f A for %lu s, hold %lu s\n",
+                  hiNames[(int)highCurrent()], hiOverride >= 0 ? " (forced)" : "", HIGH_PEAK_A,
+                  HIGH_PEAK_READINGS, HIGH_CONT_A, (unsigned long)(HIGH_CONT_MS / 1000),
+                  (unsigned long)(HIGH_HOLD_MS / 1000));
   } else if (cmd == "alarm warn") {
     alarmOverride = (int8_t)AlarmLevel::Warn;
   } else if (cmd == "alarm crit") {
     alarmOverride = (int8_t)AlarmLevel::Crit;
+  } else if (cmd == "alarm high") {
+    hiOverride = (int8_t)HighCurrent::Peak;
   } else if (cmd == "alarm off") {
     alarmOverride = (int8_t)AlarmLevel::None;
+    hiOverride = (int8_t)HighCurrent::None;
   } else if (cmd == "alarm auto") {
     alarmOverride = -1;
+    hiOverride = -1;
   } else {
     Serial.printf("unknown: %s (try 'help')\n", cmd.c_str());
   }
@@ -621,6 +652,7 @@ void loop() {
     session.add(r.busV, r.currentA, r.tUs);
     graph.add(r.busV, r.currentA, now);
     battAlarm.add(r.busV, now);
+    hiAlarm.add(r.currentA, now);
     logger::add(r.busV, r.currentA);
     noBattery.reading(r.busV, now);
   }

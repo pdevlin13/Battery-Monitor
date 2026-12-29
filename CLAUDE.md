@@ -70,7 +70,7 @@ The device must provide the following, all from power-up with no setup needed be
 4. **Graphs:** scrolling voltage and current traces on one screen, with a selectable time window.
 5. **State of charge:** percentage from coulomb counting against a user-set capacity and starting charge. Not from voltage: LiFePO4 is too flat.
 6. **Time remaining:** estimated from remaining capacity and a rolling average current.
-7. **Low-voltage alarm (visual only):** two levels, amber warning and red critical, shown on screen.
+7. **Low-voltage alarm (visual only):** two levels, amber warning and red critical, shown on screen. Also an amber high-current banner when the current goes over the monitor's own rating (issue #81).
 8. **Monitor cell status:** small battery icon for the ESP32's own Li-ion cell, with deep sleep before it runs flat.
 9. **Logging:** session data stored to flash and exportable as CSV, so activation power use can be graphed for blog write-ups.
 
@@ -107,6 +107,13 @@ CAL = \frac{0.00512}{I_{LSB} \cdot R_{shunt}} = \frac{0.00512}{0.0005 \cdot 0.00
 - Raise a level only after the filtered voltage stays below threshold for 5 s; clear only above threshold + 0.1 V (hysteresis).
 - Default thresholds for 4S LiFePO4: warning 12.4 V, critical 12.0 V. Both adjustable.
 
+**High-current alarm**
+
+- Over the monitor's own rating, not the battery's, so the limits are fixed in `config.h` (`HIGH_*`), not in the menu or the battery profiles.
+- Peak: two 35 ms readings in a row over 10 A (about 70 ms), so a single plug-in inrush spike doesn't raise it.
+- Continuous: every 1 s average over 8 A for 30 s. A steady FM over counts; bursty SSB, with short peaks over 8 A and a much lower average, doesn't. A gap in the readings under 5 s (the main loop pauses for about a second at each 60 s save) doesn't restart the 30 s; a longer one does.
+- Judged on the size of the current, so heavy charging through the monitor counts too. The banner stays for 10 s after the current is back within the limit, so a short peak is still seen.
+
 ## Display and controls
 
 Four screens in landscape (320×170), high-contrast large digits on black, drawn with sprites to avoid flicker.
@@ -139,6 +146,7 @@ One button, read with OneButton's click, double-click and long-press events. A s
 
 - Warning: amber banner on every screen.
 - Critical: whole screen border and voltage figure flash red, backlight forced to full and auto-dim suspended.
+- High current: amber banner on every screen, "HIGH CURRENT" with the largest current seen, or "over 8 A for 30 s". One banner line: battery critical shows first, then high current, then the low-battery warning, then no battery.
 - No battery (a reading below 5 V): no alarm. A grey "NO BATTERY" banner on every screen with the minutes until the power-save sleep, dashes for V, A and W on Main, and the backlight dimmed (a press brightens it for 60 s). The alarm's 10 s average starts again when a battery is connected, so the 0 V readings can't raise a false alarm.
 
 **Refresh and backlight**
@@ -260,6 +268,7 @@ Build in this order, each milestone working on the hardware before the next star
 12. **Battery profiles and desktop configuration:** four named battery profiles chosen from the menu, the `config` / `set` protocol and the desktop configuration tool.
 13. **Desktop app:** merge the configuration tool, calibration and log download and graphs into one window, `tools/monitor_gui.py`, with live readings and a serial console. `download.py` and `plot.py` stay as command-line tools.
 14. **Power save:** deep sleep after 30 minutes with no battery connected, in case the monitor is switched on by accident (`idle.h`, host-tested). A menu setting turns it off.
+15. **High-current alarm:** amber banner over 10 A peak or 8 A for 30 s, the monitor's own rating (issue #81, `alarm.*`, host-tested).
 
 ## Testing and acceptance
 
@@ -271,6 +280,7 @@ The firmware is done when every check below passes on the built unit.
 | Voltage accuracy | Compare at 11, 13 and 14.6 V | Within ±20 mV |
 | Charge counting | Known constant load for 1 hour | mAh within ±2 % of current × time |
 | Alarm | Lower PSU through thresholds; pulse load to mimic TX | Triggers after 5 s below threshold; no trigger from 6 A TX pulses; clears with hysteresis |
+| High current | Bench load: 11 A for a second or two; plug a radio in (inrush); then 8.5 A steady for 40 s; then 9 A pulses, 1 s on and 1 s off | Banner after two readings over 10 A, not from the plug-in inrush; "over 8 A for 30 s" after 30 s at 8.5 A; nothing from bursty pulses; clears 10 s after |
 | No battery | Unplug the battery, then plug it back in | "NO BATTERY" banner and dimmed backlight, no alarm; no false alarm on reconnecting |
 | Time remaining | Steady and bursty loads | Stable to within ±10 % over 5 min of bursty load |
 | RF quiet | Monitor on and off while listening on 80–10 m and 2 m | No new birdies or raised noise floor |

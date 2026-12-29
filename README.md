@@ -46,6 +46,7 @@ I'm working on a version of the monitor, with its own case, for the LilyGO T-Dis
 - **Two-level low-voltage alarm** on screen: an amber warning, then red critical. It judges a 10 s average and needs 5 s below the threshold, so voltage sag on transmit doesn't set it off. It has 0.1 V hysteresis.
 - **Monitor cell:** the ESP32 runs from its own Li-ion cell, which the board charges from USB. A battery icon shows its charge. Before the cell runs flat, the monitor saves the session and goes into deep sleep. On test at room temperature, a 2000 mAh cell ran the monitor for about 26 hours from a full charge at 50 % backlight (see the [user manual](docs/user-manual.md)).
 - **No battery:** with no battery connected it shows "NO BATTERY" and dims the screen, rather than raising the alarm.
+- **High-current warning:** an amber banner if the current goes over the monitor's rating: 10 A (two readings in a row, so a plug-in inrush doesn't count) or 8 A for 30 s.
 - **Power save:** switched on with no battery connected for 30 minutes, say by accident in a rucksack, it saves and goes into deep sleep. Switch off and on to wake it. Power save can be turned off in the menu.
 - **Session resume:** totals are saved every 60 s. At power-up you get 5 s to choose Resume or New.
 - **Logging:** one CSV file per session, a row every 10 s. Download over USB and graph it on the PC.

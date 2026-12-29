@@ -88,6 +88,15 @@ constexpr float ALARM_HYSTERESIS_V  = 0.1f;
 constexpr uint32_t ALARM_HOLD_MS    = 5000;
 constexpr int      ALARM_FILTER_S   = 10;    // moving-average window for the alarm
 
+// ---------------- High-current alarm (the monitor's own rating) ----------------
+// Fixed, not per battery: they protect the shunt and wiring, not the pack.
+constexpr float    HIGH_PEAK_A        = 10.0f;   // peak rating
+constexpr int      HIGH_PEAK_READINGS = 2;       // in a row (~70 ms): ignores a plug-in inrush
+constexpr float    HIGH_CONT_A        = 8.0f;    // continuous rating
+constexpr uint32_t HIGH_CONT_MS       = 30000;   // every 1 s average over it for this long
+constexpr uint32_t HIGH_HOLD_MS       = 10000;   // banner stays this long after it's back within
+constexpr uint32_t HIGH_MAX_GAP_MS    = 5000;    // a longer gap in the readings restarts the 30 s
+
 // ---------------- Session defaults ----------------
 constexpr float DEFAULT_CAPACITY_MAH = 2500.0f;
 constexpr float DEFAULT_START_PCT    = 100.0f;

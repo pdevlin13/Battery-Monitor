@@ -69,11 +69,17 @@ void draw(const UiModel& m) {
   bool onMain = !(mode == Mode::Menu || mode == Mode::Edit || mode == Mode::ConfirmReset) &&
                 controls.screen() == 0;
   int bannerW = onMain ? widgets::MAIN_BANNER_W : 0;
-  if (m.noBattery && m.alarm == AlarmLevel::None)
+  // One banner line: battery critical, then high current, then low battery,
+  // then no battery. The critical border flashes whatever the banner shows.
+  bool hi = m.highCurrent != HighCurrent::None;
+  if (m.noBattery && m.alarm == AlarmLevel::None && !hi)
     widgets::noBatteryBanner(frame, m.sleepInS, bannerW);
   if (m.alarm != AlarmLevel::None)
     widgets::alarmOverlay(frame, m.alarm == AlarmLevel::Crit, m.filteredV, m.flashOn,
                           shiftX_, shiftY_, bannerW);
+  if (hi && m.alarm != AlarmLevel::Crit)
+    widgets::highCurrentBanner(frame, m.highCurrent == HighCurrent::Continuous, m.highCurrentA,
+                               bannerW);
   if (mode == Mode::Prompt) {
     uint32_t left = (controls.promptLeftMs(millis()) + 999) / 1000;
     widgets::resumePrompt(frame, promptSaved_.mAh, promptSaved_.elapsedS, left,

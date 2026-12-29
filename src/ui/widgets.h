@@ -55,6 +55,11 @@ void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS, int width = 0);
 void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
                   int shiftX = 0, int shiftY = 0, int bannerW = 0);
 
+// High current (over the monitor's 10 A peak or 8 A continuous rating): an
+// amber banner over the top line, with the largest current seen. width 0:
+// full width.
+void highCurrentBanner(TFT_eSprite& s, bool continuous, float maxA, int width = 0);
+
 // The two overlays: the reset confirm (centre) and a short message (lower
 // half, so the big V and A stay visible).
 void confirmReset(TFT_eSprite& s);

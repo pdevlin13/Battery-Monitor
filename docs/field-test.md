@@ -46,6 +46,7 @@ Do these in order; each is saved straight away.
 | Time remaining | Steady 1 A for 5 min, then bursty (SSB pattern) for 5 min | Bursty estimate within ±10 % over 5 min |
 | Resume | Run 3 min, `stats`, power off, on, double press to Resume, long press | Totals back to within 60 s |
 | Monitor cell | Full cell, 50 % backlight, no USB, until it sleeps | ≥ 12 h; "Monitor cell flat", clean sleep at 3.3 V. Then switch off and on: the prompt should default to Resume |
+| High current | 11 A for a second or two; plug a radio in (its inrush); then 8.5 A steady for 40 s; then pulses to 9 A (1 s on, 1 s off) for a minute. `alarm` shows the state | Amber "HIGH CURRENT" banner with the largest current after the 11 A step, but not from the plug-in inrush; "over 8 A for 30 s" about 30 s into the steady 8.5 A; nothing from the pulses; each clears 10 s after. `alarm high` / `alarm auto` force and release the banner to check how it looks |
 | No battery | Unplug the battery, then plug it back in | Grey "NO BATTERY" banner with the minutes to sleep, dashes on Main, dimmed backlight, no alarm. On reconnecting: banner gone, normal brightness, no false warning |
 | Power save | No battery, no USB, leave it switched on | "No battery 30 min", deep sleep after 30 min. A battery or a press restarts the time. Switch off and on: the prompt defaults to New |
 | Sleep current | `sleep`, meter in the cell lead | Note it (divider alone ≈ 20 µA; the INA226 is powered down first) |
