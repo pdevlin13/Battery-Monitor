@@ -1,4 +1,4 @@
-# Inline Battery Monitor
+# Inline Smart Battery Monitor
 
 ESP32 firmware, and build information, for a small inline battery monitor. It sits between a battery and a portable HF or 2 m transceiver (rated 10 A peak and 8 A continuous, which on most portable radios is about 25–30 W output) on SOTA activations, or other similar portable operations. It shows live voltage, current and power, counts the charge used, graphs voltage and current, estimates the time remaining and gives an on-screen low-voltage alarm. Each session is logged to flash so you can graph an activation's power use afterwards.
 
