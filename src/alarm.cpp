@@ -1,5 +1,7 @@
 #include "alarm.h"
 
+#include <math.h>
+
 // ---------------- VoltFilter ----------------
 VoltFilter::VoltFilter(int seconds)
     : seconds_(seconds < 1 ? 1 : seconds > MAX_SECONDS ? MAX_SECONDS : seconds) {
@@ -102,4 +104,60 @@ AlarmLevel Alarm::level() const {
   if (crit_.active) return AlarmLevel::Crit;
   if (warn_.active) return AlarmLevel::Warn;
   return AlarmLevel::None;
+}
+
+// ---------------- High-current alarm ----------------
+void CurrentAlarm::reset() {
+  over_ = 0;
+  started_ = false;
+  sum_ = 0;
+  n_ = 0;
+  run_ = false;
+  reason_ = HighCurrent::None;
+  maxA_ = 0;
+}
+
+void CurrentAlarm::add(float amps, uint32_t now) {
+  float a = fabsf(amps);
+  bool showing = state(now) != HighCurrent::None;
+  if (!showing) { reason_ = HighCurrent::None; maxA_ = 0; }
+
+  over_ = a > cfg_.peakA ? over_ + 1 : 0;
+
+  // Close each whole second as it ends; a gap in the readings ends the run.
+  bool contHit = false;
+  if (!started_) { started_ = true; bucketStart_ = now; }
+  uint32_t since = now - bucketStart_;
+  if (since >= 1000u) {
+    // Seconds with no readings at all (a short pause) are skipped, not counted against the run.
+    bool longGap = since >= 1000u + cfg_.maxGapMs;
+    bool overCont = n_ > 0 && sum_ / n_ > cfg_.contA && !longGap;
+    uint32_t end = bucketStart_ + 1000u * (since / 1000u);
+    if (overCont) {
+      if (!run_) { run_ = true; runStart_ = bucketStart_; }
+      contHit = end - runStart_ >= cfg_.contMs;
+    } else {
+      run_ = false;
+    }
+    bucketStart_ = longGap ? now : end;
+    sum_ = 0;
+    n_ = 0;
+  }
+  sum_ += a;
+  n_++;
+
+  HighCurrent hit = HighCurrent::None;
+  if (contHit) hit = HighCurrent::Continuous;
+  else if (over_ >= cfg_.peakReadings) hit = HighCurrent::Peak;
+  if (hit != HighCurrent::None) {
+    // Continuous is the more serious (heat), so it isn't downgraded to Peak.
+    if (reason_ != HighCurrent::Continuous || !showing) reason_ = hit;
+    until_ = now + cfg_.holdMs;
+    if (a > maxA_) maxA_ = a;
+  }
+}
+
+HighCurrent CurrentAlarm::state(uint32_t now) const {
+  if (reason_ == HighCurrent::None || (int32_t)(now - until_) >= 0) return HighCurrent::None;
+  return reason_;
 }

@@ -36,7 +36,7 @@ How to use the monitor once it's built: connecting it, reading the screens, the 
 | Control | One button |
 | Session data | mAh, Wh, peak current, min and max voltage, average current, session time |
 | Batteries | Four named profiles; presets for LiFePO4 4S, Li-ion 3S, LiPo 3S and SLA |
-| Alarm | On screen only: amber warning and red critical |
+| Alarm | On screen only: amber warning and red critical for a low battery; amber banner for high current |
 | Logging | One CSV file per session, a row every 10 s, downloaded over USB |
 | Power | Its own 3.7 V LiPo cell, charged over USB-C. Run time: about 26 hours from a full charge at 50 % backlight (2000 mAh cell, room temperature) |
 | Radios | Wi-Fi and Bluetooth are never switched on |
@@ -203,6 +203,15 @@ The alarm is on screen only; there's no buzzer.
 **No battery:** with no battery connected (under 5 V), there's no alarm. Instead a grey "NO BATTERY" banner shows on every screen, with the minutes left before the monitor goes to sleep to save its cell (see [section 9](#9-the-monitors-own-cell)). Main shows dashes for V, A and W, and the screen dims; a press brightens it for 60 seconds. When you connect a battery, the banner goes, the screen returns to its normal brightness and the alarm starts judging the new battery afresh.
 
 <img src="images/main_no_battery.png" width="320" alt="Main screen with the grey NO BATTERY banner and dashes for V, A and W">
+
+**High current:** an amber "HIGH CURRENT" banner shows on every screen when the current goes over the monitor's own rating:
+
+- **Over 10 A** for two readings in a row (about 70 ms). The banner shows the largest current seen. A single spike, such as the inrush when you plug a radio in, doesn't count.
+- **Over 8 A for 30 seconds** (every 1-second average over 8 A). A long FM over at high power can do this; SSB peaks don't, because the average current is much lower.
+
+It stays for 10 seconds after the current is back within the limit, so a short peak doesn't go unseen. It's a warning, not a cut-out: the monitor never interrupts the radio's power. Turn the power down, or use a radio that draws less. If the battery is critical at the same time, the red critical banner shows instead.
+
+<img src="images/high_current_main.png" width="320" alt="Main screen with the amber HIGH CURRENT 10.8 A banner">
 
 **FM and long overs:** FM draws full current for the whole over, unlike SSB. Long overs pull the 10 s average down and can raise a warning a little early. That's a sign the battery is getting low under load, but check the receive voltage before stopping.
 

@@ -279,6 +279,23 @@ int main(int argc, char** argv) {
     screens::drawMain(frame, m);
     widgets::alarmOverlay(frame, true, m.filteredV, m.flashOn, 0, 0, widgets::MAIN_BANNER_W);
   });
+  shot("high_current_main", [&] {
+    UiModel m = baseModel();
+    m.reading = {12.71f, 10.62f, 12.71f * 10.62f, 0};
+    m.highCurrent = HighCurrent::Peak;
+    m.highCurrentA = 10.8f;
+    screens::drawMain(frame, m);
+    widgets::highCurrentBanner(frame, false, m.highCurrentA, widgets::MAIN_BANNER_W);
+  });
+  shot("high_current_continuous_stats", [&] {
+    UiModel m = baseModel();
+    m.reading = {12.78f, 8.31f, 12.78f * 8.31f, 0};
+    m.highCurrent = HighCurrent::Continuous;
+    m.highCurrentA = 8.4f;
+    m.totals.peakA = 8.62f;
+    screens::drawStats(frame, m);
+    widgets::highCurrentBanner(frame, true, m.highCurrentA);
+  });
   shot("alarm_warning_stats", [&] {
     UiModel m = alarmed(AlarmLevel::Warn, 12.35f, false);
     screens::drawStats(frame, m);

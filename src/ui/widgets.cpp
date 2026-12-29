@@ -88,6 +88,17 @@ void alarmOverlay(TFT_eSprite& s, bool critical, float filteredV, bool flashOn,
   s.drawString(b, bw / 2, 1, 2);
 }
 
+void highCurrentBanner(TFT_eSprite& s, bool continuous, float maxA, int width) {
+  int w = width > 0 ? width : s.width();
+  s.fillRect(0, 0, w, 17, col::WARN);
+  char b[40];
+  if (continuous) snprintf(b, sizeof b, "HIGH CURRENT  over 8 A for 30 s");
+  else snprintf(b, sizeof b, "HIGH CURRENT  %.1f A", maxA);
+  s.setTextDatum(TC_DATUM);
+  s.setTextColor(col::BG, col::WARN);
+  s.drawString(b, w / 2, 1, 2);
+}
+
 void noBatteryBanner(TFT_eSprite& s, uint32_t sleepInS, int width) {
   int w = width > 0 ? width : s.width();
   s.fillRect(0, 0, w, 17, col::LABEL);

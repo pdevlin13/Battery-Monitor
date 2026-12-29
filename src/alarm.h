@@ -79,3 +79,53 @@ class Alarm {
   float       absentV_;
   bool        noBattery_ = false;
 };
+
+// ---------------- High-current alarm ----------------
+// Over the monitor's own rating (10 A peak, 8 A continuous): an amber banner.
+// Peak: peakReadings readings in a row over peakA (two 35 ms readings, so a
+// single plug-in inrush spike doesn't count). Continuous: every whole-second
+// average over contA for contMs, so a steady FM over counts but bursty SSB
+// (short peaks over 8 A, a much lower average) doesn't, and a reading
+// jittering around 8 A doesn't keep restarting the time. A gap in the
+// readings shorter than maxGapMs (the main loop pauses for about a second
+// at each 60 s save) doesn't end the run; a longer one does. Either way the banner stays for holdMs after the current is
+// back within the limit, so a short peak is still seen. Judged on the size of
+// the current, so heavy charging through the monitor counts too.
+
+enum class HighCurrent : uint8_t { None, Peak, Continuous };
+
+struct CurrentAlarmConfig {
+  float    peakA;
+  int      peakReadings;
+  float    contA;
+  uint32_t contMs;
+  uint32_t holdMs;
+  uint32_t maxGapMs;
+};
+
+class CurrentAlarm {
+ public:
+  explicit CurrentAlarm(const CurrentAlarmConfig& cfg) : cfg_(cfg) {}
+
+  void reset();
+  // Every sensor reading: amps and millis().
+  void add(float amps, uint32_t nowMs);
+
+  // None once holdMs has passed since the condition last held.
+  HighCurrent state(uint32_t nowMs) const;
+  // Largest current since the banner was raised (for the banner text).
+  float maxA() const { return maxA_; }
+
+ private:
+  CurrentAlarmConfig cfg_;
+  int         over_ = 0;            // readings in a row over peakA
+  bool        started_ = false;     // the current 1 s bucket has begun
+  uint32_t    bucketStart_ = 0;
+  double      sum_ = 0;             // |amps| in the current second
+  uint32_t    n_ = 0;
+  bool        run_ = false;         // every whole second so far averaged over contA
+  uint32_t    runStart_ = 0;
+  HighCurrent reason_ = HighCurrent::None;
+  uint32_t    until_ = 0;           // shown until this time
+  float       maxA_ = 0;
+};

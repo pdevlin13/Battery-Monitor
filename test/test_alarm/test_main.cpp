@@ -185,6 +185,147 @@ static void test_flat_battery_still_alarms() {
   TEST_ASSERT_EQUAL(AlarmLevel::Crit, a.level());
 }
 
+// ---------------- High-current alarm ----------------
+static const CurrentAlarmConfig kHi = {10.0f, 2, 8.0f, 30000, 10000, 5000};
+
+// Readings every 35 ms; amps(t). Returns the first time the state was `watch`, or 0.
+template <typename F>
+static uint32_t feedA(CurrentAlarm& h, uint32_t from, uint32_t to, F amps,
+                      HighCurrent watch = HighCurrent::Peak) {
+  uint32_t hit = 0;
+  for (uint32_t ms = from; ms < to; ms += 35) {
+    h.add(amps(ms), ms);
+    if (!hit && h.state(ms) == watch) hit = ms;
+  }
+  return hit;
+}
+
+static void test_hi_single_reading_over_10A_ignored() {
+  CurrentAlarm h(kHi);
+  h.add(1.2f, 0);
+  h.add(13.6f, 35);   // plug-in inrush: one reading
+  h.add(1.2f, 70);
+  TEST_ASSERT_EQUAL(HighCurrent::None, h.state(70));
+}
+
+static void test_hi_two_readings_over_10A_raise_peak() {
+  CurrentAlarm h(kHi);
+  h.add(10.4f, 0);
+  TEST_ASSERT_EQUAL(HighCurrent::None, h.state(0));
+  h.add(10.6f, 35);
+  TEST_ASSERT_EQUAL(HighCurrent::Peak, h.state(35));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 10.6f, h.maxA());
+  TEST_ASSERT_EQUAL(HighCurrent::None, CurrentAlarm(kHi).state(0));
+}
+
+static void test_hi_exactly_10A_is_within_the_rating() {
+  CurrentAlarm h(kHi);
+  TEST_ASSERT_EQUAL(0, feedA(h, 0, 2000, [](uint32_t) { return 10.0f; }));
+}
+
+static void test_hi_peak_holds_10s_then_clears() {
+  CurrentAlarm h(kHi);
+  h.add(11.0f, 0);
+  h.add(11.0f, 35);
+  feedA(h, 70, 10000, [](uint32_t) { return 1.2f; });
+  TEST_ASSERT_EQUAL(HighCurrent::Peak, h.state(10000));
+  TEST_ASSERT_EQUAL(HighCurrent::Peak, h.state(10034));
+  TEST_ASSERT_EQUAL(HighCurrent::None, h.state(10035));
+  // Clears even with no readings at all (sensor gone).
+  CurrentAlarm g(kHi);
+  g.add(11.0f, 0);
+  g.add(11.0f, 35);
+  TEST_ASSERT_EQUAL(HighCurrent::None, g.state(20000));
+}
+
+static void test_hi_continuous_after_30s_over_8A() {
+  CurrentAlarm h(kHi);
+  uint32_t hit = feedA(h, 0, 40000, [](uint32_t) { return 8.3f; }, HighCurrent::Continuous);
+  TEST_ASSERT_UINT32_WITHIN(70, 30000, hit);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 8.3f, h.maxA());
+}
+
+static void test_hi_8A_or_under_never_raises() {
+  CurrentAlarm h(kHi);
+  TEST_ASSERT_EQUAL(0, feedA(h, 0, 120000, [](uint32_t) { return 8.0f; }, HighCurrent::Continuous));
+  TEST_ASSERT_EQUAL(0, feedA(h, 120000, 240000, [](uint32_t) { return 7.9f; }, HighCurrent::Continuous));
+}
+
+static void test_hi_jitter_around_8A_does_not_restart_the_time() {
+  // A steady 8 A load reading 7.98 to 8.04 A: every few readings dip to 8 A or under.
+  CurrentAlarm h(kHi);
+  uint32_t hit = feedA(h, 0, 40000, [](uint32_t t) { return (t / 35) % 4 == 0 ? 7.98f : 8.04f; },
+                       HighCurrent::Continuous);
+  TEST_ASSERT_UINT32_WITHIN(70, 30000, hit);
+}
+
+static void test_hi_dip_over_1s_restarts_the_time() {
+  CurrentAlarm h(kHi);
+  // 20 s over 8 A, 2 s on receive between overs, then 20 s over again: neither run reaches 30 s.
+  auto amps = [](uint32_t t) { return t < 20000 || t >= 22000 ? 8.5f : 1.2f; };
+  TEST_ASSERT_EQUAL(0, feedA(h, 0, 42000, amps, HighCurrent::Continuous));
+}
+
+static void test_hi_short_pause_in_readings_keeps_the_time() {
+  // Found on the monitor: the main loop pauses about a second at each 60 s
+  // save. A 1.5 s gap in the middle of a steady 8.4 A over mustn't restart the 30 s.
+  CurrentAlarm h(kHi);
+  uint32_t hit = 0;
+  for (uint32_t ms = 0; ms < 40000; ms += 35) {
+    if (ms > 12000 && ms < 13500) continue;   // no readings
+    h.add(8.4f, ms);
+    if (!hit && h.state(ms) == HighCurrent::Continuous) hit = ms;
+  }
+  TEST_ASSERT_UINT32_WITHIN(70, 30000, hit);
+}
+
+static void test_hi_long_gap_in_readings_restarts_the_time() {
+  CurrentAlarm h(kHi);
+  uint32_t hit = 0;
+  for (uint32_t ms = 0; ms < 60000; ms += 35) {
+    if (ms > 20000 && ms < 27000) continue;   // sensor lost for 7 s
+    h.add(8.4f, ms);
+    if (!hit && h.state(ms) == HighCurrent::Continuous) hit = ms;
+  }
+  TEST_ASSERT_UINT32_WITHIN(70, 57000, hit);
+}
+
+static void test_hi_bursty_ssb_does_not_raise() {
+  // SSB: peaks to 9 A with short gaps, never two readings over 10 A, average well under 8 A.
+  CurrentAlarm h(kHi);
+  auto amps = [](uint32_t t) { return (t / 35) % 3 == 0 ? 9.0f : 2.0f; };
+  TEST_ASSERT_EQUAL(0, feedA(h, 0, 120000, amps));
+  TEST_ASSERT_EQUAL(HighCurrent::None, h.state(120000));
+}
+
+static void test_hi_continuous_not_downgraded_by_a_peak() {
+  CurrentAlarm h(kHi);
+  feedA(h, 0, 31000, [](uint32_t) { return 8.5f; });
+  TEST_ASSERT_EQUAL(HighCurrent::Continuous, h.state(31000));
+  h.add(10.5f, 31035);
+  h.add(10.5f, 31070);
+  TEST_ASSERT_EQUAL(HighCurrent::Continuous, h.state(31070));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 10.5f, h.maxA());
+}
+
+static void test_hi_charging_current_counts() {
+  CurrentAlarm h(kHi);
+  h.add(-10.5f, 0);
+  h.add(-10.5f, 35);
+  TEST_ASSERT_EQUAL(HighCurrent::Peak, h.state(35));
+}
+
+static void test_hi_new_banner_starts_with_a_fresh_max() {
+  CurrentAlarm h(kHi);
+  h.add(12.0f, 0);
+  h.add(12.0f, 35);
+  feedA(h, 70, 20000, [](uint32_t) { return 1.0f; });
+  TEST_ASSERT_EQUAL(HighCurrent::None, h.state(20000));
+  h.add(10.3f, 20035);
+  h.add(10.3f, 20070);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 10.3f, h.maxA());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_filter_is_10s_average);
@@ -202,5 +343,19 @@ int main() {
   RUN_TEST(test_unplugging_clears_an_alarm_at_once);
   RUN_TEST(test_reconnecting_raises_no_false_alarm);
   RUN_TEST(test_flat_battery_still_alarms);
+  RUN_TEST(test_hi_single_reading_over_10A_ignored);
+  RUN_TEST(test_hi_two_readings_over_10A_raise_peak);
+  RUN_TEST(test_hi_exactly_10A_is_within_the_rating);
+  RUN_TEST(test_hi_peak_holds_10s_then_clears);
+  RUN_TEST(test_hi_continuous_after_30s_over_8A);
+  RUN_TEST(test_hi_8A_or_under_never_raises);
+  RUN_TEST(test_hi_jitter_around_8A_does_not_restart_the_time);
+  RUN_TEST(test_hi_dip_over_1s_restarts_the_time);
+  RUN_TEST(test_hi_short_pause_in_readings_keeps_the_time);
+  RUN_TEST(test_hi_long_gap_in_readings_restarts_the_time);
+  RUN_TEST(test_hi_bursty_ssb_does_not_raise);
+  RUN_TEST(test_hi_continuous_not_downgraded_by_a_peak);
+  RUN_TEST(test_hi_charging_current_counts);
+  RUN_TEST(test_hi_new_banner_starts_with_a_fresh_max);
   return UNITY_END();
 }
