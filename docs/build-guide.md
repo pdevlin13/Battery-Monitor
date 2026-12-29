@@ -63,6 +63,10 @@ The module comes with a 0.1 Ω shunt (R100) fitted. It has to come off, because 
 4. **Test again** with `i2c`, and check with a meter that IN+ and IN− are no longer shorted (a few ohms or less means something still bridges them).
 5. **Cut any VBS-to-IN− link** on the module. VBS needs its own wire from the shunt pad (section 5). Linked at the module, the VBS pin's 16 µA flows through the 10 Ω filter resistor and reads as a false 30–50 mA that drifts.
 
+<img src="images/build/ina226-r100-removed.jpg" width="400" alt="The INA226 module with R100 removed: the two long pads between the IN+ and IN− terminals are empty, the 100 nF capacitor is still fitted, no header pins, nylon spacers on the outer holes">
+
+*The INA226 module with R100 removed. The two long pads it sat on are empty, the small 100 nF capacitor stays on the module, and the module has no header pins. The nylon spacers are on the outer holes, ready for the shunt board PCB.*
+
 ## 4. Build the shunt board
 
 The two shunt resistors and the two 10 Ω filter resistors sit on a small piece of single-sided copper-clad board. See the shunt board diagram above.
@@ -100,6 +104,14 @@ Instead of the hand-cut board, you can order a small PCB for the same circuit fr
 - **Two M2 holes** in its wings fix the stack to posts in the case with M2 × 6 mm self-tapping screws. The board is joined to the module with M3 × 12 mm nylon screws and nuts: 10 mm is too short to engage the nut fully through the board, spacer and module.
 
 **Built and tested:** the first batch of boards (v2.1) arrived in December 2026, and one has been built into a monitor and passed the calibration, accuracy and 8 A heat checks (see the [field test](field-test.md#results)). The module's hole positions were measured with calipers on the prototype's module and agree with the seller's drawing. If your INA226 module comes from a different seller, measure it before ordering. The [shunt board README](../hardware/shunt-board/README.md) has the checks, ordering, parts list and assembly steps.
+
+<p>
+  <img src="images/build/shunt-pcb-populated.jpg" width="400" alt="The shunt board PCB with both WSL2512 shunt resistors and the two 10 ohm filter resistors fitted; C1 pads left empty">
+  <img src="images/build/shunt-pcb-stack-back.jpg" width="340" alt="The INA226 module stacked on the shunt board PCB with nylon screws, IN+ and IN− soldered through the module's terminal holes, a separate VBS wire and the I2C, VCC and GND wires on the module's pads">
+</p>
+
+*Left: the shunt board PCB with both 2512 shunt resistors and the two 10 Ω filter resistors fitted, side by side. The optional C1 pads are empty, and the LINING and ESP holes are still open for the bond and ground wires. Right: the INA226 module stacked on the PCB with nylon screws. IN+ and IN− are soldered through the module's terminal holes, VBS has its own wire to the board's VBS pad (never linked to IN− at the module), and VCC, GND, SDA and SCL are wired straight to the module's pads.*
+
 
 **Labels on v2.1 and v2.2 boards:** the BAT and RAD labels are on the wrong sides. With the INA226 module chip side up, connect the battery to the pads labelled RAD and the radio to the pads labelled BAT. VBS can stay on its pad, which then reads up to about 40 mV high at 8 A; if that bothers you, take it from R2's shunt-end lead instead. The [shunt board README](../hardware/shunt-board/README.md#wiring-v21-and-v22-boards) has the details. v2.3 corrects the labels.
 
