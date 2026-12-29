@@ -46,6 +46,9 @@ void presetThresholds(Chemistry c, float* warnV, float* critV);
 // Repairs anything out of range (e.g. from a corrupt record). Returns true
 // if nothing needed fixing.
 bool validate(Settings& s);
+// The limits validate() applies to the current, voltage and cell gains
+// (0.8-1.2), for checking a calibration result before it's saved.
+bool gainInRange(float g);
 // A battery name is 1-10 printable ASCII characters.
 bool validName(const char* name);
 

@@ -351,17 +351,25 @@ static void printHelp() {
 }
 
 // calA/calV scale the gain so the last 1 s average matches the meter.
+// A result outside the limits validate() applies (0.8-1.2) is refused and
+// nothing changes: saved, it would be reset to 1.0 at the next power-up.
 static void calibrateTo(bool current, float meter) {
   Calibration c = sensor::calibration();
   float shown = current ? avg1s.i : avg1s.v;
   if (!sensor::ok() || isnan(shown)) { Serial.println("no readings"); return; }
+  if (!(meter > 0)) { Serial.println("out of range: the meter reading must be above 0"); return; }
+  float& gain = current ? c.currentGain : c.voltGain;
   if (current) {
     if (fabsf(shown) < 0.2f) { Serial.println("use at least 0.2 A (1 A or 5 A is better)"); return; }
-    c.currentGain = ina226::gainToMatch(c.currentGain, shown, meter);
   } else {
     if (shown < 5.0f) { Serial.println("use at least 5 V"); return; }
-    c.voltGain = ina226::gainToMatch(c.voltGain, shown, meter);
   }
+  float g = ina226::gainToMatch(gain, shown, meter);
+  if (!gainInRange(g)) {
+    Serial.printf("out of range: correction to gain %.5f (gains 0.8-1.2): check the meter reading\n", g);
+    return;
+  }
+  gain = g;
   sensor::setCalibration(c);
   syncCalibration();
   printCal();
