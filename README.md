@@ -350,7 +350,7 @@ hardware/enclosure/ 3D-printed case: STLs and the script that generates them
 
 ## How this was made
 
-Paul (MW0PDV) designed, built and tested the hardware. The design, the brief and the documents were worked out with Claude, Anthropic's AI assistant, in the Claude app. The firmware, the desktop app and the case generator were written by Claude Code, working from the brief in [CLAUDE.md](CLAUDE.md) and from bench results fed back during bring-up. That brief is kept in the repository as the design record: it's where the reasons behind the choices are written down. Commits written with Claude are marked with a co-author line.
+Paul (MW0PDV) designed, built and tested the hardware. The design, the brief and the documents were worked through with Claude, Anthropic's AI assistant, in the Claude app. The firmware, the desktop app and the case generator were written by Claude Code, working from the brief in [CLAUDE.md](CLAUDE.md) and from bench results fed back during commissioning. That brief is kept in the repository as the design record: it's where the reasons behind the choices are written down. Commits written with Claude are marked with a co-author line.
 
 ## Licence
 
