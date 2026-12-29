@@ -85,9 +85,15 @@ class FakeMonitor:
         elif cmd.startswith(("calA ", "calV ")):
             meter = float(cmd[5:])
             key, shown = ("gain", 5.2025) if cmd[3] == "A" else ("vgain", 13.6625)
+            if not meter > 0:
+                return self.say("out of range: the meter reading must be above 0")
             if cmd[3] == "A" and meter < 0.2:
                 return self.say("use at least 0.2 A (1 A or 5 A is better)")
-            self.cfg[key] = "%.5f" % (float(self.cfg[key]) * meter / shown)
+            g = float(self.cfg[key]) * meter / shown
+            if not 0.8 <= g <= 1.2:
+                return self.say(f"out of range: correction to gain {g:.5f} (gains 0.8-1.2): "
+                                "check the meter reading")
+            self.cfg[key] = "%.5f" % g
             self.say(f"cal: shunt 0.005000 ohm, gain {self.cfg['gain']}, zero -0.00020 A, "
                      f"vgain {self.cfg['vgain']}")
         elif cmd.startswith("calCell "):
@@ -207,6 +213,12 @@ check(st["cell_v"] == 3.952 and st["cell_state"] == 1 and st["alarm"] == 1
 check(link.zero(port) == -0.2, "zero returns the saved offset")
 ok, why = link.calibrate(port, "A", 0.1)
 check(not ok and "at least 0.2 A" in why, "calibrate reports a refusal")
+gain_before = fake.cfg["gain"]
+ok, why = link.calibrate(port, "A", 0)
+check(not ok and "above 0" in why and fake.cfg["gain"] == gain_before, "calibrate refuses a zero meter reading")
+ok, why = link.calibrate(port, "A", 7.0)
+check(not ok and "out of range" in why and fake.cfg["gain"] == gain_before,
+      "calibrate refuses a correction outside 0.8-1.2 and changes nothing")
 ok, _ = link.calibrate(port, "V", 13.70)
 check(ok and fake.cfg["vgain"] == "1.00274", "calibrate V")
 fake.__init__()

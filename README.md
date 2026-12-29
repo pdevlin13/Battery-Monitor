@@ -181,7 +181,7 @@ Calibrate with a bench supply, a load and a multimeter. The easy way is the [des
 3. `calA <meter amps>` at about 5 A.
 4. `calCell <meter volts>` across the monitor cell.
 
-Each result is saved straight away. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
+Each result is saved straight away. A correction that would take a gain outside 0.8–1.2 (more than about 20 %) is refused and nothing changes, because it almost always means a mistyped or misread meter reading. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
 
 **Accuracy of the prototype after calibration:** current ±(0.5 % of reading + 20 mA), voltage ±20 mV. Measured: 0.0 mA with no load, 5.202 A against a meter's 5.20 A, and voltage matching a Fluke 177. The worst point was +16 mA at 0.14 A.
 

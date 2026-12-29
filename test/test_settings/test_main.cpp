@@ -198,6 +198,24 @@ static void test_validate_fixes_inverted_thresholds() {
   TEST_ASSERT_TRUE(s.bat[0].critV < s.bat[0].warnV);
 }
 
+static void test_gain_range_matches_validate() {
+  TEST_ASSERT_TRUE(gainInRange(0.8f));
+  TEST_ASSERT_TRUE(gainInRange(1.0f));
+  TEST_ASSERT_TRUE(gainInRange(1.2f));
+  TEST_ASSERT_FALSE(gainInRange(0.79f));
+  TEST_ASSERT_FALSE(gainInRange(1.21f));
+  TEST_ASSERT_FALSE(gainInRange(0.0f));
+  TEST_ASSERT_FALSE(gainInRange(-1.0f));
+  TEST_ASSERT_FALSE(gainInRange(NAN));
+  // Anything gainInRange accepts survives validate() unchanged, and the rest is repaired.
+  const float gains[] = {0.8f, 1.2f, 0.79f, 1.21f};
+  for (float g : gains) {
+    Settings s = defaultSettings();
+    s.currentGain = g;
+    TEST_ASSERT_EQUAL(gainInRange(g), validate(s));
+  }
+}
+
 static void test_every_item_has_label_and_value() {
   Settings s = defaultSettings();
   char b[24];
@@ -226,6 +244,7 @@ int main() {
   RUN_TEST(test_actions_change_nothing);
   RUN_TEST(test_validate_repairs_corrupt_record);
   RUN_TEST(test_validate_fixes_inverted_thresholds);
+  RUN_TEST(test_gain_range_matches_validate);
   RUN_TEST(test_every_item_has_label_and_value);
   return UNITY_END();
 }

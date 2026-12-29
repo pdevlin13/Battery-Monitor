@@ -110,6 +110,8 @@ bool validate(Settings& s) {
   return ok;
 }
 
+bool gainInRange(float g) { return g >= MIN_GAIN && g <= MAX_GAIN; }  // false for NaN
+
 // ---------------- Menu ----------------
 namespace menu {
 
