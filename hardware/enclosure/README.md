@@ -9,6 +9,7 @@
 | `base.stl` | Tray, 114 × 41 × 24.5 mm outside, 110 × 37 × 22.5 mm inside | Open side up |
 | `lid.stl` | Top with display window and BOOT tab | Face down |
 | `divider.stl` | 1 mm plate between the board and the LiPo cell | Flat |
+| `usb-cap.stl` | Push-in cap for the USB-C opening in the USB end | Plate down |
 | `test-usb-end-base.stl`, `test-usb-end-lid.stl` | The first 14 mm of the base and lid, for checking the lid hooks | As the full parts |
 
 Print the working case in PETG (4 perimeters on the lid, so the tab hinge is strong). PLA is fine for a fit test, but it softens at about 55–60 °C, which a car or summer sun can reach.
@@ -33,6 +34,12 @@ The lid hooks in at the USB end and is screwed at the far end.
 To open it, take out the screws, lift the far end slightly and slide the lid 1.5 mm towards the far end. Nothing flexes, so the hooks don't wear.
 
 When lining the case, stop the copper 1–2 mm short of the two hook slots, as for the other openings, and wrap the Kapton over the edges.
+
+## USB-C cap
+
+`usb-cap.stl` keeps grit and rain out of the USB-C opening in the field. A plate covers the opening on the end of the case, and a plug behind it pushes into the opening, through the base wall and the lid's notch, so the lid must be on. Small ribs on the plug's sides give it a push fit (about 0.1 mm interference); if it's too tight or too loose, change `CAP_RIB` and reprint. The plug is hollow in the middle, so it clears the socket. The hole at the bottom of the plate takes a cord, so the cap can be tied to a lead and not lost. Pull it off by the plate's edge.
+
+The T-Display-S3 version (`t-display-s3/usb-cap.stl`) is taller, as that case's opening is. Its socket reaches into the wall, to 0.2 mm inside the outer face, and sits in the plug's hollow. Not yet printed.
 
 ## Check against your own board
 

@@ -8,6 +8,7 @@ Three parts, printed in PETG:
                hooks at the USB end and lead-clamp tongues
   divider.stl  1 mm plate between the board and the LiPo cell,
                with two board standoffs
+  usb-cap.stl  push-in cap for the USB-C opening, printed plate down
   test-usb-end-base.stl, test-usb-end-lid.stl
                the first 14 mm of the base and lid, to check the lid hooks
 
@@ -391,6 +392,30 @@ def export(m, name, flip=False):
 export(base, "base.stl")
 export(lid, "lid.stl", flip=True)      # print top face down
 export(divider, "divider.stl")
+# USB-C cap: a plate over the opening in the USB end with a plug that pushes
+# into it, through the base wall and the lid's notch. The plug is hollow, so it
+# clears a socket that reaches into the wall (the T-Display-S3's), and has
+# small ribs on its sides for a push fit. A hole in the plate below takes a cord.
+CAP_CLR = 0.15                          # plug to opening, each side
+CAP_RIB = 0.25                          # ribs stand this far proud: 0.1 mm interference
+CAP_PLATE_T, CAP_MARGIN = 1.6, 1.5      # plate thickness, overlap past the opening
+CAP_CORD_D = 2.2                        # cord hole
+USB_SHELL_W, USB_SHELL_H = 8.94, 3.26   # USB-C receptacle shell, for the pocket
+cap_z0 = USB_ZC - USB_H / 2 - USB_DROP  # bottom of the opening
+cap_z1 = IN_H + TOP                     # the opening runs up through the lid's notch
+cy0, cy1 = ucy - USB_W / 2, ucy + USB_W / 2
+plate = box(-WALL - CAP_PLATE_T, cy0 - CAP_MARGIN, cap_z0 - CAP_MARGIN - 3.0, -WALL, cy1 + CAP_MARGIN, cap_z1)
+plug = box(-WALL - 0.01, cy0 + CAP_CLR, cap_z0 + CAP_CLR, -0.1, cy1 - CAP_CLR, cap_z1)
+for zr in (cap_z0 + 2.0, (cap_z0 + cap_z1) / 2, cap_z1 - 2.0):      # crush ribs on both sides
+    for yr in (cy0 + CAP_CLR - CAP_RIB, cy1 - CAP_CLR):
+        plug += box(-WALL + 0.3, yr, zr - 0.5, -0.1, yr + CAP_RIB, zr + 0.5)
+plug -= box(-WALL + 0.0, ucy - USB_SHELL_W / 2 - 0.4, USB_ZC - USB_SHELL_H / 2 - 0.4,
+            1.0, ucy + USB_SHELL_W / 2 + 0.4, USB_ZC + USB_SHELL_H / 2 + 0.4)
+usb_cap = plate + plug
+usb_cap -= Manifold.cylinder(CAP_PLATE_T + 2, CAP_CORD_D / 2, CAP_CORD_D / 2, 32).rotate([0, 90, 0]).translate(
+    [-WALL - CAP_PLATE_T - 1, ucy, cap_z0 - CAP_MARGIN - 1.6])
+# printed plate down: the outer face on the bed, plug upwards
+export(usb_cap.rotate([0, -90, 0]), "usb-cap.stl")
 # short test pieces of the USB end, to check the lid hooks before printing the whole case
 TEST_L = 14.0
 cut = box(-WALL - 1, -WALL - 1, -FLOOR - 1, TEST_L, IN_W + WALL + 1, IN_H + TOP + 1)
