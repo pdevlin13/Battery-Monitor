@@ -26,4 +26,16 @@ Not included: the inline fuse on the battery lead. The monitor has no fuse of it
 | Sundries | 2 × M2 × 6 mm self-tapping screws (ESP32 board; no longer than 6 mm); 2 × M2.5 × 8 mm countersunk self-tapping screws (lid; 6–10 mm fits); 1 mm foam pad for the cell; 0.25 mm² hook-up wire; short length of at least 0.5 mm² ISO 6722 Class B (100 °C) automotive cable for the lining bond; heatshrink; hot-melt glue or small cable ties to restrain the leads inside the case | 1 | 4.00 | 4.00 | |
 | **Total** | Parts for one monitor, as listed above (not the fuse) | | | **54.73** | |
 
+## LilyGO T-Display-S3 version (beta)
+
+The same parts, with these changes:
+
+| Change | Part | £ |
+| --- | --- | --- |
+| In place of the HW-656 board | LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170×320 screen, no header pins), with its plastic shell kit (the case doesn't use the shell). About £5.34 plus £7.39 postage from AliExpress (Dec 2026) | 12.73 |
+| Not needed | Cell sense divider (the S3 reads its own cell on GPIO4) | −0.10 |
+| Different case | The `t-display-s3-*.stl` files attached to each release (base, lid, divider). Same PETG, lining and Kapton | – |
+
+That brings the S3 version to about **£50** per monitor, against about £55 for the HW-656. The monitor cell is the same size: the prototype uses an EEMB LP963450 (3.7 V 1800 mAh, about 10 × 35 × 51 mm, with protection), which fits the S3 case's lower cell bay with about 1.2 mm to spare, so use a thin foam pad. The S3 firmware is a beta: see [LilyGO T-Display-S3 (beta)](../README.md#lilygo-t-display-s3-beta) in the README.
+
 How it goes together, with wiring diagrams: [build-guide.md](build-guide.md). The reasons behind the design: [CLAUDE.md](../CLAUDE.md).

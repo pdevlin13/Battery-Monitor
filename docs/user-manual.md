@@ -111,7 +111,7 @@ For bring-up and checking: the sensor's state and reading rate, I²C error and r
 
 ## 6. The button and the menu
 
-Everything is done with one button, pressed through the flexible tab in the lid. There are three kinds of press:
+Everything is done with one button, pressed through the flexible tab in the lid. On the T-Display-S3 version it's the IO14 key; BOOT does nothing. There are three kinds of press:
 
 - **Single press:** a short press. It only counts once the double-press window (about a third of a second) has passed, so the screen responds a moment after you let go.
 - **Double press:** two quick presses.
@@ -306,6 +306,8 @@ The easiest way is the [web flasher](https://pdevlin13.github.io/Battery-Monitor
 **First install** is only for a new board or to start again: it clears the settings and calibration, so you'd need to calibrate again.
 
 If the flasher won't connect, hold the BOOT button while you click Connect and let go once flashing starts.
+
+The web flasher is for the HW-656 only. To update a **T-Display-S3**, use `esptool` with the release's `-s3-update.bin` file, as the [README](../README.md#lilygo-t-display-s3-beta) shows. It keeps the settings and calibration in the same way.
 
 ## 14. On the air
 
