@@ -279,7 +279,9 @@ On the desktop app's **Calibration** tab, in this order:
 3. **Current:** at about 5 A, type in the meter's reading with the meter in series.
 4. **Monitor cell:** type in the meter's reading across the cell.
 
-Each step is saved on the monitor straight away. The app asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range.
+> **Warning: don't connect or disconnect the meter while current is flowing.** Switch the load off before putting the meter in series or taking it out, and switch it on only once the meter is connected. With an electronic (constant-current) load, set it to 0 A or switch its input off first: when the circuit breaks, it turns fully on trying to hold its current, so remaking the connection gives a surge. Breaking a 5–8 A circuit makes a voltage spike in the leads that can damage the INA226 without killing it: two modules have read wrongly after the meter's lead was lifted under load, one with a damaged input and one whose readings drifted by about 17 % within hours. Keep the meter in the positive lead. For the same reason, avoid unplugging the radio while it's transmitting.
+
+Each step is saved on the monitor straight away. The app asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range. A good module needs a correction of well under 1 %; one of several percent or more suggests a damaged INA226, so check before trusting it.
 
 <img src="images/monitor_gui_calibration.png" width="400" alt="Calibration tab with the four steps">
 

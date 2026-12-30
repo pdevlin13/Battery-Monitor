@@ -25,7 +25,7 @@ How the prototype was built, in the order it goes together. This is a guide for 
 - Flush cutters
 - Dremel or a sharp knife and straight edge, for cutting copper-clad board
 - 3D printer that handles PETG
-- For calibration: a bench power supply (about 13 V), a load of about 5 A, and the meter in series
+- For calibration: a bench power supply (about 13 V), a load of about 5 A, and the meter in series (switch the load off before connecting or disconnecting the meter: see section 9)
 
 ## Diagrams
 
@@ -186,8 +186,10 @@ The copper lining screens the electronics from your own transmitter's RF.
 
 Connect the monitor to the PC by USB, start the desktop app (`python tools/monitor_gui.py`), choose the port and press Connect. The full checklist is in [docs/field-test.md](field-test.md). In short:
 
+> **Warning: don't connect or disconnect the meter while current is flowing.** Switch the load off before putting the meter in series or taking it out, and switch it on only once the meter is connected. With an electronic (constant-current) load, set it to 0 A or switch its input off first: when the circuit breaks, it turns fully on trying to hold its current, so remaking the connection gives a surge. Breaking a 5–8 A circuit makes a voltage spike in the leads that can damage the INA226 without killing it: two modules have read wrongly after the meter's lead was lifted under load, one with a damaged input and one whose readings drifted by about 17 % within hours. Keep the meter in the positive lead. For the same reason, avoid unplugging the radio while it's transmitting.
+
 1. **Console tab:** `pattern` should show the white frame on all four edges. If an edge is hidden by the bezel, `shift <x> [y]` moves the picture to suit the window. `i2c` should show `0x40 (INA226)`.
-2. **Calibration tab:** work through the four steps in order, typing in your meter's reading for each: zero with no load connected, voltage at about 13 V, current at about 5 A, then the monitor cell. The tab shows the monitor's own reading alongside, and asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range. Zero should come out at a few mA at most; tens of mA means VBS is wired through the filter resistor (section 3, step 5).
+2. **Calibration tab:** work through the four steps in order, typing in your meter's reading for each: zero with no load connected, voltage at about 13 V, current at about 5 A, then the monitor cell. The tab shows the monitor's own reading alongside, and asks before applying a correction of more than 5 %, which usually means the meter is on the wrong range. Zero should come out at a few mA at most; tens of mA means VBS is wired through the filter resistor (section 3, step 5). A good module needs a correction of well under 1 %; one of several percent or more suggests a damaged INA226, so check before trusting it.
 3. **Settings tab:** set up your batteries' names, capacities, chemistries and alarm voltages, write them to the monitor, and save a copy to a file.
 
 Each step is also available as a serial command (`zero`, `calV`, `calA`, `calCell`, `config`, `set`) for anyone who prefers a terminal.
