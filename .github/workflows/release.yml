@@ -2,9 +2,12 @@
 # release's tag and attaches to the release:
 #   battery-monitor-<tag>-factory.bin   first install (clears settings)
 #   battery-monitor-<tag>-update.bin    update (keeps settings and calibration)
+#   battery-monitor-<tag>-s3-*.bin      the same two for the LilyGO T-Display-S3 (beta)
 #   base.stl, lid.stl, divider.stl      the case (the test-usb-end-* test
 #                                       pieces stay in hardware/enclosure/)
-# The Flasher workflow then puts the new firmware on the web flasher page.
+#   t-display-s3-*.stl                  the T-Display-S3 case
+# The Flasher workflow then puts the new HW-656 firmware on the web flasher
+# page; the S3 files are on the release only, for now.
 name: Release
 
 on:
@@ -28,10 +31,13 @@ jobs:
         run: pip install platformio "esptool>=4.7,<5"
 
       - name: Build firmware
-        run: pio run -e esp32dev
+        run: pio run -e esp32dev -e t-display-s3
 
       - name: Make the firmware files
-        run: python tools/firmware_images.py --out dist --name "battery-monitor-${{ github.event.release.tag_name }}"
+        run: |
+          name="battery-monitor-${{ github.event.release.tag_name }}"
+          python tools/firmware_images.py --out dist --name "$name"
+          python tools/firmware_images.py --board t-display-s3 --out dist --name "$name-s3"
 
       - name: Attach firmware and case files to the release
         env:
@@ -39,4 +45,13 @@ jobs:
         run: |
           # The case parts only: the test-usb-end-* pieces stay in the repo
           find hardware/enclosure -maxdepth 1 -name '*.stl' ! -name 'test-*' -exec cp {} dist/ \;
+          # The S3 case has the same part names, so prefix them
+          for f in hardware/enclosure/t-display-s3/*.stl; do
+            b=$(basename "$f")
+            case "$b" in
+              test-*) ;;
+              usb-cap-s3.stl) cp "$f" dist/ ;;
+              *) cp "$f" "dist/t-display-s3-$b" ;;
+            esac
+          done
           gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

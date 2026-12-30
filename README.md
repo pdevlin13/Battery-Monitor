@@ -33,7 +33,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 
 ## Coming next
 
-I'm working on a version of the monitor, with its own case, for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" screen, without any header pins. The shunt board PCB is now built and tested (December 2026; results in the [field test](docs/field-test.md#results)), so the next build will use it instead of hand-cut copper-clad. I expect the next build to be ready in early January 2027. Update: I have printed and test fitted the LilyGo S3 enclosure, the STL files are in the hardware section. Please note there is no firmware for the S3 board yet.
+I'm working on a version of the monitor, with its own case, for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" screen, without any header pins. The shunt board PCB is now built and tested (December 2026; results in the [field test](docs/field-test.md#results)), so the next build will use it instead of hand-cut copper-clad. I expect the next build to be ready in early January 2027. Update: the S3 firmware is now in beta and attached to each release, and the case STLs are in the hardware section. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) for what has been tested so far.
 
 ## Features
 
@@ -90,6 +90,31 @@ First check the INA226 module answers on I²C (`i2c` should show `0x40`) before 
 
 In the prototype the two shunt resistors and the two 10 Ω filter resistors sit on a small piece of copper-clad board, its copper cut into pads with a Dremel. The large pads carry the 10 A path and spread the shunt's heat.
 
+### LilyGO T-Display-S3 (beta)
+
+The firmware also runs on the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" 170×320 screen and no header pins. The INA226, shunt, filter and wiring are the same as above; only the board's pins differ:
+
+| Function | GPIO |
+| --- | --- |
+| Display | 8-bit parallel, fixed by the board |
+| Display backlight (PWM, high = on) | 38 |
+| INA226 SDA / SCL | 18 / 17 |
+| Button | 14 (the IO14 key; BOOT does nothing) |
+| Monitor cell sense | 4, through the board's own divider: no divider resistors to fit |
+
+The case is in [hardware/enclosure/t-display-s3](hardware/enclosure/README.md#t-display-s3-version), and each release has its STLs (`t-display-s3-*.stl`).
+
+Tested on the S3 so far: the display, button, INA226 and calibration, the cell reading and charging icon, the desktop app, and 8 A for 10 minutes. Not yet tested: the low-cell sleep, power save, the RF quiet check, and a complete build in the lined PETG case. Treat it as a beta until those are done.
+
+The web flasher is for the HW-656 only. To flash the S3, use the `-s3-` files attached to the release with `esptool` (`pip install esptool`), changing the port to yours:
+
+```sh
+python -m esptool --chip esp32s3 --no-stub --port COM7 write_flash 0x0 battery-monitor-<tag>-s3-factory.bin    # first install
+python -m esptool --chip esp32s3 --no-stub --port COM7 write_flash 0x10000 battery-monitor-<tag>-s3-update.bin  # update
+```
+
+`--no-stub` is needed: esptool's usual loader stops answering on the S3's USB. If the board won't connect, hold BOOT, press and release RST, then let go of BOOT, and try again; press RST afterwards to start the firmware. To build it yourself, use `pio run -e t-display-s3 -t upload`.
+
 [CLAUDE.md](CLAUDE.md) is the full design brief: requirements, measurement maths, alarm logic, the acceptance tests and the open questions for bring-up.
 
 ## Flashing from your browser
@@ -99,7 +124,7 @@ The quickest way to put the firmware on the board is the **[web flasher](https:/
 - **Update** keeps your battery settings, calibration and logs. When it asks **Erase device?**, leave it unticked.
 - **First install** is for a new board, or to start again; it clears the settings and calibration.
 
-The flasher always has the firmware from the latest [release](https://github.com/pdevlin13/Battery-Monitor/releases). Each release also has the same two firmware files attached, for flashing with `esptool` (the factory file at 0x0, the update file at 0x10000). To change the firmware yourself, get the code and build it as below.
+The flasher is for the HW-656; the T-Display-S3 is flashed with `esptool` (see [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta)). The flasher always has the firmware from the latest [release](https://github.com/pdevlin13/Battery-Monitor/releases). Each release also has the same two firmware files attached, for flashing with `esptool` (the factory file at 0x0, the update file at 0x10000). To change the firmware yourself, get the code and build it as below.
 
 ## Getting the code
 
@@ -120,6 +145,7 @@ You need [PlatformIO](https://platformio.org/), either in VS Code or the command
 ```sh
 pio run -e esp32dev               # build
 pio run -e esp32dev -t upload     # flash
+pio run -e t-display-s3 -t upload # build and flash the T-Display-S3 version instead
 pio device monitor                # serial console, 115200 baud; type 'help'
 ```
 
