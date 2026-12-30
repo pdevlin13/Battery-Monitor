@@ -646,6 +646,22 @@ static void zeroUpdate() {
   was = now;
 }
 
+// A new INA226 result, if there is one, into every total, graph and alarm.
+// Called by the loop and between the strips of a screen update.
+static void takeReading() {
+  Reading r;
+  if (!sensor::poll(&r)) return;
+  uint32_t now = millis();
+  latest = r;
+  addReading(r);
+  session.add(r.busV, r.currentA, r.tUs);
+  graph.add(r.busV, r.currentA, now);
+  battAlarm.add(r.busV, now);
+  hiAlarm.add(r.currentA, now);
+  logger::add(r.busV, r.currentA);
+  noBattery.reading(r.busV, now);
+}
+
 void loop() {
   uint32_t now = millis();
   esp_task_wdt_reset();
@@ -654,17 +670,7 @@ void loop() {
   pollSerial();
   doAction(ui::tick(millis()));   // after the button and serial: the prompt default, menu timeout
 
-  Reading r;
-  if (sensor::poll(&r)) {
-    latest = r;
-    addReading(r);
-    session.add(r.busV, r.currentA, r.tUs);
-    graph.add(r.busV, r.currentA, now);
-    battAlarm.add(r.busV, now);
-    hiAlarm.add(r.currentA, now);
-    logger::add(r.busV, r.currentA);
-    noBattery.reading(r.busV, now);
-  }
+  takeReading();
   alarmUpdate();
   zeroUpdate();
   cellUpdate(now);
@@ -695,6 +701,6 @@ void loop() {
   static uint32_t lastDraw = 0;
   if (now - lastDraw >= UI_REFRESH_MS) {
     lastDraw = now;
-    ui::draw(buildModel());
+    ui::draw(buildModel(), takeReading);   // readings collected while it's sent
   }
 }

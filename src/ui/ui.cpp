@@ -50,7 +50,7 @@ Action tick(uint32_t now) {
   return controls.tick(now);
 }
 
-void draw(const UiModel& m) {
+void draw(const UiModel& m, void (*between)()) {
   if (pattern_) return;   // test pattern is drawn straight to the panel
   frame.fillSprite(col::BG);
   Mode mode = controls.mode();
@@ -91,7 +91,13 @@ void draw(const UiModel& m) {
   } else if (toast_[0]) {
     widgets::toast(frame, toast_);
   }
-  frame.pushSprite(shiftX_, shiftY_);
+  // Full-width strips: TFT_eSPI sends each as one block.
+  const int h = frame.height();
+  for (int i = 0; i < FRAME_STRIPS; i++) {
+    if (between) between();
+    int y0 = h * i / FRAME_STRIPS, y1 = h * (i + 1) / FRAME_STRIPS;
+    frame.pushSprite(shiftX_, shiftY_ + y0, 0, y0, frame.width(), y1 - y0);
+  }
 }
 
 Action press(Press p, const Settings& live) {
