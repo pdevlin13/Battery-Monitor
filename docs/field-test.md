@@ -29,7 +29,7 @@ Do these in order; each is saved straight away.
 
 1. **Zero**: load disconnected, `zero`. Expect `zero saved: ±x mA` (a few mA at most). Tens of mA means VBS is wired after the IN− filter resistor, so the VBUS pin's current (about 16 µA) flows through it: take VBS to the shunt pad itself (wiring step 2 in CLAUDE.md). On the prototype that was 33–50 mA, drifting, and went to −0.2 mA once VBS was moved.
 2. **Voltage**: PSU at 13.0 V, `watch` to see 1 s averages, then `calV <meter V>` with the meter on the radio-side Powerpole.
-3. **Current**: 5 A load, meter in series, `calA <meter A>`. Then check 1 A without recalibrating.
+3. **Current**: 5 A load, meter in series in the positive lead, `calA <meter A>`. Then check 1 A without recalibrating. Switch the load off (an electronic load to 0 A or its input off) before connecting or disconnecting the meter: breaking the current under load can damage the INA226 (see the README's Calibration section). A gain more than a few percent from 1.000 suggests a damaged module.
 4. **Monitor cell**: cell fitted, meter across it, `calCell <meter V>`.
 5. `cal` and `settings` to note the values in the results table.
 

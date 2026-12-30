@@ -182,7 +182,9 @@ Calibrate with a bench supply, a load and a multimeter. The easy way is the [des
 3. `calA <meter amps>` at about 5 A.
 4. `calCell <meter volts>` across the monitor cell.
 
-Each result is saved straight away. A correction that would take a gain outside 0.8–1.2 (more than about 20 %) is refused and nothing changes, because it almost always means a mistyped or misread meter reading. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
+> **Warning: don't connect or disconnect the meter while current is flowing.** Switch the load off before putting the meter in series or taking it out, and switch it on only once the meter is connected. With an electronic (constant-current) load, set it to 0 A or switch its input off first: when the circuit breaks, it turns fully on trying to hold its current, so remaking the connection gives a surge. Breaking a 5–8 A circuit makes a voltage spike in the leads that can damage the INA226 without killing it: two modules have read wrongly after the meter's lead was lifted under load, one with a damaged input and one whose readings drifted by about 17 % within hours. Keep the meter in the positive lead. For the same reason, avoid unplugging the radio while it's transmitting.
+
+Each result is saved straight away. A correction that would take a gain outside 0.8–1.2 (more than about 20 %) is refused and nothing changes, because it almost always means a mistyped or misread meter reading. A good module needs a correction of well under 1 %; one of several percent or more suggests a damaged INA226, so check before trusting it. [docs/field-test.md](docs/field-test.md) has the full bring-up and acceptance checklist.
 
 **Accuracy of the prototype after calibration:** current ±(0.5 % of reading + 20 mA), voltage ±20 mV. Measured: 0.0 mA with no load, 5.202 A against a meter's 5.20 A, and voltage matching a Fluke 177. The worst point was +16 mA at 0.14 A.
 
