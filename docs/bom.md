@@ -32,10 +32,10 @@ The same parts, with these changes:
 
 | Change | Part | £ |
 | --- | --- | --- |
-| In place of the HW-656 board | LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170×320 screen, no header pins), with its plastic shell kit (the case doesn't use the shell). About £5.34 plus £7.39 postage from AliExpress (Dec 2026) | 12.73 |
+| In place of the HW-656 board | LilyGO T-Display-S3 (ESP32-S3, the same 1.9" 170×320 screen, no header pins). About £13 from Amazon (Dec 2026) | 13.00 |
 | Not needed | Cell sense divider (the S3 reads its own cell on GPIO4) | −0.10 |
 | Different case | The `t-display-s3-*.stl` files attached to each release (base, lid, divider). Same PETG, lining and Kapton | – |
 
-That brings the S3 version to about **£50** per monitor, against about £55 for the HW-656. The monitor cell is the same size: the prototype uses an EEMB LP963450 (3.7 V 1800 mAh, about 10 × 35 × 51 mm, with protection), which fits the S3 case's lower cell bay with about 1.2 mm to spare, so use a thin foam pad. The S3 firmware is a beta: see [LilyGO T-Display-S3 (beta)](../README.md#lilygo-t-display-s3-beta) in the README.
+That brings the S3 version to about **£51** per monitor, against about £55 for the HW-656. The monitor cell is the same size: the prototype uses an EEMB LP963450 (3.7 V 1800 mAh, about 10 × 35 × 51 mm, with protection), which fits the S3 case's lower cell bay with about 1.2 mm to spare, so use a thin foam pad. The S3 firmware is a beta: see [LilyGO T-Display-S3 (beta)](../README.md#lilygo-t-display-s3-beta) in the README.
 
 How it goes together, with wiring diagrams: [build-guide.md](build-guide.md). The reasons behind the design: [CLAUDE.md](../CLAUDE.md).
