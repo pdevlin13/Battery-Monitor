@@ -33,7 +33,7 @@ No Windows? Everything the desktop app does can also be done with plain [serial 
 
 ## Coming next
 
-I'm working on a version of the monitor, with its own case, for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" screen, without any header pins. The shunt board PCB is now built and tested (December 2026; results in the [field test](docs/field-test.md#results)), so the next build will use it instead of hand-cut copper-clad. I expect the next build to be ready in early January 2027. Update: the S3 firmware is now in beta and attached to each release, and the case STLs are in the hardware section. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) for what has been tested so far.
+I'm working on a version of the monitor, with its own case, for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" screen, without any header pins. The shunt board PCB is now built and tested (December 2026; results in the [field test](docs/field-test.md#results)), the latest LilyGo S3 buil used the PCB instead of hand-cut copper-clad. I expect the next build to be ready in early January 2027. Update: the S3 firmware is now in beta and attached to each release, and the case STLs are in the hardware section. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) for what has been tested so far.
 
 ## Features
 
