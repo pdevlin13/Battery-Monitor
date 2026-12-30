@@ -57,7 +57,11 @@ void begin();
 // Confirm and toast timeouts, auto-dim, and the controls' own timeouts (the
 // prompt's default, closing an idle menu).
 Action tick(uint32_t now);
-void draw(const UiModel& m);
+// Draws the frame, then sends it to the panel in strips, calling `between`
+// (if given) once the frame is drawn and between strips. On the T-Display-S3
+// sending the whole frame takes ~52 ms at 80 MHz, longer than the INA226's
+// 35 ms; collecting readings between strips means none is missed.
+void draw(const UiModel& m, void (*between)() = nullptr);
 
 // One button: single, double and long presses (OneButton events).
 Action press(Press p, const Settings& live);

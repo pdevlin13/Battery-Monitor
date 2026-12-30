@@ -50,6 +50,10 @@ constexpr int      DISPLAY_SHIFT_MAX = 12;
 constexpr uint32_t MENU_TIMEOUT_MS = 10000;    // no press: menu closes, Main returns
 constexpr uint32_t EDIT_TIMEOUT_MS = 30000;    // the same while editing a value
 constexpr uint32_t TOAST_MS        = 1500;
+// The frame goes to the panel in this many strips, with sensor readings
+// collected between them (T-Display-S3: ~13 ms each at 80 MHz, so no gap
+// reaches the INA226's 35 ms; ui.h).
+constexpr int      FRAME_STRIPS    = 4;
 constexpr uint8_t  DEFAULT_GRAPH_WINDOW = 0;   // 0 = 2 min, 1 = 10 min, 2 = 30 min
 
 // ---------------- I2C / INA226 ----------------
