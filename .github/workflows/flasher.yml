@@ -47,9 +47,12 @@ jobs:
           fi
           mkdir -p site/firmware
           cp flasher/* site/
-          gh release download "$tag" --dir site/firmware --pattern '*-factory.bin' --pattern '*-update.bin'
-          mv site/firmware/*-factory.bin site/firmware/factory.bin
-          mv site/firmware/*-update.bin site/firmware/update.bin
+          # The HW-656 files only, by exact name: the release also has the
+          # T-Display-S3's (battery-monitor-<tag>-s3-*.bin), which aren't on the page yet.
+          gh release download "$tag" --dir site/firmware \
+            --pattern "battery-monitor-$tag-factory.bin" --pattern "battery-monitor-$tag-update.bin"
+          mv "site/firmware/battery-monitor-$tag-factory.bin" site/firmware/factory.bin
+          mv "site/firmware/battery-monitor-$tag-update.bin" site/firmware/update.bin
           # The update writes everything except the settings (NVS, 0x9000-0xDFFF)
           # and the logs, so the bootloader is always there even if the device
           # is erased first. Cut the other parts out of the factory image.
