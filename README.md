@@ -59,17 +59,20 @@ Field testing for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" 
 | Part | Notes |
 | --- | --- |
 | diymore ESP32 board HW-656 | ESP32-WROOM-32 with a 1.9" 170×320 ST7789 IPS display, CH340C USB and a Li-ion charger on its JST socket. I chose this board based on cost and availability on Amazon|
+| or LilyGO T-Display-S3 (beta) | ESP32-S3 with the same 1.9" 170×320 screen, native USB, no header pins and its own cell charger and cell sense. Cheaper (about £12.73 delivered from AliExpress), with its own case. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) |
 | INA226 breakout | Onboard 0.1 Ω shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A. I purchased mine from CPC|
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
-| 3.7 V LiPo pouch cell, 33 × 56 × 9 mm, 2000 mAh (1800 mAh is fine) | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a 3D printed divider, with the header pins trimmed |
-| No extra button | The board's BOOT button is the only control, pressed through a flexible tab printed in the case |
+| 3.7 V LiPo pouch cell, 33 × 56 × 9 mm, 2000 mAh (1800 mAh is fine) | Powers the monitor only, through a toggle switch. Plugs into the board's 1.25 mm JST socket; sits under the board behind a 3D printed divider, with the HW-656's header pins trimmed |
+| No extra button | One of the board's own buttons is the only control, pressed through a flexible tab printed in the case: BOOT on the HW-656, IO14 on the T-Display-S3 |
 | Anderson Powerpole 30 A | Battery in, radio out, on flying leads with clip-on ferrites (mix 43 or similar), 16 AWG (1.3 mm²) or heavier flexible silicone wire, rated for at least 10 A continuous |
-| 3D-printed PETG case | Display window, printed tab over BOOT and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
+| 3D-printed PETG case | One version for each board. Display window, printed button tab and strain relief for the leads; lined with conductive-adhesive copper tape bonded to ground and insulated with Kapton tape. STLs and the script that makes them in [hardware/enclosure](hardware/enclosure/README.md) |
 
 Rated in current, not watts: 10 A peak, 8 A continuous (heat-tested on the shunt board PCB: about 47 °C after 30 min at 8 A, from 20 °C; see the [field test](docs/field-test.md#results)) and 16 V maximum. At these currents most portable radios give about 25–30 W output; a 30 W radio peaks at about 6–8 A. Check your radio's current at the power you use, as a 100 W radio turned down can draw more than one built for 30 W. Continuous means full current for minutes at a time, as on long FM or data overs. The monitor has no fuse of its own, so fit an inline fuse rated for the radio, which must be no greater than 10 A, on the battery side of the monitor, close to the battery. Full parts list with prices: [docs/bom.md](docs/bom.md) (about £55 in parts per monitor, counting only what one monitor uses).
 
-### Pins
+### Pins (HW-656)
+
+The T-Display-S3's pins are in [its own section](#lilygo-t-display-s3-beta).
 
 | Function | GPIO |
 | --- | --- |
@@ -86,7 +89,7 @@ First check the INA226 module answers on I²C (`i2c` should show `0x40`) before 
 1. Battery + → Powerpole in → shunt → Powerpole out → radio +. The negative isn't broken: battery − and radio − are joined at one solid point inside the case.
 2. INA226 IN+ goes to the battery side of the shunt and IN− to the radio side, both taken at the resistor bodies. VBUS connects to the radio side of the shunt, so it reads the voltage the radio sees. Take it from the shunt pad with its own wire, not from the module's IN− pin: the VBUS pin draws about 16 µA, and through the 10 Ω filter resistor that makes a false 30–50 mA that drifts.
 3. The INA226 runs from the board's 3.3 V. A thin wire runs from that negative join to INA226 GND and on to ESP32 GND: the monitor's only link to the main negative. The copper lining bonds to the same point.
-4. Monitor cell sense: 100 kΩ + 100 kΩ in series from the cell + (board side of the power switch) to GND, midpoint to GPIO34, 100 nF from GPIO34 to GND.
+4. Monitor cell sense (HW-656 only; the T-Display-S3 has its own): 100 kΩ + 100 kΩ in series from the cell + (board side of the power switch) to GND, midpoint to GPIO34, 100 nF from GPIO34 to GND.
 
 In the prototype the two shunt resistors and the two 10 Ω filter resistors sit on a small piece of copper-clad board, its copper cut into pads with a Dremel. The large pads carry the 10 A path and spread the shunt's heat.
 
