@@ -59,7 +59,7 @@ Field testing for the LilyGO T-Display-S3: an ESP32-S3 board with the same 1.9" 
 | Part | Notes |
 | --- | --- |
 | diymore ESP32 board HW-656 | ESP32-WROOM-32 with a 1.9" 170×320 ST7789 IPS display, CH340C USB and a Li-ion charger on its JST socket. I chose this board based on cost and availability on Amazon|
-| or LilyGO T-Display-S3 (beta) | ESP32-S3 with the same 1.9" 170×320 screen, native USB, no header pins and its own cell charger and cell sense. Cheaper (about £12.73 delivered from AliExpress), with its own case. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) |
+| or LilyGO T-Display-S3 (beta) | ESP32-S3 with the same 1.9" 170×320 screen, native USB, no header pins and its own cell charger and cell sense. Cheaper (about £13 from Amazon), with its own case. See [LilyGO T-Display-S3 (beta)](#lilygo-t-display-s3-beta) |
 | INA226 breakout | Onboard 0.1 Ω shunt removed; IN+/IN− wired to the external shunt |
 | Shunt | 2 × Vishay WSL2512R0100FEA (10 mΩ) in parallel = 5 mΩ, high side. Full scale about 16 A. I purchased mine from CPC|
 | Input filter | 10 Ω in series with each of IN+ and IN− (matched), 100 nF across them |
