@@ -37,6 +37,19 @@ How the prototype was built, in the order it goes together. This is a guide for 
 
 The wiring and shunt board diagrams are drawn by `diagrams/make_diagrams.py`. Edit that and rerun it, rather than editing the SVG files by hand. The exploded view is drawn from the case model by `hardware/enclosure/viewer/render_exploded.py`.
 
+## Building the T-Display-S3 version (beta)
+
+The monitor can also be built on a LilyGO T-Display-S3 in place of the HW-656. The INA226, shunt board, wiring, lining and switch are the same, so follow the steps below with these changes:
+
+- **Step 1, the case:** print `t-display-s3-base.stl`, `t-display-s3-lid.stl` and `t-display-s3-divider.stl` (attached to each release, or `python case.py t-display-s3`). The board sits on four corner seats and the lid holds it down by the display, with no screws. The [enclosure README](../hardware/enclosure/README.md#t-display-s3-version) has the details.
+- **Step 2, the board:** it has no header pins, so solder the wires straight to the pads on the back: SDA to GPIO18, SCL to GPIO17, plus 3V3 and GND. Keep the joints low: there's 3.9 mm between the board and the divider. Flash it with `esptool`, not the web flasher (see the [README](../README.md#lilygo-t-display-s3-beta)).
+- **Step 6, the cell:** fit no divider resistors. The S3 reads its cell on GPIO4 through its own divider. The cell's plug goes in the board's battery socket, with the switch in its + lead as before.
+- **The button** is IO14, pressed through the second tab in the lid. BOOT has a tab too but does nothing in the firmware.
+
+<img src="images/build/t-display-s3-build.jpg" width="480" alt="The T-Display-S3 build with the lid off: the shunt board PCB stack at the far end with the leads held by cable ties, the lined and Kapton-covered case, the I2C and power wires running down one side, and the T-Display-S3 on its corner seats at the USB end">
+
+*The T-Display-S3 build with the lid off. The shunt board PCB stack sits at the far end, with cable ties holding the leads. The I²C and power wires run down one side to the board, which sits on its corner seats at the USB end.*
+
 ## 1. Print the case
 
 Print the three parts in `hardware/enclosure/`: `base.stl`, `lid.stl` and `divider.stl`. They're already laid flat for printing.
